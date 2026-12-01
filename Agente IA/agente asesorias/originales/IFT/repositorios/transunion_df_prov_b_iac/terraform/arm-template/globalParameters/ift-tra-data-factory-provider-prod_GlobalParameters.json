@@ -1,0 +1,90 @@
+{
+	"blob_format_position_finaly": {
+		"type": "int",
+		"value": 13
+	},
+	"blob_format_position_initial": {
+		"type": "int",
+		"value": 0
+	},
+	"provider_SFTP_endpoint": {
+		"type": "string",
+		"value": "172.65.235.217"
+	},
+	"provider_SFTP_folder_input": {
+		"type": "string",
+		"value": "Solicitudes/Batch"
+	},
+	"provider_SFTP_folder_output": {
+		"type": "string",
+		"value": "Resultados"
+	},
+	"provider_SFTP_pass": {
+		"type": "string",
+		"value": "ift-tra-secret-pass-sftp-prod"
+	},
+	"provider_SFTP_port": {
+		"type": "int",
+		"value": 22
+	},
+	"provider_SFTP_user": {
+		"type": "string",
+		"value": "ift-tra-secret-user-sftp-prod"
+	},
+	"schema_RE_FLT_CC": {
+		"type": "object",
+		"value": {
+			"blob_format_suffix": "RE_TU_FLT_CC_",
+			"separator": "|"
+		}
+	},
+	"schema_RE_FLT_RC": {
+		"type": "object",
+		"value": {
+			"blob_format_suffix": "RE_TU_FLT_RC_",
+			"separator": "|"
+		}
+	},
+	"schema_RE_MNT_RC": {
+		"type": "object",
+		"value": {
+			"blob_format_suffix": "RE_TU_MNT_RC_",
+			"separator": "|"
+		}
+	},
+	"schema_RE_SCV_CC": {
+		"type": "object",
+		"value": {
+			"blob_format_suffix": "RE_TU_SCV_CC_",
+			"separator": "|"
+		}
+	},
+	"schema_external": {
+		"type": "object",
+		"value": {
+			"method": "General",
+			"name": "Externa",
+			"suffix": "EXT"
+		}
+	},
+	"schema_internal": {
+		"type": "object",
+		"value": {
+			"method": "Vigente",
+			"name": "Interna",
+			"suffix": "INT"
+		}
+	},
+	"blob_format_position_cvl_final": {
+		"type": "int",
+		"value": 19
+	},
+	"provider_SFTP_user_RC": {
+		"type": "string",
+		"value": "ift-tra-secret-user-rc-sftp-prod"
+	},
+	"provider_SFTP_pass_RC": {
+		"type": "string",
+		"value": "ift-tra-secret-pass-rc-sftp-prod"
+	}
+}

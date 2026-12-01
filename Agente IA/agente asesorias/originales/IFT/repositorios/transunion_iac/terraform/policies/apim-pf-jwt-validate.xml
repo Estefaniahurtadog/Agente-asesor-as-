@@ -1,0 +1,15 @@
+<fragment>
+	<!-- JWT Validation -->
+	<validate-jwt header-name="Authorization" failed-validation-httpcode="401" failed-validation-error-message="Unauthorized" require-scheme="Bearer" output-token-variable-name="jwt">
+		<openid-config url="https://login.microsoftonline.com/${tenant_id}/v2.0/.well-known/openid-configuration" />
+		<audiences>
+			<audience>${backend_application_id}</audience>
+			<audience>${beclever_application_id}</audience>
+		</audiences>
+		<issuers>
+			<issuer>https://sts.windows.net/${tenant_id}/</issuer>
+			<issuer>https://login.microsoftonline.com/${tenant_id}/v2.0</issuer>
+		</issuers>
+	</validate-jwt>
+	<set-header name="Authorization" exists-action="delete" />
+</fragment>

@@ -1,0 +1,278 @@
+swagger: '2.0'
+info:
+  title: InformationPILA
+  version: 1.0.0
+  description: La API permite consultar la consulta de iformación pila
+  contact:
+    email: tecnologiaintegracionesb@bancodeoccidente.com.co
+schemes:
+  - https
+basePath: /Inquiries/v1
+paths:
+  /persons/social-security-data:
+    post:
+      tags:
+        - social-security-data
+      summary: social-security-data
+      description: consulta informacion Pila
+      operationId: social-security-data-post
+      consumes:
+          - application/json
+      produces:
+          - application/json
+      parameters:
+        - name: "X-RqUID"
+          in: "header"
+          required: true
+          type: "string"
+          maxLength: 36
+          minLength: 1
+        - name: "X-Channel"
+          in: "header"
+          required: true
+          type: "string"
+          maxLength: 20
+          minLength: 0
+        - name: "X-CompanyId"
+          in: "header"
+          required: true
+          type: "string"
+          maxLength: 10
+          minLength: 0
+        - name: "X-GovIssueIdentType"
+          in: "header"
+          required: false
+          type: "string"
+          enum:
+            - "CC"
+            - "CE"
+            - "LC"
+            - "NI"
+            - "OT"
+            - "PA"
+            - "RC"
+            - "TI"
+        - name: "X-IdentSerialNum"
+          in: "header"
+          required: false
+          type: "string"
+          minLength: 0
+          maxLength: 20
+        - name: "X-IPAddr"
+          in: "header"
+          required: false
+          type: "string"
+          format: "ipv4"
+          maxLength: 1000
+          minLength: 0
+        - name: "X-NextDt"
+          in: "header"
+          required: true
+          type: "string"
+          format: "date-time"
+        - name: "X-Sesskey"
+          in: "header"
+          required: false
+          type: "string"
+          maxLength: 1000
+          minLength: 0 
+
+        - name: "ReqBPostInformationInquiryPila"
+          in: "body"
+          description: Cuerpo solicitud
+          required: true
+          schema:
+            $ref: '#/definitions/ReqBPostInformationInquiryPila'
+      responses:
+        '200':
+          description: transacción Exitosa
+          schema:
+            $ref: '#/definitions/ResBPostInformationInquiryPila'
+        '206':
+          description: Error de negocio
+          schema:
+            $ref: '#/definitions/ResBPostInformationInquiryPila'
+        '408':
+          description: Tiempo de espera agotado
+          schema:
+            $ref: '#/definitions/ResBPostInformationInquiryPila'
+        '500':
+          description: Error técnico
+          schema:
+            $ref: '#/definitions/ResBPostInformationInquiryPila'
+definitions:    
+  ReqBPostInformationInquiryPila:
+    type: "object"
+    properties:
+        RqUID:
+          description: Identificador Único del mensaje
+          type: string
+          x-example: 123456789
+        Channel:
+          description: Canal de la transacción
+          type: string
+          x-example: 24
+        ClientDt:
+          description: Fecha y Hora percibida por el sistema cliente el cual invoca la operación (yyyy-MM-dd'T'HH:mm:ss).
+          type: string
+          x-example: 2018-12-05T11:50:00
+        IPAddr:
+          description: Dirección IP desde donde se hace la petición. El formato de la IP debe ser IPv4 o IPv6.*
+          type: string
+          x-example: 1.1.1.1
+        UserId:
+          type: object
+          properties:
+            CustIdType:
+                description: Tipo de Identificación del cliente
+                type: string
+                x-example: CC
+            CustIdNum:
+                description: Número de Identificación del cliente
+                type: string
+                x-example: '80881312'
+            CustLoginId:
+                description: Número de Identificación del cliente
+                type: string
+                x-example: 'ffranco'
+        BankInfo:
+            type: object
+            properties:
+              BankId:
+                  description: Código del banco
+                  type: string
+                  x-example: 023
+              Name:
+                  description: Nombre del banco
+                  type: string
+                  x-example: Banco de Occidente
+              BranchId:
+                  description: Identificador de oficina
+                  type: string
+                  x-example: DG1
+        Type:  
+            description: Tipo de Formato de Respuesta
+            type: string
+            x-example: application/json
+        Variation:
+            description: Valor de Numero de Meses históricos que se desea consultar
+            type: string
+            x-example: 6
+  ResBPostInformationInquiryPila:
+    type: object
+    properties:
+      getInformationPILAResponse:
+        type: object
+        properties:
+          Status:
+            type: object
+            properties:
+              StatusCode:
+                  description: Código homologado de estado del resultado de la solicitud
+                  type: string
+              ServerStatusCode:
+                  description: Código de estado del resultado de la solicitud backend
+                  type: string
+              Severity:
+                  description: Tipo de estado
+                  type: string
+              StatusDesc:
+                  description:  Descripción del código homologado
+                  type: string
+              ServerStatusDesc:
+                  description:  Descripción del estado de la solicitud backend
+                  type: string    
+          RqUID:   
+            description: Identificador Único del mensaje
+            type: string
+          ResultInformationFinancial:
+            type: array
+            items:
+              type: object
+              properties:
+                PersonalData:
+                  type: object
+                  properties:
+                    CustName:
+                      type: object
+                      properties:    
+                        FirstName:
+                          description: Primer Nombre del Cliente
+                          type: string
+                        MiddleName:
+                          description: Segundo Nombre del Cliente
+                          type: string
+                        LastName:
+                          description: Primer Apellido del Cliente 
+                          type: string
+                        SecondLastName:
+                          description: Segundo Apellido del Cliente
+                          type: string
+                    CustIdType:      
+                        description: Tipo de Identificación del cliente
+                        type: string
+                    CustIdNum:      
+                        description: Numero de Identificación del cliente
+                        type: string    
+                Company:
+                  type: object
+                  properties:
+                    CompanyId:
+                      description: Número de identificación de la Compañía 
+                      type: string
+                    Type:
+                      description: Tipo de documento de identificación de la Compañía 
+                      type: string
+                    Name:
+                      description: Razón social de la compañía 
+                      type: string
+                Code:  
+                  description: Código de Clase del Aportante 
+                  type: string
+                Value:  
+                  description: Descripción de Clase del Aportante 
+                  type: string
+                FinancialData:
+                  type: object
+                  properties:
+                    EconomicActivity:
+                      description: Código de la Actividad Económica
+                      type: string
+                    DescEconomicActivity:
+                      description: Descripción de la Actividad Económica
+                      type: string
+                    Income:
+                      description: Valor de Ingresos
+                      type: string
+                    Expenses:
+                      description: Valor De Retiros
+                      type: string
+                EmployeeType:
+                  description: Código Tipo de Empleado
+                  type: string
+                Desc:
+                  description: Descripción Tipo de Empleado
+                  type: string
+                DurationTime:
+                  description: Periodo de Cotización
+                  type: string
+                CurrencyAmt:
+                  type: object
+                  properties:
+                    Amt:
+                      description: Monto Salario Básico
+                      type: string  
+                Amt:      
+                  description: Monto Salario Integral
+                  type: string
+                TagValue:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      Name:
+                        description: Nombre del Tag
+                        type: string  
+                      Value:
+                        description: Valor del Tag
+                        type: string

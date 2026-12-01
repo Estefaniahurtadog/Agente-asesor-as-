@@ -135,6 +135,87 @@ instancia en Producción con certeza total.
 
 ---
 
+## 3.1 Listado de servidores suministrado por el equipo (V12 y V17)
+
+Fuente: listado entregado por el usuario (texto del equipo, sin fecha). Se contrasta con los diagramas anteriores.
+
+### V12 (ClientTrade, Windows)
+
+| Ambiente | Servidor | IP |
+|---|---|---|
+| Calidad | XSTABOG15-482 | 10.120.23.31 |
+| Calidad | XSTABOG15-483 | 10.120.23.32 |
+| Producción | XSTABOG15-267 | 10.121.83.20 |
+| Producción | XSTABOG15-268 | 10.121.83.21 |
+
+### V17
+
+| Ambiente | Tipo | Servidor | IP |
+|---|---|---|---|
+| Calidad | Windows | vwtstabog15-443 | 10.120.23.154 |
+| Calidad | Windows | vwtstabog15-444 | 10.120.23.159 |
+| Calidad | Windows | vwtstabog15-445 | 10.120.23.152 |
+| Calidad | Windows | vwtstabog15-446 | 10.120.23.153 |
+| Producción | Windows | vwpstabog15-187 | 10.121.83.39 |
+| Producción | Windows | vwpstabog15-188 | 10.121.83.44 |
+| Producción | Windows | vwpstabog15-189 | 10.121.83.37 |
+| Producción | Windows | vwpstabog15-190 | 10.121.83.38 |
+| Calidad | AIX | atbog30d | 10.121.104.72 |
+| Calidad | AIX | atbog301e | 10.121.104.73 |
+| Producción | AIX | apbog141a | 10.120.21.226 |
+| Producción | AIX | apbog142b | 10.120.21.22 (ver nota) |
+
+### Datos confirmados por el equipo para Producción (26/nov/2026)
+
+Prevalecen sobre la lectura del diagrama de más abajo.
+
+| Metadato | Valor |
+|---|---|
+| Servidores | `APBOG143A` (10.121.107.134) y `APBOG144B` (10.121.107.137), AIX 7.2 |
+| Conexión | `OPCOMEXSCAN23` - 10.121.107.134 |
+| Motor | Oracle 19c, clúster RAC de 2 nodos |
+| Instancia | `OPCOMEX` |
+| Schema | `ADMTRADE` |
+
+Nota: el diagrama rotulaba el SCAN como `OTCONSSCAN22` (10.121.107.140 a .142); esa lectura queda reemplazada.
+
+### Bases de datos de Producción (diagrama v1.1.1, 21/nov/2022, leído en imagen nítida)
+
+Esta lectura corrige la de la sección 3 (VLAN 329).
+
+| Servidor | IP | Plataforma | Motor / Instancia | Soporta |
+|---|---|---|---|---|
+| APBOG143A | 10.121.107.134 (VIP `APBOG143A_vip` 10.121.107.135) | AIX 7.2 | Oracle 19c, RAC, instancia **OPCOMEX** | Core BankTrade |
+| APBOG144B | 10.121.107.137 (VIP 10.121.107.138, rotulado `ATBOG33E_vip`) | AIX 7.2 | Oracle 19c, RAC, instancia **OPCOMEX** | Core BankTrade |
+| SCAN (lectura del diagrama, reemplazada por `OPCOMEXSCAN23`) | 10.121.107.140, .141, .142 | — | Listener del RAC | Punto de conexión del cliente |
+| VWPSTABOG15-191 | 10.121.107.133 | Windows Server 2019 | SQL Server 2019, instancia **SPCOMEX** | Tradestats Management, AlertU, Imaging, RECON |
+| LPBOG161V | 10.121.107.60 | Oracle Linux 7.5 | Oracle 12c, RAC, instancia **OPSUPFIN** | Clúster "CDATOS" |
+| LPBOG162V | 10.121.107.61 | Oracle Linux 7.5 | Oracle 12c, RAC, instancia **OPSUPFIN** | Clúster "CDATOS" |
+
+- Los puertos rotulados son 1621 (hacia Oracle) y 65106 (hacia SQL Server).
+- Al clúster CDATOS se conecta "SAP BO" (BusinessObjects), por lo que parece una base de reportes. No confirmado qué contiene.
+- El diagrama rotula el nodo 2 como `ATBOG33E_vip` pero el servidor es APBOG144B. Es probable que sea un rótulo heredado de Calidad.
+- La instancia del core en Producción es `OPCOMEX`; `QDCOMEX` era la de Desarrollo.
+
+### Schema de base de datos
+
+El schema del core BankTrade es **`ADMTRADE`** en Calidad y en Producción (confirmado por el equipo el 26/nov/2026). Falta confirmar el de Desarrollo.
+
+### Contraste con los diagramas
+
+| Punto | Resultado |
+|---|---|
+| Windows V17 Producción (187-190) | Coincide en nombres e IPs. |
+| AIX V17 Producción (apbog141a) | Coincide, IP 10.120.21.226. |
+| AIX V17 Producción (apbog142b) | El diagrama indica 10.120.21.227; el listado dice 10.120.21.22. Parece IP truncada; usar .227 hasta confirmar. |
+| Windows V17 Calidad | Coincide con 443 a 445; el listado añade 446, que el diagrama no mostraba. |
+| AIX V17 Calidad | El diagrama decía ATBOG030D y ATBOG031E; el listado dice atbog30d y atbog301e. Posible diferencia de lectura del diagrama; confirmar. |
+| V12 ClientTrade | Información nueva, no estaba en los diagramas (que describen V17). |
+| Servidores de BD | El listado no los incluye; se mantienen los del diagrama (en Producción `APBOG143A_vip` y `ATBOG33E_vip`). |
+| Función de cada servidor Windows V17 | El listado no la indica; se mantiene la del diagrama (443 front Java; 444 a 445 collector .NET). Falta saber qué hace el 446. |
+
+---
+
 ## 4. Conclusiones para `Perfil_Aplicacion_BankTrade.md`
 
 Esta información permite **resolver** varias de las preguntas abiertas del perfil de

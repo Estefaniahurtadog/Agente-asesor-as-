@@ -1,0 +1,49 @@
+{
+  "bindings": [
+    {
+      "authLevel": "Anonymous",
+      "type": "httpTrigger",
+      "direction": "in",
+      "name": "req",
+      "methods": [
+        "post"
+      ]      
+    },        
+    {
+      "name": "flowEntity",
+      "type": "table",
+      "tableName": "%tableStorageFlowsTable%",
+      "partitionKey": "%tableStorageFlowsPartitionKey%",
+      "connection": "storageAccountTableConnectionString",
+      "direction": "in"
+    },    
+    {
+      "type": "http",
+      "direction": "out",
+      "name": "res"
+    },
+    {
+      "name": "processEntity",
+      "type": "table",
+      "tableName": "%tableStorageProcessTable%",
+      "connection": "storageAccountTableConnectionString",
+      "direction": "out"
+    }, 
+    {
+      "name": "logEntity",
+      "tableName": "%tableStorageLogTable%",
+      "type": "table",
+      "connection": "storageAccountTableConnectionString",
+      "direction": "out"
+    },
+    {
+      "name": "serviceEntity",
+      "type": "table",
+      "tableName": "%tableStorageDefinitionTable%",
+      "partitionKey": "PARAMETER-SERVICE",
+      "connection": "storageAccountTableConnectionString",
+      "direction": "in"
+    }
+  ],
+  "scriptFile": "../dist/function-process-post/index.js"
+}

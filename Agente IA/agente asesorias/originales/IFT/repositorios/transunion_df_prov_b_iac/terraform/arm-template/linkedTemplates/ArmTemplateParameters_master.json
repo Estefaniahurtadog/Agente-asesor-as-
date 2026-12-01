@@ -1,0 +1,154 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"value": "ift-tra-data-factory-provider-prod"
+		},
+		"ift_tra_linked_cosmosdb_prod_connectionString": {
+			"value": ""
+		},
+		"ift_tra_linked_func_process_prod_functionKey": {
+			"value": ""
+		},
+		"ift-tra-link-service-st-mft-prod_properties_typeProperties_serviceEndpoint": {
+			"value": "https://mftstfilesprod.blob.core.windows.net/"
+		},
+		"ift-tra-linked-stfiles-prov-prod_properties_typeProperties_serviceEndpoint": {
+			"value": "https://ifttrastfilesprod.blob.core.windows.net/"
+		},
+		"ift_tra_linked_func_process_prod_properties_typeProperties_functionAppUrl": {
+			"value": "https://ift-tra-func-process-prod.azurewebsites.net"
+		},
+		"ift_tra_linked_key_vault_prod_properties_typeProperties_baseUrl": {
+			"value": "https://ift-kv-prod.vault.azure.net/"
+		},
+		"ift_tra_linked_sftp_prod_properties_typeProperties_host": {
+			"value": "@{linkedService().provider_SFTP_endpoint}"
+		},
+		"ift_tra_linked_sftp_prod_properties_typeProperties_userName": {
+			"value": {
+				"type": "AzureKeyVaultSecret",
+				"store": {
+					"referenceName": "ift_tra_linked_key_vault_prod",
+					"type": "LinkedServiceReference"
+				},
+				"secretName": {
+					"value": "@linkedService().provider_SFTP_user",
+					"type": "Expression"
+				}
+			}
+		},
+		"triggerFileCreditCC_properties_pipelineProviderReceiveCreditCC_parameters_triggeringFile": {
+			"value": "@trigger().outputs.body.fileName"
+		},
+		"triggerFileCreditCC_properties_typeProperties_scope": {
+			"value": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-tra-rg-prod/providers/Microsoft.Storage/storageAccounts/ifttrastfilesprod"
+		},
+		"triggerFileCreditRC_properties_pipelineProviderReceiveCreditRC_parameters_triggeringFile": {
+			"value": "@trigger().outputs.body.fileName"
+		},
+		"triggerFileCreditRC_properties_typeProperties_scope": {
+			"value": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-tra-rg-prod/providers/Microsoft.Storage/storageAccounts/ifttrastfilesprod"
+		},
+		"triggerFileScore_properties_pipelineProviderReceiveScoreCVL_parameters_triggeringFile": {
+			"value": "@trigger().outputs.body.fileName"
+		},
+		"triggerFileScore_properties_typeProperties_scope": {
+			"value": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-tra-rg-prod/providers/Microsoft.Storage/storageAccounts/ifttrastfilesprod"
+		},
+		"ift-tra-managed_priv_endpoint-mft-prod_properties_privateLinkResourceId": {
+			"value": "/subscriptions/1206542e-b2d5-401f-b9f3-91f4707efa69/resourceGroups/mft-rg-prod/providers/Microsoft.Storage/storageAccounts/mftstfilesprod"
+		},
+		"ift-tra-managed_priv_endpoint-mft-prod_properties_groupId": {
+			"value": "blob"
+		},
+		"ift-tra-managed_priv_endpoint-mft-prod_properties_fqdns": {
+			"value": [
+				"mftstfilesprod.blob.core.windows.net"
+			]
+		},
+		"ift-tra-managed_private_endpoint-prov-prod_properties_privateLinkResourceId": {
+			"value": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-tra-rg-prod/providers/Microsoft.Storage/storageAccounts/ifttrastfilesprod"
+		},
+		"ift-tra-managed_private_endpoint-prov-prod_properties_groupId": {
+			"value": "blob"
+		},
+		"ift-tra-managed_private_endpoint-prov-prod_properties_fqdns": {
+			"value": [
+				"ifttrastfilesprod.blob.core.windows.net"
+			]
+		},
+		"default_properties_blob_format_position_finaly_value": {
+			"value": 13
+		},
+		"default_properties_blob_format_position_initial_value": {
+			"value": 0
+		},
+		"default_properties_provider_SFTP_endpoint_value": {
+			"value": "172.65.235.217"
+		},
+		"default_properties_provider_SFTP_folder_input_value": {
+			"value": "Solicitudes/Batch"
+		},
+		"default_properties_provider_SFTP_folder_output_value": {
+			"value": "Resultados"
+		},
+		"default_properties_provider_SFTP_pass_value": {
+			"value": "ift-tra-secret-pass-sftp-prod"
+		},
+		"default_properties_provider_SFTP_port_value": {
+			"value": 22
+		},
+		"default_properties_provider_SFTP_user_value": {
+			"value": "ift-tra-secret-user-sftp-prod"
+		},
+		"default_properties_schema_RE_FLT_CC_value": {
+			"value": {
+				"blob_format_suffix": "RE_TU_FLT_CC_",
+				"separator": "|"
+			}
+		},
+		"default_properties_schema_RE_FLT_RC_value": {
+			"value": {
+				"blob_format_suffix": "RE_TU_FLT_RC_",
+				"separator": "|"
+			}
+		},
+		"default_properties_schema_RE_MNT_RC_value": {
+			"value": {
+				"blob_format_suffix": "RE_TU_MNT_RC_",
+				"separator": "|"
+			}
+		},
+		"default_properties_schema_RE_SCV_CC_value": {
+			"value": {
+				"blob_format_suffix": "RE_TU_SCV_CC_",
+				"separator": "|"
+			}
+		},
+		"default_properties_schema_external_value": {
+			"value": {
+				"method": "General",
+				"name": "Externa",
+				"suffix": "EXT"
+			}
+		},
+		"default_properties_schema_internal_value": {
+			"value": {
+				"method": "Vigente",
+				"name": "Interna",
+				"suffix": "INT"
+			}
+		},
+		"default_properties_blob_format_position_cvl_final_value": {
+			"value": 19
+		},
+		"containerUri": {
+			"value": ""
+		},
+		"containerSasToken": {
+			"value": ""
+		}
+	}
+}

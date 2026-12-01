@@ -1,0 +1,2 @@
+#!/bin/bash
+echo export DATA_BLOB_MONITOR="PROCESS-FILE-MONITOR" >> /etc/environment

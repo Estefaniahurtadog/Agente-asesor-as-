@@ -1,0 +1,8 @@
+Documentos convertidos: 3
+Imágenes exportadas y enlazadas: 120
+
+Se preservaron las tablas como tablas Markdown y las imágenes incrustadas como archivos enlazados en docs/assets/.
+El texto que aparezca dentro de las capturas no se extrajo mediante OCR y debe consultarse en la imagen.
+- Manual radicación solicitudes para conexión a servidor ALFYN.docx -> conocimiento/alfyn/docs/Manual radicación solicitudes para conexión a servidor ALFYN.md: 61 imágenes enlazadas
+- Manual de usuario para ingreso al servidor de aplicación (xstabog15-241).docx -> conocimiento/alfyn/docs/Manual de usuario para ingreso al servidor de aplicación (xstabog15-241).md: 35 imágenes enlazadas
+- Manual para radicación solicitud acceso al servidor de ALFYN Productivo (TI).docx -> conocimiento/alfyn/docs/Manual para radicación solicitud acceso al servidor de ALFYN Productivo (TI).md: 24 imágenes enlazadas

@@ -1,0 +1,421 @@
+  swagger: "2.0"
+  info:
+    description: "API REST - Encargado de consultar Credit Vision mediante el
+      servicio de TransUnion"
+    version: 1.5.3
+    title: API-Credit-Vision-Data-TransUnion
+  host: localhost:10010
+  basePath: /information-provider/transunion/v1/
+  schemes:
+    - http
+    - https
+  consumes:
+    - application/json
+  produces:
+    - application/json
+  paths:
+    /persons/credit-vision-data/:
+      x-swagger-router-controller: CreditVisionData
+      get:
+        tags:
+          - "credit-vision-data"
+        summary: "credit-vision-data"
+        description: Retorna la información de score CreditVision de la persona
+        operationId: credit-vision-data-get
+        security:
+          - OAuth2: [Files.read]
+        parameters:
+          - name: X-RqUID
+            in: header
+            required: true
+            type: string
+            maxLength: 36
+            minLength: 1
+            description: Identificador unico
+          - name: X-AppId
+            in: header
+            required: true
+            type: string
+            maxLength: 36
+            minLength: 1
+            description: Codigo de Aplicación registrada
+          - name: X-Channel
+            in: header
+            required: true
+            type: string
+            maxLength: 20
+            minLength: 0
+            description: Canal origen
+          - name: X-CompanyId
+            in: header
+            required: true
+            type: string
+            maxLength: 10
+            minLength: 0
+            description: Empresa origen de la invocacion
+          - name: X-GovIssueIdentType
+            in: header
+            required: true
+            type: string
+            enum:
+              - "1"
+              - "3"
+              - "5"
+              - "6"
+              - "10"
+            description: 'Tipo de documento origen *1 - Cedula de ciudadania *3- Cedula extranjeria *5- Pasaporte *6- Tarjeta de seguro social extranjero *10 Carnet diplomatico'
+          - name: X-IdentSerialNum
+            in: header
+            required: true
+            type: string
+            minLength: 0
+            maxLength: 20
+            description: Numero de identificacion origen
+          - name: X-PolicyId
+            in: header
+            required: true
+            type: string
+            minLength: 0
+            maxLength: 5
+            description: Identificador de la política consultada
+          - name: X-StartDate
+            in: header
+            required: true
+            type: string
+            minLength: 10
+            maxLength: 10
+            description: Fecha de inicio para la consulta, en formato ISO 8601 (YYYY-MM-DD)
+          - name: X-EndDate
+            in: header
+            required: true
+            type: string
+            minLength: 10
+            maxLength: 10
+            description: Fecha de fin para la consulta, en formato ISO 8601 (YYYY-MM-DD)
+          - name: X-IPAddr
+            in: header
+            required: false
+            type: string
+            minLength: 0
+            maxLength: 15
+            description: IP origen
+          - name: X-NextDt
+            in: header
+            required: false
+            type: string
+            format: date-time
+            description: Fecha de compensacion
+          - name: X-CustLoginId
+            in: header
+            required: false
+            description: Usuario en sesión
+            type: string
+          - name: X-Name
+            in: header
+            required: false
+            description: Nombre genérico asignado a una entidad
+            type: string
+        responses:
+          '200':
+            description: Operacion Exitosa
+            schema:
+              $ref: '#/definitions/ResGetCreditVisionData'
+            headers:
+              X-RqUID:
+                type: string
+                description: Identificador unico de la invocacion.
+              X-ApprovalId:
+                type: string
+                description: Numero de autorizacion de la transaccion.
+          '204':
+            description: Error realizando la consulta
+            schema:
+              $ref: '#/definitions/ResError'
+            headers:
+              X-RqUID:
+                type: string
+                description: Identificador unico de la invocacion.
+              X-ApprovalId:
+                type: string
+                description: Numero de autorizacion de la transaccion.
+          '400':
+            description: Request Incorrecto
+            schema:
+              $ref: '#/definitions/ResError'          
+            headers:
+              X-RqUID:
+                type: string
+                description: Identificador unico de la invocacion.
+              X-ApprovalId:
+                type: string
+                description: Numero de autorizacion de la transaccion.
+          '401':
+            description: Cliente no autorizado
+            schema:
+              $ref: '#/definitions/ResError'
+            headers:
+              X-RqUID:
+                type: string
+                description: Identificador unico de la invocacion.
+              X-ApprovalId:
+                type: string
+                description: Numero de autorizacion de la transaccion.
+          '405':
+            description: Metodo no permitido
+            schema:
+              $ref: '#/definitions/ResError'
+            headers:
+              X-RqUID:
+                type: string
+                description: Identificador unico de la invocacion.
+              X-ApprovalId:
+                type: string
+                description: Numero de autorizacion de la transaccion.
+          '500':
+            description: Error interno
+            schema:
+              $ref: '#/definitions/ResError'
+            headers:
+              X-RqUID:
+                type: string
+                description: Identificador unico de la invocacion.
+              X-ApprovalId:
+                type: string
+                description: Numero de autorizacion de la transaccion.
+    /swagger:
+      x-swagger-pipe: swagger_raw
+  definitions:
+    ResGetCreditVisionData:
+      type: object
+      additionalProperties: false
+      properties:
+        person:
+          $ref: '#/definitions/personInfo'
+    ResError:
+      type: object
+      properties:
+        msgRsHdr:
+          $ref: '#/definitions/MsgRsHdr'
+    personInfo:
+      type: object
+      properties:
+        fullName:
+          description: Nombre completo del tercero
+          type: string
+          maxLength: 255
+          minLength: 0
+        rangeAge:
+          description: Rango de edad del tercero
+          type: string
+          maxLength: 10
+          minLength: 0
+        govIssueIdent:
+          $ref: '#/definitions/govIssueIdentDetail'
+        partysAcctRelRec:
+          $ref: '#/definitions/thirdPartyDetailInfo'
+      required:
+        - lastName
+        - firstName
+        - contributions
+        - govIssueIdent
+    govIssueIdentDetail:
+      type: object
+      properties:
+        govIssueIdentType:
+          description: Tipo de Identificación del tercero
+          type: string
+          enum:
+            - "1"
+            - "3"
+            - "5"
+            - "6"
+            - "10"
+        identSerialNum:
+          description: Numero de Identificación del tercero
+          type: string
+          maxLength: 20
+          minLength: 0
+        stateProvCode:
+          description: Código de estado o provincia de expedición
+          type: string
+          maxLength: 20
+          minLength: 0
+        cityCode:
+          description: Código de ciudad de expedición
+          type: string
+          maxLength: 20
+          minLength: 0
+        cityDesc:
+          description: Ciudad de expedición
+          type: string
+          maxLength: 255
+          minLength: 0
+        expDate:
+          description: Fecha de emisión del documento, en formato ISO 8601 (YYYY-MM-DD)
+          type: string
+          maxLength: 10
+          minLength: 10
+        idStatus:
+          description: Estado del documento de ID del tercero
+          type: string
+          maxLength: 20
+          minLength: 0
+      required:
+        - GovIssueIdent
+        - IdentSerialNum
+    thirdPartyDetailInfo:
+      type: object
+      description: Detalle de un tercero
+      properties:
+        businessType:
+          description: Código de la Actividad Económica del tercero
+          type: string
+          maxLength: 255
+          minLength: 0
+        businessActivity:
+          description: Descripción de la Actividad Económica del tercero
+          type: string
+          maxLength: 500
+          minLength: 0
+        fullName:
+          description: El nombre de la entidad a la cual pertenece el usuario que realizó la consulta
+          type: string
+          maxLength: 255
+          minLength: 0
+        policyId:
+          description: Identificador de la política utilizada para la consulta
+          type: string
+          maxLength: 20
+          minLength: 0
+        transactionId:
+          description: ID de transacción de la consulta
+          type: string
+          maxLength: 255
+          minLength: 0
+        requestDate:
+          description: Fecha de la consulta, en formato ISO 8601 (YYYY-MM-DD)
+          type: string
+          maxLength: 10
+          minLength: 10
+        requestTime:
+          description: Hora de la consulta, en formato HH24:MI:SS.
+          type: string
+          maxLength: 255
+          minLength: 0
+        requestStatus:
+          description: Resultado de la operación de consulta. 0 operación exitosa. De lo contrario, error.
+          type: string
+          maxLength: 255
+          minLength: 0
+        periods:
+          type: array
+          items:
+            $ref: '#/definitions/periodDetailInfo'
+    periodDetailInfo:
+      type: object
+      properties:
+        periodDt:
+          description: Fecha de la politica en formato ISO 8601 (YYYY-MM-DD)
+          type: string
+          maxLength: 10
+          minLength: 10
+        variables:
+          type: array
+          items:
+            $ref: '#/definitions/variableInfo'
+    variableInfo:
+      type: object
+      properties:
+        variableId:
+          description: Identificador interno de la variable.
+          type: string
+          maxLength: 255
+          minLength: 0
+        variableName:
+          description: El nombre de la variable
+          type: string
+          maxLength: 255
+          minLength: 0
+        variableValue:
+          description: El valor de la variable
+          type: string
+          maxLength: 255
+          minLength: 0
+    Status:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+          maximum: 99999
+          minimum: 0
+          description: Código de error homologado para canal
+        serverStatusCode:
+          type: string
+          maxLength: 10
+          minLength: 0
+          description: Descripcion de error desde el backend
+        severity:
+          type: string
+          enum:
+            - Info
+            - Warning
+            - Error
+          description: Severidad del error
+        statusDesc:
+          type: string
+          maxLength: 100
+          minLength: 0
+          description: Descripcion homologada del error
+        additionalStatus:
+          $ref: '#/definitions/AdditionalStatus'
+        endDt:
+          type: string
+          format: date-time
+          description: Fecha de Fin de Transaccion
+      required:
+        - statusCode
+        - severity
+    AdditionalStatus:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+          maximum: 99999
+          minimum: 0
+          description: Codigo de error original
+        serverStatusCode:
+          type: string
+          maxLength: 10
+          minLength: 0
+          description: Codigo de error del backend
+        severity:
+          type: string
+          enum:
+            - Info
+            - Warning
+            - Error
+          description: Severidad del error
+        statusDesc:
+          type: string
+          maxLength: 100
+          minLength: 0
+          description: Descripcion del error del backend
+    MsgRsHdr:
+      type: object
+      properties:
+        status:
+          $ref: '#/definitions/Status'
+        endDt:
+          type: string
+          format: date-time
+          description: Fecha de Fin de Transaccion
+      required:
+        - status
+  securityDefinitions:
+    OAuth2:
+      type: oauth2
+      flow: accessCode
+      authorizationUrl: https://login.microsoftonline.com/5506b488-3e97-4396-986b-8d2e19d98977/oauth2/v2.0/authorize
+      tokenUrl: https://login.microsoftonline.com/5506b488-3e97-4396-986b-8d2e19d98977/oauth2/v2.0/token
+      scopes:
+        Files.read: Grants read access

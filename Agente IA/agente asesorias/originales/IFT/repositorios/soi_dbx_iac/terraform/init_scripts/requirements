@@ -1,0 +1,3 @@
+pip install azure-cosmos
+pip install azure-storage-blob
+pip install pydocumentdb

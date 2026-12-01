@@ -1,6 +1,6 @@
 """
-Construye el índice vectorial a partir de todos los .md y .csv dentro de conocimiento/.
-Se puede volver a ejecutar cada vez que se agreguen o actualicen documentos
+Construye el índice vectorial del conocimiento y los repositorios locales de IFT.
+Se puede volver a ejecutar cada vez que se agreguen o actualicen archivos
 (reconstruye el índice desde cero).
 """
 import os
@@ -14,12 +14,41 @@ import ollama
 
 from config import (
     CONOCIMIENTO_DIR,
+    ORIGINALES_IFT_DIR,
     CHROMA_DIR,
     EMBED_MODEL,
     COLLECTION_NAME,
     MAX_CHARS_MD,
+    MAX_CHARS_SOURCE,
     ROWS_PER_CHUNK_CSV,
 )
+
+SOURCE_EXTENSIONS = {
+    ".bat", ".bicep", ".c", ".cbl", ".cfg", ".cjs", ".cmd", ".cob", ".config",
+    ".cpp", ".cpy", ".cs", ".csproj", ".css", ".cts", ".dart", ".ex", ".exs",
+    ".go", ".gradle", ".groovy", ".h", ".hpp", ".htm", ".html", ".ini", ".java",
+    ".js", ".json", ".jsx", ".kt", ".kts", ".mjs", ".mod", ".mts", ".php",
+    ".properties", ".props", ".ps1", ".py", ".r", ".rb", ".rs", ".scala", ".scss",
+    ".sh", ".sln", ".sql", ".swift", ".targets", ".tf", ".tfvars", ".toml", ".ts",
+    ".tsx", ".txt", ".vue", ".wsdl", ".xml", ".xsd", ".yaml", ".yml",
+}
+SOURCE_FILENAMES = {"dockerfile", "jenkinsfile", "makefile", "procfile"}
+EXCLUDED_SOURCE_DIRS = {
+    ".git", ".hg", ".idea", ".next", ".svn", ".vscode", "__pycache__", "bin",
+    "build", "certificates", "certs", "coverage", "credentials", "dist",
+    "node_modules", "obj", "out", "packages", "secrets", "target", "test-results",
+    "venv", ".venv",
+}
+EXCLUDED_SOURCE_FILES = {
+    "credentials.json", "id_ed25519", "id_rsa", "secrets.json", "secrets.yaml",
+    "secrets.yml",
+}
+EXCLUDED_SOURCE_EXTENSIONS = {
+    ".cer", ".crt", ".jks", ".key", ".keystore", ".p12", ".pem", ".pfx",
+    ".tfstate", ".tfvars",
+}
+MAX_SOURCE_FILE_BYTES = 512_000
+SOURCE_OVERLAP_LINES = 5
 
 
 def _split_oversized_block(block: str, max_chars: int):
@@ -84,6 +113,37 @@ def chunk_markdown(text: str, max_chars: int = MAX_CHARS_MD):
     return final_chunks
 
 
+def chunk_source(text: str, max_chars: int = MAX_CHARS_SOURCE):
+    """Divide código por líneas y conserva unas líneas de contexto entre fragmentos."""
+    chunks = []
+    lines = text.splitlines()
+    start = 0
+    while start < len(lines):
+        if len(lines[start]) > max_chars:
+            line = lines[start]
+            chunks.extend(
+                line[offset : offset + max_chars]
+                for offset in range(0, len(line), max_chars)
+            )
+            start += 1
+            continue
+
+        end = start
+        current_len = 0
+        while end < len(lines) and len(lines[end]) <= max_chars:
+            line_len = len(lines[end]) + (1 if end > start else 0)
+            if current_len + line_len > max_chars:
+                break
+            current_len += line_len
+            end += 1
+
+        chunks.append("\n".join(lines[start:end]))
+        if end == len(lines):
+            break
+        start = max(start + 1, end - SOURCE_OVERLAP_LINES)
+    return chunks
+
+
 def _detect_separator(path: str) -> str:
     with open(path, encoding="utf-8-sig") as f:
         sample = f.readline()
@@ -126,6 +186,53 @@ def chunk_csv(path: str, rows_per_chunk: int = ROWS_PER_CHUNK_CSV):
     return chunks
 
 
+def _knowledge_files():
+    files = []
+    for ext in ("*.md", "*.csv"):
+        files.extend(glob.glob(os.path.join(CONOCIMIENTO_DIR, "**", ext), recursive=True))
+    return [
+        (path, os.path.relpath(path, CONOCIMIENTO_DIR), "conocimiento")
+        for path in sorted(files)
+    ]
+
+
+def _ift_repository_files():
+    if not os.path.isdir(ORIGINALES_IFT_DIR):
+        return []
+
+    files = []
+    for root, dirs, names in os.walk(ORIGINALES_IFT_DIR):
+        dirs[:] = sorted(
+            name for name in dirs if name.lower() not in EXCLUDED_SOURCE_DIRS
+        )
+        for name in sorted(names):
+            path = os.path.join(root, name)
+            extension = os.path.splitext(name)[1].lower()
+            lowered_name = name.lower()
+            if (
+                lowered_name in EXCLUDED_SOURCE_FILES
+                or lowered_name == ".env"
+                or lowered_name.startswith(".env.")
+                or ".tfvars" in lowered_name
+                or ".tfstate" in lowered_name
+                or extension in EXCLUDED_SOURCE_EXTENSIONS
+            ):
+                continue
+            if (
+                extension in {".md", ".csv"}
+                or extension in SOURCE_EXTENSIONS
+                or lowered_name in SOURCE_FILENAMES
+            ):
+                files.append((
+                    path,
+                    os.path.relpath(
+                        path, os.path.dirname(os.path.dirname(ORIGINALES_IFT_DIR))
+                    ),
+                    "IFT",
+                ))
+    return files
+
+
 def build_index(progress_callback=None):
     """Reconstruye el índice completo. Devuelve el número total de fragmentos indexados."""
     client = chromadb.PersistentClient(path=CHROMA_DIR)
@@ -135,25 +242,51 @@ def build_index(progress_callback=None):
         pass
     collection = client.create_collection(COLLECTION_NAME)
 
-    files = []
-    for ext in ("*.md", "*.csv"):
-        files.extend(glob.glob(os.path.join(CONOCIMIENTO_DIR, "**", ext), recursive=True))
-    files.sort()
+    files = _knowledge_files() + _ift_repository_files()
+    files.sort(key=lambda item: item[1].lower())
 
     total = len(files)
     doc_id = 0
 
-    for i, path in enumerate(files):
-        rel = os.path.relpath(path, CONOCIMIENTO_DIR)
-        app_name = rel.split(os.sep)[0]
+    for i, (path, rel, source_kind) in enumerate(files):
+        parts = rel.split(os.sep)
+        app_name = parts[0] if source_kind == "conocimiento" else "IFT"
+
+        if source_kind == "IFT":
+            categoria = "aplicacion"
+            tecnologia = ""
+        # Clasifica según la carpeta de primer nivel dentro de conocimiento/:
+        # - "tecnologias/<tecnologia>/..." -> conocimiento transversal de tecnología
+        # - "mapa_tecnologico/..."         -> conocimiento transversal de aplicaciones
+        # - cualquier otra carpeta         -> conocimiento de una aplicación
+        elif app_name == "tecnologias" and len(parts) > 1:
+            categoria = "tecnologia"
+            tecnologia = parts[1]
+        elif app_name == "mapa_tecnologico":
+            categoria = "transversal"
+            tecnologia = ""
+        else:
+            categoria = "aplicacion"
+            tecnologia = ""
 
         try:
-            if path.lower().endswith(".md"):
+            extension = os.path.splitext(path)[1].lower()
+            if source_kind == "IFT" and os.path.getsize(path) > MAX_SOURCE_FILE_BYTES:
+                print(f"[WARN] Se omitió {rel}: supera el límite de {MAX_SOURCE_FILE_BYTES} bytes")
+                chunks = []
+            elif extension == ".md":
                 with open(path, encoding="utf-8-sig") as f:
                     text = f.read()
                 chunks = chunk_markdown(text)
-            else:
+            elif extension == ".csv":
                 chunks = chunk_csv(path)
+            else:
+                with open(path, encoding="utf-8-sig") as f:
+                    text = f.read()
+                chunks = [
+                    f"Archivo fuente: {rel}\n\n{chunk}"
+                    for chunk in chunk_source(text)
+                ]
         except Exception as e:
             chunks = []
             print(f"[WARN] No se pudo procesar {rel}: {e}")
@@ -167,7 +300,12 @@ def build_index(progress_callback=None):
                 ids=[f"doc_{doc_id}"],
                 embeddings=[emb],
                 documents=[chunk],
-                metadatas=[{"source": rel, "app": app_name}],
+                metadatas=[{
+                    "source": rel,
+                    "app": app_name,
+                    "categoria": categoria,
+                    "tecnologia": tecnologia,
+                }],
             )
             doc_id += 1
 

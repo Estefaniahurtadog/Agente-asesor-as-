@@ -57,13 +57,61 @@ dos modelos de IA:
 ## Uso diario
 
 1. Doble clic en **`iniciar.bat`**. Se abrirá tu navegador en `http://localhost:8501`.
-2. La **primera vez** (o cada vez que agregues/actualices documentos en `conocimiento/`),
-   haz clic en **"🔄 Reconstruir índice"** en la barra lateral. Esto lee todos los `.md` y
-   `.csv` de la carpeta `conocimiento/` y los indexa (puede tardar varios minutos la primera
-   vez, dependiendo de cuántos documentos haya).
+2. La **primera vez** (o cada vez que agregues/actualices documentos o repositorios), haz
+   clic en **"🔄 Reconstruir índice"** en la barra lateral. Esto indexa los `.md` y `.csv`
+   de `conocimiento/` y la documentación/código fuente compatible de `originales/IFT/`.
+   Puede tardar varios minutos según la cantidad de archivos.
 3. Escribe tu pregunta en el cuadro de chat, igual que lo haces en esta conversación. La
    respuesta aparecerá con un listado de **"📎 Fuentes consultadas"** debajo, indicando de
    qué archivo(s) salió la información.
+
+## Conexión opcional a una vista de SQL Server en QA
+
+La app puede combinar sus documentos con datos actuales de una única vista aprobada. La
+conexión viene **deshabilitada por defecto**. Antes de habilitarla, TI/Seguridad y el DBA
+deben aprobar el acceso y crear la vista con solo las columnas y filas necesarias.
+
+La cuenta usada por la app debe tener permiso `SELECT` sobre esa vista y ningún permiso de
+lectura sobre las tablas base. La validación de la aplicación también rechaza consultas que
+intenten usar otro objeto, joins, subconsultas o sentencias distintas de `SELECT`; limita los
+resultados a 100 filas. Estas validaciones complementan, pero no sustituyen, los permisos de
+la base de datos.
+
+SSMS (SQL Server Management Studio) es el cliente de administración; para conectarse se
+requieren el motor SQL Server de QA, la vista aprobada y el **ODBC Driver 18 for SQL Server**
+instalado en el equipo. Solicita a TI/DBA:
+
+- Servidor/instancia, base de datos, esquema y nombre de la vista.
+- Confirmación de que la vista no expone datos que el agente no deba consultar.
+- Autenticación autorizada: preferiblemente Windows integrada; si es autenticación SQL, una
+  cuenta de solo lectura.
+- Instalación/autorización del ODBC Driver 18, certificado TLS confiable y acceso de red
+  desde el equipo.
+
+Configura los siguientes valores en el entorno de Windows del usuario que ejecutará la app.
+No agregues contraseñas a archivos del repositorio:
+
+```powershell
+$env:BANKTRADE_DB_ENABLED = "true"
+$env:BANKTRADE_DB_SERVER = "servidor\instancia"
+$env:BANKTRADE_DB_DATABASE = "base_qa"
+$env:BANKTRADE_DB_SCHEMA = "esquema"
+$env:BANKTRADE_DB_VIEW = "vista_aprobada"
+$env:BANKTRADE_DB_AUTH_MODE = "windows"
+```
+
+Inicia `iniciar.bat` desde esa misma sesión de PowerShell para que herede la configuración.
+Con autenticación Windows, TI debe conceder a la identidad de Windows que ejecuta la app
+permiso únicamente sobre la vista. Para autenticación SQL, cambia
+`BANKTRADE_DB_AUTH_MODE` a `"sql"`; el usuario y la contraseña se ingresan en la barra lateral
+y permanecen solo en la sesión activa de la aplicación. Nunca los compartas por el chat.
+
+En la barra lateral, usa **"Probar acceso a la vista QA"** y habilita **"Consultar esta vista
+automáticamente al responder"** cuando TI confirme el acceso. Al activarla, la app genera,
+valida y ejecuta una consulta de lectura para cada pregunta; muestra el SQL ejecutado y
+combina el resultado con los documentos indexados. Los datos se envían únicamente al modelo
+Ollama local configurado. No se debe habilitar en producción sin una evaluación y aprobación
+adicional de TI/Seguridad.
 
 ## Cómo agregar una nueva aplicación/tecnología al agente
 
@@ -72,6 +120,20 @@ dos modelos de IA:
    descritas en [`MANUAL_DE_USO.md`](../MANUAL_DE_USO.md)).
 3. Abre la app y haz clic en **"🔄 Reconstruir índice"**. Ya puedes preguntar sobre esa nueva
    aplicación en el mismo chat — no hace falta crear un agente aparte.
+
+## Cómo agregar repositorios de IFT
+
+1. Descarga o sincroniza desde SharePoint los repositorios autorizados a tu equipo y colócalos
+   dentro de `originales/IFT/`, preferiblemente en una subcarpeta por repositorio.
+2. Reconstruye el índice desde la app. Se incluyen archivos de texto y código comunes
+   (por ejemplo `.cs`, `.java`, `.js`, `.ts`, `.py`, `.sql`, `.xml`, `.json`, `.yml` y
+   `.md`); no es necesario convertirlos.
+3. La app omite carpetas de dependencias/compilación y configuración de editor como `.git`,
+   `.vscode`, `node_modules`, `bin`, `obj`, `dist` y `build`, archivos de credenciales
+   comunes, variables/estados Terraform (`.tfvars`, `.tfstate`) y archivos mayores de 512 KB.
+   No indexa directamente el contenido de SharePoint: debe estar disponible localmente.
+4. Antes de indexar, verifica que los repositorios no contengan secretos, credenciales ni
+   datos sensibles que no deban formar parte del índice local.
 
 ## Solución de problemas
 
@@ -86,5 +148,6 @@ dos modelos de IA:
 
 Esta app no envía ningún dato a servicios externos: todo el procesamiento (embeddings +
 generación de respuestas) ocurre dentro de tu equipo vía Ollama. Aun así, el contenido de
-`conocimiento/` puede incluir información interna/confidencial del banco — ten el mismo
-cuidado que ya se indica en `MANUAL_DE_USO.md` respecto a mantener este repositorio privado.
+`conocimiento/` y los repositorios en `originales/IFT/` pueden incluir información
+interna/confidencial del banco — ten el mismo cuidado que ya se indica en
+`MANUAL_DE_USO.md` respecto a mantener este repositorio privado.

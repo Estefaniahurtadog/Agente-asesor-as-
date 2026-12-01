@@ -1,0 +1,361 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"type": "string",
+			"metadata": "Data Factory name",
+			"defaultValue": "ift-tra-data-factory-provider-prod"
+		},
+		"ift_tra_linked_cosmosdb_prod_connectionString": {
+			"type": "secureString",
+			"metadata": "Secure string for 'connectionString' of 'ift_tra_linked_cosmosdb_prod'"
+		},
+		"ift_tra_linked_func_process_prod_functionKey": {
+			"type": "secureString",
+			"metadata": "Secure string for 'functionKey' of 'ift_tra_linked_func_process_prod'"
+		},
+		"ift-tra-link-service-st-mft-prod_properties_typeProperties_serviceEndpoint": {
+			"type": "string",
+			"defaultValue": "https://mftstfilesprod.blob.core.windows.net/"
+		},
+		"ift-tra-linked-stfiles-prov-prod_properties_typeProperties_serviceEndpoint": {
+			"type": "string",
+			"defaultValue": "https://ifttrastfilesprod.blob.core.windows.net/"
+		},
+		"ift_tra_linked_func_process_prod_properties_typeProperties_functionAppUrl": {
+			"type": "string",
+			"defaultValue": "https://ift-tra-func-process-prod.azurewebsites.net"
+		},
+		"ift_tra_linked_key_vault_prod_properties_typeProperties_baseUrl": {
+			"type": "string",
+			"defaultValue": "https://ift-kv-prod.vault.azure.net/"
+		},
+		"ift_tra_linked_sftp_prod_properties_typeProperties_host": {
+			"type": "string",
+			"defaultValue": "@{linkedService().provider_SFTP_endpoint}"
+		},
+		"ift_tra_linked_sftp_prod_properties_typeProperties_userName": {
+			"type": "object",
+			"defaultValue": {
+				"type": "AzureKeyVaultSecret",
+				"store": {
+					"referenceName": "ift_tra_linked_key_vault_prod",
+					"type": "LinkedServiceReference"
+				},
+				"secretName": {
+					"value": "@linkedService().provider_SFTP_user",
+					"type": "Expression"
+				}
+			}
+		},
+		"triggerFileCreditCC_properties_pipelineProviderReceiveCreditCC_parameters_triggeringFile": {
+			"type": "string",
+			"defaultValue": "@trigger().outputs.body.fileName"
+		},
+		"triggerFileCreditCC_properties_typeProperties_scope": {
+			"type": "string",
+			"defaultValue": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-tra-rg-prod/providers/Microsoft.Storage/storageAccounts/ifttrastfilesprod"
+		},
+		"triggerFileCreditRC_properties_pipelineProviderReceiveCreditRC_parameters_triggeringFile": {
+			"type": "string",
+			"defaultValue": "@trigger().outputs.body.fileName"
+		},
+		"triggerFileCreditRC_properties_typeProperties_scope": {
+			"type": "string",
+			"defaultValue": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-tra-rg-prod/providers/Microsoft.Storage/storageAccounts/ifttrastfilesprod"
+		},
+		"triggerFileScore_properties_pipelineProviderReceiveScoreCVL_parameters_triggeringFile": {
+			"type": "string",
+			"defaultValue": "@trigger().outputs.body.fileName"
+		},
+		"triggerFileScore_properties_typeProperties_scope": {
+			"type": "string",
+			"defaultValue": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-tra-rg-prod/providers/Microsoft.Storage/storageAccounts/ifttrastfilesprod"
+		},
+		"ift-tra-managed_priv_endpoint-mft-prod_properties_privateLinkResourceId": {
+			"type": "string",
+			"defaultValue": "/subscriptions/1206542e-b2d5-401f-b9f3-91f4707efa69/resourceGroups/mft-rg-prod/providers/Microsoft.Storage/storageAccounts/mftstfilesprod"
+		},
+		"ift-tra-managed_priv_endpoint-mft-prod_properties_groupId": {
+			"type": "string",
+			"defaultValue": "blob"
+		},
+		"ift-tra-managed_priv_endpoint-mft-prod_properties_fqdns": {
+			"type": "array",
+			"defaultValue": [
+				"mftstfilesprod.blob.core.windows.net"
+			]
+		},
+		"ift-tra-managed_private_endpoint-prov-prod_properties_privateLinkResourceId": {
+			"type": "string",
+			"defaultValue": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-tra-rg-prod/providers/Microsoft.Storage/storageAccounts/ifttrastfilesprod"
+		},
+		"ift-tra-managed_private_endpoint-prov-prod_properties_groupId": {
+			"type": "string",
+			"defaultValue": "blob"
+		},
+		"ift-tra-managed_private_endpoint-prov-prod_properties_fqdns": {
+			"type": "array",
+			"defaultValue": [
+				"ifttrastfilesprod.blob.core.windows.net"
+			]
+		},
+		"default_properties_blob_format_position_finaly_value": {
+			"type": "int",
+			"defaultValue": 13
+		},
+		"default_properties_blob_format_position_initial_value": {
+			"type": "int",
+			"defaultValue": 0
+		},
+		"default_properties_provider_SFTP_endpoint_value": {
+			"type": "string",
+			"defaultValue": "172.65.235.217"
+		},
+		"default_properties_provider_SFTP_folder_input_value": {
+			"type": "string",
+			"defaultValue": "Solicitudes/Batch"
+		},
+		"default_properties_provider_SFTP_folder_output_value": {
+			"type": "string",
+			"defaultValue": "Resultados"
+		},
+		"default_properties_provider_SFTP_pass_value": {
+			"type": "string",
+			"defaultValue": "ift-tra-secret-pass-sftp-prod"
+		},
+		"default_properties_provider_SFTP_port_value": {
+			"type": "int",
+			"defaultValue": 22
+		},
+		"default_properties_provider_SFTP_user_value": {
+			"type": "string",
+			"defaultValue": "ift-tra-secret-user-sftp-prod"
+		},
+		"default_properties_schema_RE_FLT_CC_value": {
+			"type": "object",
+			"defaultValue": {
+				"blob_format_suffix": "RE_TU_FLT_CC_",
+				"separator": "|"
+			}
+		},
+		"default_properties_schema_RE_FLT_RC_value": {
+			"type": "object",
+			"defaultValue": {
+				"blob_format_suffix": "RE_TU_FLT_RC_",
+				"separator": "|"
+			}
+		},
+		"default_properties_schema_RE_MNT_RC_value": {
+			"type": "object",
+			"defaultValue": {
+				"blob_format_suffix": "RE_TU_MNT_RC_",
+				"separator": "|"
+			}
+		},
+		"default_properties_schema_RE_SCV_CC_value": {
+			"type": "object",
+			"defaultValue": {
+				"blob_format_suffix": "RE_TU_SCV_CC_",
+				"separator": "|"
+			}
+		},
+		"default_properties_schema_external_value": {
+			"type": "object",
+			"defaultValue": {
+				"method": "General",
+				"name": "Externa",
+				"suffix": "EXT"
+			}
+		},
+		"default_properties_schema_internal_value": {
+			"type": "object",
+			"defaultValue": {
+				"method": "Vigente",
+				"name": "Interna",
+				"suffix": "INT"
+			}
+		},
+		"default_properties_blob_format_position_cvl_final_value": {
+			"type": "int",
+			"defaultValue": 19
+		},
+		"containerUri": {
+			"type": "string",
+			"metadata": "URI to storage account containing linked ARM templates"
+		},
+		"containerSasToken": {
+			"type": "string",
+			"metadata": "Sas token to storage account containing linked ARM templates"
+		}
+	},
+	"variables": {
+		"factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
+	},
+	"resources": [
+		{
+			"name": "ift-tra-data-factory-provider-prod_ArmTemplate_0",
+			"type": "Microsoft.Resources/deployments",
+			"apiVersion": "2024-03-01",
+			"properties": {
+				"mode": "incremental",
+				"templateLink": {
+					"uri": "[concat(parameters('containerUri'), '/ArmTemplate_0.json', parameters('containerSasToken'))]",
+					"contentVersion": "1.0.0.0"
+				},
+				"parameters": {
+					"factoryName": {
+						"value": "[parameters('factoryName')]"
+					},
+					"ift_tra_linked_cosmosdb_prod_connectionString": {
+						"value": "[parameters('ift_tra_linked_cosmosdb_prod_connectionString')]"
+					},
+					"ift_tra_linked_func_process_prod_functionKey": {
+						"value": "[parameters('ift_tra_linked_func_process_prod_functionKey')]"
+					},
+					"default_properties_blob_format_position_finaly_value": {
+						"value": "[parameters('default_properties_blob_format_position_finaly_value')]"
+					},
+					"default_properties_blob_format_position_initial_value": {
+						"value": "[parameters('default_properties_blob_format_position_initial_value')]"
+					},
+					"default_properties_provider_SFTP_endpoint_value": {
+						"value": "[parameters('default_properties_provider_SFTP_endpoint_value')]"
+					},
+					"default_properties_provider_SFTP_folder_input_value": {
+						"value": "[parameters('default_properties_provider_SFTP_folder_input_value')]"
+					},
+					"default_properties_provider_SFTP_folder_output_value": {
+						"value": "[parameters('default_properties_provider_SFTP_folder_output_value')]"
+					},
+					"default_properties_provider_SFTP_pass_value": {
+						"value": "[parameters('default_properties_provider_SFTP_pass_value')]"
+					},
+					"default_properties_provider_SFTP_port_value": {
+						"value": "[parameters('default_properties_provider_SFTP_port_value')]"
+					},
+					"default_properties_provider_SFTP_user_value": {
+						"value": "[parameters('default_properties_provider_SFTP_user_value')]"
+					},
+					"default_properties_schema_RE_FLT_CC_value": {
+						"value": "[parameters('default_properties_schema_RE_FLT_CC_value')]"
+					},
+					"default_properties_schema_RE_FLT_RC_value": {
+						"value": "[parameters('default_properties_schema_RE_FLT_RC_value')]"
+					},
+					"default_properties_schema_RE_MNT_RC_value": {
+						"value": "[parameters('default_properties_schema_RE_MNT_RC_value')]"
+					},
+					"default_properties_schema_RE_SCV_CC_value": {
+						"value": "[parameters('default_properties_schema_RE_SCV_CC_value')]"
+					},
+					"default_properties_schema_external_value": {
+						"value": "[parameters('default_properties_schema_external_value')]"
+					},
+					"default_properties_schema_internal_value": {
+						"value": "[parameters('default_properties_schema_internal_value')]"
+					},
+					"default_properties_blob_format_position_cvl_final_value": {
+						"value": "[parameters('default_properties_blob_format_position_cvl_final_value')]"
+					},
+					"ift_tra_linked_func_process_prod_properties_typeProperties_functionAppUrl": {
+						"value": "[parameters('ift_tra_linked_func_process_prod_properties_typeProperties_functionAppUrl')]"
+					},
+					"ift_tra_linked_key_vault_prod_properties_typeProperties_baseUrl": {
+						"value": "[parameters('ift_tra_linked_key_vault_prod_properties_typeProperties_baseUrl')]"
+					},
+					"ift_tra_linked_sftp_prod_properties_typeProperties_host": {
+						"value": "[parameters('ift_tra_linked_sftp_prod_properties_typeProperties_host')]"
+					},
+					"ift_tra_linked_sftp_prod_properties_typeProperties_userName": {
+						"value": "[parameters('ift_tra_linked_sftp_prod_properties_typeProperties_userName')]"
+					},
+					"ift-tra-managed_priv_endpoint-mft-prod_properties_privateLinkResourceId": {
+						"value": "[parameters('ift-tra-managed_priv_endpoint-mft-prod_properties_privateLinkResourceId')]"
+					},
+					"ift-tra-managed_priv_endpoint-mft-prod_properties_groupId": {
+						"value": "[parameters('ift-tra-managed_priv_endpoint-mft-prod_properties_groupId')]"
+					},
+					"ift-tra-managed_priv_endpoint-mft-prod_properties_fqdns": {
+						"value": "[parameters('ift-tra-managed_priv_endpoint-mft-prod_properties_fqdns')]"
+					},
+					"ift-tra-managed_private_endpoint-prov-prod_properties_privateLinkResourceId": {
+						"value": "[parameters('ift-tra-managed_private_endpoint-prov-prod_properties_privateLinkResourceId')]"
+					},
+					"ift-tra-managed_private_endpoint-prov-prod_properties_groupId": {
+						"value": "[parameters('ift-tra-managed_private_endpoint-prov-prod_properties_groupId')]"
+					},
+					"ift-tra-managed_private_endpoint-prov-prod_properties_fqdns": {
+						"value": "[parameters('ift-tra-managed_private_endpoint-prov-prod_properties_fqdns')]"
+					},
+					"ift-tra-link-service-st-mft-prod_properties_typeProperties_serviceEndpoint": {
+						"value": "[parameters('ift-tra-link-service-st-mft-prod_properties_typeProperties_serviceEndpoint')]"
+					},
+					"ift-tra-linked-stfiles-prov-prod_properties_typeProperties_serviceEndpoint": {
+						"value": "[parameters('ift-tra-linked-stfiles-prov-prod_properties_typeProperties_serviceEndpoint')]"
+					}
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "ift-tra-data-factory-provider-prod_ArmTemplate_1",
+			"type": "Microsoft.Resources/deployments",
+			"apiVersion": "2024-03-01",
+			"properties": {
+				"mode": "incremental",
+				"templateLink": {
+					"uri": "[concat(parameters('containerUri'), '/ArmTemplate_1.json', parameters('containerSasToken'))]",
+					"contentVersion": "1.0.0.0"
+				},
+				"parameters": {
+					"factoryName": {
+						"value": "[parameters('factoryName')]"
+					}
+				}
+			},
+			"dependsOn": [
+				"[resourceId('Microsoft.Resources/deployments', 'ift-tra-data-factory-provider-prod_ArmTemplate_0')]"
+			]
+		},
+		{
+			"name": "ift-tra-data-factory-provider-prod_ArmTemplate_2",
+			"type": "Microsoft.Resources/deployments",
+			"apiVersion": "2024-03-01",
+			"properties": {
+				"mode": "incremental",
+				"templateLink": {
+					"uri": "[concat(parameters('containerUri'), '/ArmTemplate_2.json', parameters('containerSasToken'))]",
+					"contentVersion": "1.0.0.0"
+				},
+				"parameters": {
+					"factoryName": {
+						"value": "[parameters('factoryName')]"
+					},
+					"triggerFileCreditCC_properties_pipelineProviderReceiveCreditCC_parameters_triggeringFile": {
+						"value": "[parameters('triggerFileCreditCC_properties_pipelineProviderReceiveCreditCC_parameters_triggeringFile')]"
+					},
+					"triggerFileCreditCC_properties_typeProperties_scope": {
+						"value": "[parameters('triggerFileCreditCC_properties_typeProperties_scope')]"
+					},
+					"triggerFileCreditRC_properties_pipelineProviderReceiveCreditRC_parameters_triggeringFile": {
+						"value": "[parameters('triggerFileCreditRC_properties_pipelineProviderReceiveCreditRC_parameters_triggeringFile')]"
+					},
+					"triggerFileCreditRC_properties_typeProperties_scope": {
+						"value": "[parameters('triggerFileCreditRC_properties_typeProperties_scope')]"
+					},
+					"triggerFileScore_properties_pipelineProviderReceiveScoreCVL_parameters_triggeringFile": {
+						"value": "[parameters('triggerFileScore_properties_pipelineProviderReceiveScoreCVL_parameters_triggeringFile')]"
+					},
+					"triggerFileScore_properties_typeProperties_scope": {
+						"value": "[parameters('triggerFileScore_properties_typeProperties_scope')]"
+					}
+				}
+			},
+			"dependsOn": [
+				"[resourceId('Microsoft.Resources/deployments', 'ift-tra-data-factory-provider-prod_ArmTemplate_1')]"
+			]
+		}
+	]
+}

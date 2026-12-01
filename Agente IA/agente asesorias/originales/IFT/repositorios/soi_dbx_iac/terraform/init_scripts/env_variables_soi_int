@@ -1,0 +1,5 @@
+#!/bin/bash
+echo export SOI_INT_CONT_NAME=ift-soi-container-provider-send >> /etc/environment
+echo export SOI_INT_CONT_DATA=PROCESS-FILE-PROVIDER >> /etc/environment
+echo export SOI_INT_CONT_NAME_SEND=ift-soi-container-validating >> /etc/environment
+echo export SOI_INT_ENCRYPT=ift-soi-container-encrypt >> /etc/environment

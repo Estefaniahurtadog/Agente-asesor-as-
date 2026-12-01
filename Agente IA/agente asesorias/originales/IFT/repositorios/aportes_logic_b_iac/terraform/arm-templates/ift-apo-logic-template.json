@@ -1,0 +1,1561 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "connections_azuretables_name": {
+            "defaultValue": "azuretables",
+            "type": "String"
+        },
+        "connections_documentdb_name": {
+            "defaultValue": "documentdb",
+            "type": "String"
+        },
+        "workflows_ift_apo_logic_app_prod_name": {
+            "defaultValue": "ift-apo-logic-app-prod",
+            "type": "String"
+        },
+        "environment": {
+            "type": "String"
+        },
+        "name_app": {
+            "type": "String"
+        },
+        "business_domain": {
+            "type": "String"
+        },
+        "service_domain": {
+            "type": "String"
+        },
+        "business_area": {
+            "type": "String"
+        },
+        "organizational_units": {
+            "type": "String"
+        },
+        "name_service": {
+            "type": "String"
+        },
+        "cost": {
+            "type": "String"
+        },
+        "issuer": {
+            "type": "String"
+        },
+        "audience": {
+            "type": "String"
+        },
+        "audience_provider": {
+            "type": "String"
+        },
+        "ift-table-storage-accounts":{
+        "type": "String"
+        },
+        "ift-db-cosmosdb-accounts":{
+        "type": "String"
+        }
+    },
+    "variables": {},
+    "resources": [
+        {
+            "type": "Microsoft.Logic/workflows",
+            "apiVersion": "2017-07-01",
+            "name": "[parameters('workflows_ift_apo_logic_app_prod_name')]",
+            "location": "eastus",
+            "tags": {
+                "environment": "[parameters('environment')]",
+                "name_app": "[parameters('name_app')]",
+                "business_domain": "[parameters('business_domain')]",
+                "service_domain": "[parameters('service_domain')]",
+                "business_area": "[parameters('business_area')]",
+                "organizational_units": "[parameters('organizational_units')]",
+                "name_service": "[parameters('name_service')]",
+                "cost": "[parameters('cost')]"
+            },
+            "identity": {
+                "type": "SystemAssigned"
+            },
+            "properties": {
+                "state": "Enabled",
+                "definition": {
+                    "$schema": "https://pluginsdk.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+                    "contentVersion": "1.0.0.0",
+                    "parameters": {
+                        "ift-table-storage-accounts": {
+                            "defaultValue": "[parameters('ift-table-storage-accounts')]",
+                            "type": "String"
+                        },
+                        "typeRequest": {
+                            "defaultValue": "EXT",
+                            "type": "String"
+                        },
+                        "ift-db-cosmosdb-accounts": {
+                            "defaultValue": "[parameters('ift-db-cosmosdb-accounts')]",
+                            "type": "String"
+                        },
+                        "$connections": {
+                            "defaultValue": {},
+                            "type": "Object"
+                        }
+                    },
+                    "triggers": {
+                        "ift-apo-trigger_http_request": {
+                            "type": "Request",
+                            "kind": "Http",
+                            "inputs": {
+                                "method": "POST",
+                                "schema": {
+                                    "properties": {
+                                        "expDt": {
+                                            "type": "string"
+                                        },
+                                        "govIssueIdentType": {
+                                            "type": "string"
+                                        },
+                                        "identSerialNum": {
+                                            "type": "string"
+                                        },
+                                        "periods": {
+                                            "type": "string"
+                                        },
+                                        "queryType": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "actions": {
+                        "Para_cada_uno_ID": {
+                            "foreach": "@body('getParamIDType_Person')?['value']",
+                            "actions": {
+                                "set_varIDTypeString_Person": {
+                                    "type": "SetVariable",
+                                    "inputs": {
+                                        "name": "varIDTypeString",
+                                        "value": "@{replace(items('Para_cada_uno_ID')?['RowKey'],'PARAM-','')}"
+                                    }
+                                }
+                            },
+                            "runAfter": {
+                                "getParamIDType_Person": [
+                                    "Succeeded"
+                                ]
+                            },
+                            "type": "Foreach"
+                        },
+                        "Para_cada_uno_partysAcctRelRec": {
+                            "foreach": "@body('getNaturalPersonJSON')?['data']?['person']?['partysAcctRelRec']",
+                            "actions": {
+                                "Anexar_a_la_variable_de_varArrayRecs_Internal": {
+                                    "runAfter": {
+                                        "setIDTypeIDString": [
+                                            "Succeeded"
+                                        ]
+                                    },
+                                    "type": "AppendToArrayVariable",
+                                    "inputs": {
+                                        "name": "varArrayRecs",
+                                        "value": "@outputs('setIDTypeIDString')"
+                                    }
+                                },
+                                "Para_cada_uno_PARAM": {
+                                    "foreach": "@body('getParamIDType')?['value']",
+                                    "actions": {
+                                        "setVarIDTypeString": {
+                                            "type": "SetVariable",
+                                            "inputs": {
+                                                "name": "stringIDType",
+                                                "value": "@{replace(items('Para_cada_uno_PARAM')?['RowKey'],'PARAM-','')}"
+                                            }
+                                        }
+                                    },
+                                    "runAfter": {
+                                        "getParamIDType": [
+                                            "Succeeded"
+                                        ]
+                                    },
+                                    "type": "Foreach"
+                                },
+                                "getParamIDType": {
+                                    "runAfter": {
+                                        "setIDType": [
+                                            "Succeeded"
+                                        ]
+                                    },
+                                    "type": "ApiConnection",
+                                    "inputs": {
+                                        "host": {
+                                            "connection": {
+                                                "name": "@parameters('$connections')['azuretables']['connectionId']"
+                                            }
+                                        },
+                                        "method": "get",
+                                        "path": "/v2/storageAccounts/@{encodeURIComponent(encodeURIComponent(parameters('ift-table-storage-accounts')))}/tables/@{encodeURIComponent('PARAMETERS')}/entities",
+                                        "queries": {
+                                            "$filter": "PartitionKey eq 'PARAMETER-HOMOLOGATION' and value eq '@{variables('stringIDType')}'"
+                                        }
+                                    }
+                                },
+                                "setIDType": {
+                                    "type": "SetVariable",
+                                    "inputs": {
+                                        "name": "stringIDType",
+                                        "value": "@{items('Para_cada_uno_partysAcctRelRec')?['typeDocument']}"
+                                    }
+                                },
+                                "setIDTypeIDString": {
+                                    "runAfter": {
+                                        "Para_cada_uno_PARAM": [
+                                            "Succeeded"
+                                        ]
+                                    },
+                                    "type": "Compose",
+                                    "inputs": "@setProperty(items('Para_cada_uno_partysAcctRelRec'), 'typeDocument', variables('stringIDType'))"
+                                }
+                            },
+                            "runAfter": {
+                                "validateDataPersonFlag": [
+                                    "Succeeded"
+                                ]
+                            },
+                            "type": "Foreach",
+                            "runtimeConfiguration": {
+                                "concurrency": {
+                                    "repetitions": 20
+                                }
+                            }
+                        },
+                        "ResponseNaturalPerson": {
+                            "runAfter": {
+                                "setResponseHomologate": [
+                                    "Succeeded"
+                                ]
+                            },
+                            "type": "Response",
+                            "kind": "Http",
+                            "inputs": {
+                                "statusCode": 200,
+                                "headers": {
+                                    "X-QueryDate": "@body('getNaturalPersonJSON')?['data']?['expDt']",
+                                    "X-QueryType": "@body('getQueryInternal')?['value']"
+                                },
+                                "body": "@addProperty(addProperty(outputs('setResponseHomologate'),'queryType',body('getQueryInternal')?['value']),'queryDate',formatDateTime(body('getNaturalPersonJSON')?['data']?['expDt'],'yyyy-MM-dd hh:mm:ss tt'))"
+                            }
+                        },
+                        "getParamIDType_Person": {
+                            "runAfter": {
+                                "setIDTypePerson": [
+                                    "Succeeded"
+                                ]
+                            },
+                            "type": "ApiConnection",
+                            "inputs": {
+                                "host": {
+                                    "connection": {
+                                        "name": "@parameters('$connections')['azuretables']['connectionId']"
+                                    }
+                                },
+                                "method": "get",
+                                "path": "/v2/storageAccounts/@{encodeURIComponent(encodeURIComponent(parameters('ift-table-storage-accounts')))}/tables/@{encodeURIComponent('PARAMETERS')}/entities",
+                                "queries": {
+                                    "$filter": "PartitionKey eq 'PARAMETER-HOMOLOGATION' and value eq '@{variables('stringIDType')}'"
+                                }
+                            }
+                        },
+                        "setArrayRecsInternal": {
+                            "runAfter": {
+                                "Para_cada_uno_partysAcctRelRec": [
+                                    "Succeeded"
+                                ]
+                            },
+                            "type": "Compose",
+                            "inputs": "@setProperty(body('getNaturalPersonJSON')?['data']?['person'],'partysAcctRelRec',variables('varArrayRecs'))"
+                        },
+                        "setIDTypePerson": {
+                            "runAfter": {
+                                "setArrayRecsInternal": [
+                                    "Succeeded"
+                                ]
+                            },
+                            "type": "SetVariable",
+                            "inputs": {
+                                "name": "stringIDType",
+                                "value": "@{outputs('setArrayRecsInternal')?['typeDocument']}"
+                            }
+                        },
+                        "setPersonIDHomologate": {
+                            "runAfter": {
+                                "Para_cada_uno_ID": [
+                                    "Succeeded"
+                                ]
+                            },
+                            "type": "Compose",
+                            "inputs": "@setProperty(outputs('setArrayRecsInternal'), 'typeDocument', variables('varIDTypeString'))"
+                        },
+                        "setResponseHomologate": {
+                            "runAfter": {
+                                "setPersonIDHomologate": [
+                                    "Succeeded"
+                                ]
+                            },
+                            "type": "Compose",
+                            "inputs": "@setProperty(body('getNaturalPersonJSON')?['data'], 'person',outputs('setPersonIDHomologate'))"
+                        },
+                        "validateDataPersonFlag": {
+                            "actions": {
+                                "getQueryInternal": {
+                                    "type": "ApiConnection",
+                                    "inputs": {
+                                        "host": {
+                                            "connection": {
+                                                "name": "@parameters('$connections')['azuretables']['connectionId']"
+                                            }
+                                        },
+                                        "method": "get",
+                                        "path": "/v2/storageAccounts/@{encodeURIComponent(encodeURIComponent(parameters('ift-table-storage-accounts')))}/tables/@{encodeURIComponent('PARAMETERS')}/entities(PartitionKey='@{encodeURIComponent('PARAMETER-DEFINITION')}',RowKey='@{encodeURIComponent('QUERY-INTERNAL')}')"
+                                    }
+                                }
+                            },
+                            "runAfter": {
+                                "validateNaturalPersonExists": [
+                                    "Succeeded"
+                                ]
+                            },
+                            "else": {
+                                "actions": {
+                                    "validateRequestType": {
+                                        "actions": {
+                                            "getProviderEndpoint": {
+                                                "type": "ApiConnection",
+                                                "inputs": {
+                                                    "host": {
+                                                        "connection": {
+                                                            "name": "@parameters('$connections')['azuretables']['connectionId']"
+                                                        }
+                                                    },
+                                                    "method": "get",
+                                                    "path": "/v2/storageAccounts/@{encodeURIComponent(encodeURIComponent(parameters('ift-table-storage-accounts')))}/tables/@{encodeURIComponent('PARAMETERS')}/entities(PartitionKey='@{encodeURIComponent('PARAMETER-SERVICE')}',RowKey='@{encodeURIComponent('PROVIDER_ENDPOINT')}')"
+                                                }
+                                            },
+                                            "getServicesProvider": {
+                                                "runAfter": {
+                                                    "getProviderEndpoint": [
+                                                        "Succeeded"
+                                                    ],
+                                                    "getProviderProduct": [
+                                                        "Succeeded"
+                                                    ],
+                                                    "getProviderServices": [
+                                                        "Succeeded"
+                                                    ],
+                                                    "getPeriodCount": [
+                                                        "Succeeded"
+                                                    ],
+                                                    "getLaborHistory": [
+                                                        "Succeeded"
+                                                    ],
+                                                    "getIncomeChange": [
+                                                        "Succeeded"
+                                                    ],
+                                                    "getHomologation": [
+                                                        "Succeeded"
+                                                    ]
+                                                },
+                                                "type": "Http",
+                                                "inputs": {
+                                                    "uri": "@{body('getProviderEndpoint')?['Value']}@{body('getProviderServices')?['Value']}",
+                                                    "method": "GET",
+                                                    "headers": {
+                                                        "X-AppID": "@triggerOutputs()['headers']?['X-AppID']",
+                                                        "X-Channel": "@triggerOutputs()['headers']?['X-Channel']",
+                                                        "X-CompanyId": "@triggerOutputs()['headers']?['X-CompanyId']",
+                                                        "X-GovIssueIdentType": "@triggerBody()?['govIssueIdentType']",
+                                                        "X-IdentSerialNum": "@triggerBody()?['identSerialNum']",
+                                                        "X-RqUID": "@triggerOutputs()['headers']?['X-RqUID']"
+                                                    },
+                                                    "queries": {
+                                                        "IncomeChanges": "@body('getIncomeChange')?['Value']",
+                                                        "LaborHistory": "@body('getLaborHistory')?['Value']",
+                                                        "PeriodCount": "@{if(empty(triggerBody()?['periods']),body('getPeriodCount')?['Value'],triggerBody()?['periods'])}"
+                                                    },
+                                                    "authentication": {
+                                                        "audience": "[parameters('audience_provider')]",
+                                                        "type": "ManagedServiceIdentity"
+                                                    },
+                                                    "retryPolicy": {
+                                                        "type": "fixed",
+                                                        "count": 2,
+                                                        "interval": "PT5S"
+                                                    }
+                                                }
+                                            },
+                                            "validateServicesProvider": {
+                                                "actions": {
+                                                    "getServicesProviderJSON": {
+                                                        "type": "ParseJson",
+                                                        "inputs": {
+                                                            "content": "@body('getServicesProvider')",
+                                                            "schema": {
+                                                                "properties": {
+                                                                    "person": {
+                                                                        "properties": {
+                                                                            "firstName": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "generalSummary": {
+                                                                                "properties": {
+                                                                                    "incomeAverage": {
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "laborContinuity": {
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "laborStability": {
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "realIncomeAverage": {
+                                                                                        "type": "string"
+                                                                                    }
+                                                                                },
+                                                                                "type": "object"
+                                                                            },
+                                                                            "lastName": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "middleName": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "numberDocument": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "partysAcctRelRec": {
+                                                                                "items": {
+                                                                                    "properties": {
+                                                                                        "businessActivity": {
+                                                                                            "type": "string"
+                                                                                        },
+                                                                                        "classCode": {
+                                                                                            "type": "string"
+                                                                                        },
+                                                                                        "classDesc": {
+                                                                                            "type": "string"
+                                                                                        },
+                                                                                        "fullName": {
+                                                                                            "type": "string"
+                                                                                        },
+                                                                                        "numberDocument": {
+                                                                                            "type": "string"
+                                                                                        },
+                                                                                        "periods": {
+                                                                                            "items": {
+                                                                                                "properties": {
+                                                                                                    "AFPCode": {
+                                                                                                        "type": "string"
+                                                                                                    },
+                                                                                                    "AFPDesc": {
+                                                                                                        "type": "string"
+                                                                                                    },
+                                                                                                    "EPSCode": {
+                                                                                                        "type": "string"
+                                                                                                    },
+                                                                                                    "EPSDesc": {
+                                                                                                        "type": "string"
+                                                                                                    },
+                                                                                                    "contribName": {
+                                                                                                        "type": "string"
+                                                                                                    },
+                                                                                                    "healthPeriodDt": {
+                                                                                                        "type": "string"
+                                                                                                    },
+                                                                                                    "incomeFlag": {
+                                                                                                        "type": "boolean"
+                                                                                                    },
+                                                                                                    "incomeValue": {
+                                                                                                        "type": "string"
+                                                                                                    },
+                                                                                                    "integralSalary": {
+                                                                                                        "type": "boolean"
+                                                                                                    },
+                                                                                                    "pensionPeriodDt": {
+                                                                                                        "type": "string"
+                                                                                                    },
+                                                                                                    "permanentSalaryVariationFlag": {
+                                                                                                        "type": "boolean"
+                                                                                                    },
+                                                                                                    "realIncome": {
+                                                                                                        "type": "string"
+                                                                                                    },
+                                                                                                    "retirementFlag": {
+                                                                                                        "type": "boolean"
+                                                                                                    },
+                                                                                                    "stoppingPensionFlag": {
+                                                                                                        "type": "boolean"
+                                                                                                    },
+                                                                                                    "temporarySalaryVariationFlag": {
+                                                                                                        "type": "boolean"
+                                                                                                    },
+                                                                                                    "typeSalary": {
+                                                                                                        "type": "string"
+                                                                                                    },
+                                                                                                    "typeTemplate": {
+                                                                                                        "type": "string"
+                                                                                                    },
+                                                                                                    "typeTemplateCode": {
+                                                                                                        "type": "string"
+                                                                                                    },
+                                                                                                    "unpaidLeaveFlag": {
+                                                                                                        "type": "boolean"
+                                                                                                    },
+                                                                                                    "vacationFlag": {
+                                                                                                        "type": "boolean"
+                                                                                                    }
+                                                                                                },
+                                                                                                "required": [
+                                                                                                    "pensionPeriodDt",
+                                                                                                    "healthPeriodDt",
+                                                                                                    "contribName",
+                                                                                                    "typeTemplateCode",
+                                                                                                    "typeTemplate",
+                                                                                                    "AFPCode",
+                                                                                                    "AFPDesc",
+                                                                                                    "EPSCode",
+                                                                                                    "EPSDesc",
+                                                                                                    "typeSalary",
+                                                                                                    "integralSalary",
+                                                                                                    "incomeFlag",
+                                                                                                    "retirementFlag",
+                                                                                                    "unpaidLeaveFlag",
+                                                                                                    "stoppingPensionFlag",
+                                                                                                    "vacationFlag",
+                                                                                                    "permanentSalaryVariationFlag",
+                                                                                                    "temporarySalaryVariationFlag",
+                                                                                                    "incomeValue",
+                                                                                                    "realIncome"
+                                                                                                ],
+                                                                                                "type": "object"
+                                                                                            },
+                                                                                            "type": "array"
+                                                                                        },
+                                                                                        "typeCode": {
+                                                                                            "type": "string"
+                                                                                        },
+                                                                                        "typeContrib": {
+                                                                                            "type": "string"
+                                                                                        },
+                                                                                        "typeDesc": {
+                                                                                            "type": "string"
+                                                                                        },
+                                                                                        "typeDocument": {
+                                                                                            "type": "string"
+                                                                                        }
+                                                                                    },
+                                                                                    "required": [
+                                                                                        "typeDocument",
+                                                                                        "numberDocument",
+                                                                                        "fullName",
+                                                                                        "businessActivity",
+                                                                                        "classCode",
+                                                                                        "classDesc",
+                                                                                        "typeDesc",
+                                                                                        "typeCode",
+                                                                                        "typeContrib",
+                                                                                        "periods"
+                                                                                    ],
+                                                                                    "type": "object"
+                                                                                },
+                                                                                "type": "array"
+                                                                            },
+                                                                            "secondLastName": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "typeDocument": {
+                                                                                "type": "string"
+                                                                            }
+                                                                        },
+                                                                        "type": "object"
+                                                                    }
+                                                                },
+                                                                "type": "object"
+                                                            }
+                                                        }
+                                                    },
+                                                    "validateServicesProviderContent": {
+                                                        "actions": {
+                                                            "FinalizeProcess": {
+                                                                "runAfter": {
+                                                                    "ResponseServicesProvider": [
+                                                                        "Succeeded"
+                                                                    ]
+                                                                },
+                                                                "type": "Terminate",
+                                                                "inputs": {
+                                                                    "runStatus": "Succeeded"
+                                                                }
+                                                            },
+                                                            "Para_cada_uno_partysAcctRelRec_Provider": {
+                                                                "foreach": "@body('getServicesProviderJSON')?['person']?['partysAcctRelRec']",
+                                                                "actions": {
+                                                                    "Anexar_a_la_variable_de_varArrayRecs": {
+                                                                        "runAfter": {
+                                                                            "setRecHomologate": [
+                                                                                "Succeeded"
+                                                                            ]
+                                                                        },
+                                                                        "type": "AppendToArrayVariable",
+                                                                        "inputs": {
+                                                                            "name": "varArrayRecs",
+                                                                            "value": "@outputs('setRecHomologate')"
+                                                                        }
+                                                                    },
+                                                                    "getIDTypeRec": {
+                                                                        "type": "SetVariable",
+                                                                        "inputs": {
+                                                                            "name": "stringIDType",
+                                                                            "value": "@items('Para_cada_uno_partysAcctRelRec_Provider')?['typeDocument']"
+                                                                        }
+                                                                    },
+                                                                    "getIDTypeRecHomologate": {
+                                                                        "runAfter": {
+                                                                            "getIDTypeRec": [
+                                                                                "Succeeded"
+                                                                            ]
+                                                                        },
+                                                                        "type": "ApiConnection",
+                                                                        "inputs": {
+                                                                            "host": {
+                                                                                "connection": {
+                                                                                    "name": "@parameters('$connections')['azuretables']['connectionId']"
+                                                                                }
+                                                                            },
+                                                                            "method": "get",
+                                                                            "path": "/v2/storageAccounts/@{encodeURIComponent(encodeURIComponent(parameters('ift-table-storage-accounts')))}/tables/@{encodeURIComponent('PARAMETERS')}/entities(PartitionKey='@{encodeURIComponent('PARAMETER-HOMOLOGATION')}',RowKey='@{encodeURIComponent('PARAM-',variables('stringIDType'))}')"
+                                                                        }
+                                                                    },
+                                                                    "setRecHomologate": {
+                                                                        "runAfter": {
+                                                                            "getIDTypeRecHomologate": [
+                                                                                "Succeeded"
+                                                                            ]
+                                                                        },
+                                                                        "type": "Compose",
+                                                                        "inputs": "@setProperty(items('Para_cada_uno_partysAcctRelRec_Provider'), 'typeDocument', body('getIDTypeRecHomologate')?['Value'])"
+                                                                    }
+                                                                },
+                                                                "type": "Foreach",
+                                                                "runtimeConfiguration": {
+                                                                    "concurrency": {
+                                                                        "repetitions": 1
+                                                                    }
+                                                                }
+                                                            },
+                                                            "ResponseServicesProvider": {
+                                                                "runAfter": {
+                                                                    "getQueryExternal": [
+                                                                        "Succeeded"
+                                                                    ]
+                                                                },
+                                                                "type": "Response",
+                                                                "kind": "Http",
+                                                                "inputs": {
+                                                                    "statusCode": 200,
+                                                                    "headers": {
+                                                                        "X-QueryDate": "@{utcNow()}",
+                                                                        "X-QueryType": "@body('getQueryExternal')?['value']"
+                                                                    },
+                                                                    "body": "@addProperty(addProperty(body('getServicesProviderJSON'),'queryType',body('getQueryExternal')?['value']),'queryDate',formatDateTime(utcNow(),'yyyy-MM-dd hh:mm:ss tt'))"
+                                                                }
+                                                            },
+                                                            "getIDTypePersonHomologate": {
+                                                                "runAfter": {
+                                                                    "setIDTypePersonHomologate": [
+                                                                        "Succeeded"
+                                                                    ]
+                                                                },
+                                                                "type": "ApiConnection",
+                                                                "inputs": {
+                                                                    "host": {
+                                                                        "connection": {
+                                                                            "name": "@parameters('$connections')['azuretables']['connectionId']"
+                                                                        }
+                                                                    },
+                                                                    "method": "get",
+                                                                    "path": "/v2/storageAccounts/@{encodeURIComponent(encodeURIComponent(parameters('ift-table-storage-accounts')))}/tables/@{encodeURIComponent('PARAMETERS')}/entities(PartitionKey='@{encodeURIComponent('PARAMETER-HOMOLOGATION')}',RowKey='@{encodeURIComponent('PARAM-',variables('stringIDType'))}')"
+                                                                }
+                                                            },
+                                                            "getQueryExternal": {
+                                                                "runAfter": {
+                                                                    "putPersonCosmos": [
+                                                                        "Succeeded"
+                                                                    ]
+                                                                },
+                                                                "type": "ApiConnection",
+                                                                "inputs": {
+                                                                    "host": {
+                                                                        "connection": {
+                                                                            "name": "@parameters('$connections')['azuretables']['connectionId']"
+                                                                        }
+                                                                    },
+                                                                    "method": "get",
+                                                                    "path": "/v2/storageAccounts/@{encodeURIComponent(encodeURIComponent(parameters('ift-table-storage-accounts')))}/tables/@{encodeURIComponent('PARAMETERS')}/entities(PartitionKey='@{encodeURIComponent('PARAMETER-DEFINITION')}',RowKey='@{encodeURIComponent('QUERY-EXTERNAL')}')"
+                                                                }
+                                                            },
+                                                            "setIDTypePersonHomologate": {
+                                                                "runAfter": {
+                                                                    "update_partysAcctRelRec": [
+                                                                        "Succeeded"
+                                                                    ]
+                                                                },
+                                                                "type": "SetVariable",
+                                                                "inputs": {
+                                                                    "name": "stringIDType",
+                                                                    "value": "@{body('getServicesProviderJSON')?['person']?['typeDocument']}"
+                                                                }
+                                                            },
+                                                            "setPersonHomologate": {
+                                                                "runAfter": {
+                                                                    "setPersonIDTypeHomologate": [
+                                                                        "Succeeded"
+                                                                    ]
+                                                                },
+                                                                "type": "Compose",
+                                                                "inputs": "@setProperty(setProperty(setProperty(body('getServicesProvider'), 'person', outputs('setPersonIDTypeHomologate')),'id',outputs('setPersonIDTypeHomologate')?['numberDocument']),'expDt',utcNow())"
+                                                            },
+                                                            "setPersonIDTypeHomologate": {
+                                                                "runAfter": {
+                                                                    "getIDTypePersonHomologate": [
+                                                                        "Succeeded"
+                                                                    ]
+                                                                },
+                                                                "type": "Compose",
+                                                                "inputs": "@setProperty(outputs('update_partysAcctRelRec'), 'typeDocument', body('getIDTypePersonHomologate')?['Value'])"
+                                                            },
+                                                            "update_partysAcctRelRec": {
+                                                                "runAfter": {
+                                                                    "Para_cada_uno_partysAcctRelRec_Provider": [
+                                                                        "Succeeded"
+                                                                    ]
+                                                                },
+                                                                "type": "Compose",
+                                                                "inputs": "@setProperty(body('getServicesProviderJSON')?['person'],'partysAcctRelRec',variables('varArrayRecs'))"
+                                                            },
+                                                            "putPersonCosmos": {
+                                                                "runAfter": {
+                                                                    "setPersonHomologate": [
+                                                                        "Succeeded"
+                                                                    ]
+                                                                },
+                                                                "type": "ApiConnection",
+                                                                "inputs": {
+                                                                    "host": {
+                                                                        "connection": {
+                                                                            "name": "@parameters('$connections')['documentdb']['connectionId']"
+                                                                        }
+                                                                    },
+                                                                    "method": "post",
+                                                                    "body": "@outputs('setPersonHomologate')",
+                                                                    "headers": {
+                                                                        "x-ms-documentdb-is-upsert": true
+                                                                    },
+                                                                    "path": "/v2/cosmosdb/@{encodeURIComponent(parameters('ift-db-cosmosdb-accounts'))}/dbs/@{encodeURIComponent('ift-apo-database-prod')}/colls/@{encodeURIComponent('ift-apo-container-prod')}/docs"
+                                                                }
+                                                            }
+                                                        },
+                                                        "runAfter": {
+                                                            "getServicesProviderJSON": [
+                                                                "Succeeded"
+                                                            ]
+                                                        },
+                                                        "else": {
+                                                            "actions": {
+                                                                "FinalizeServicesProviderNoContent": {
+                                                                    "runAfter": {
+                                                                        "ResponseNoContent": [
+                                                                            "Succeeded"
+                                                                        ]
+                                                                    },
+                                                                    "type": "Terminate",
+                                                                    "inputs": {
+                                                                        "runStatus": "Succeeded"
+                                                                    }
+                                                                },
+                                                                "ResponseNoContent": {
+                                                                    "type": "Response",
+                                                                    "kind": "Http",
+                                                                    "inputs": {
+                                                                        "statusCode": 204
+                                                                    }
+                                                                }
+                                                            }
+                                                        },
+                                                        "expression": {
+                                                            "and": [
+                                                                {
+                                                                    "not": {
+                                                                        "equals": [
+                                                                            "@body('getServicesProviderJSON')?['person']?['numberDocument']",
+                                                                            ""
+                                                                        ]
+                                                                    }
+                                                                }
+                                                            ]
+                                                        },
+                                                        "type": "If"
+                                                    }
+                                                },
+                                                "runAfter": {
+                                                    "getServicesProvider": [
+                                                        "Succeeded",
+                                                        "Failed"
+                                                    ]
+                                                },
+                                                "else": {
+                                                    "actions": {
+                                                        "getQueryExternalNotExists": {
+                                                            "type": "ApiConnection",
+                                                            "inputs": {
+                                                                "host": {
+                                                                    "connection": {
+                                                                        "name": "@parameters('$connections')['azuretables']['connectionId']"
+                                                                    }
+                                                                },
+                                                                "method": "get",
+                                                                "path": "/v2/storageAccounts/@{encodeURIComponent(encodeURIComponent(parameters('ift-table-storage-accounts')))}/tables/@{encodeURIComponent('PARAMETERS')}/entities(PartitionKey='@{encodeURIComponent('PARAMETER-DEFINITION')}',RowKey='@{encodeURIComponent('QUERY-EXTERNAL')}')"
+                                                            }
+                                                        },
+                                                        "validateError": {
+                                                            "actions": {
+                                                                "ResponseExternalNotExists": {
+                                                                    "type": "Response",
+                                                                    "kind": "Http",
+                                                                    "inputs": {
+                                                                        "statusCode": 204,
+                                                                        "headers": {
+                                                                            "X-QueryType": "@body('getQueryExternalNotExists')?['value']"
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "finalizeProcessNotExistExternal": {
+                                                                    "runAfter": {
+                                                                        "ResponseExternalNotExists": [
+                                                                            "Succeeded"
+                                                                        ]
+                                                                    },
+                                                                    "type": "Terminate",
+                                                                    "inputs": {
+                                                                        "runStatus": "Succeeded"
+                                                                    }
+                                                                }
+                                                            },
+                                                            "runAfter": {
+                                                                "getQueryExternalNotExists": [
+                                                                    "Succeeded"
+                                                                ]
+                                                            },
+                                                            "else": {
+                                                                "actions": {
+                                                                    "ResponseExternalError": {
+                                                                        "type": "Response",
+                                                                        "kind": "Http",
+                                                                        "inputs": {
+                                                                            "statusCode": "@outputs('getServicesProvider')['statusCode']",
+                                                                            "headers": {
+                                                                                "X-QueryType": "@{body('getQueryExternalNotExists')?['value']}"
+                                                                            },
+                                                                            "body": "@body('getServicesProvider')"
+                                                                        }
+                                                                    },
+                                                                    "finalizeProcessErrorExternal": {
+                                                                        "runAfter": {
+                                                                            "ResponseExternalError": [
+                                                                                "Succeeded"
+                                                                            ]
+                                                                        },
+                                                                        "type": "Terminate",
+                                                                        "inputs": {
+                                                                            "runStatus": "Failed",
+                                                                            "runError": {
+                                                                                "code": "@{outputs('getServicesProvider')['statusCode']}",
+                                                                                "message": "@{outputs('getServicesProvider')['headers']}@{body('getServicesProvider')}"
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            },
+                                                            "expression": {
+                                                                "and": [
+                                                                    {
+                                                                        "equals": [
+                                                                            "@outputs('getServicesProvider')['statusCode']",
+                                                                            204
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "type": "If"
+                                                        }
+                                                    }
+                                                },
+                                                "expression": {
+                                                    "and": [
+                                                        {
+                                                            "equals": [
+                                                                "@outputs('getServicesProvider')['statusCode']",
+                                                                200
+                                                            ]
+                                                        }
+                                                    ]
+                                                },
+                                                "type": "If"
+                                            },
+                                            "getProviderServices": {
+                                                "type": "ApiConnection",
+                                                "inputs": {
+                                                    "host": {
+                                                        "connection": {
+                                                            "name": "@parameters('$connections')['azuretables']['connectionId']"
+                                                        }
+                                                    },
+                                                    "method": "get",
+                                                    "path": "/v2/storageAccounts/@{encodeURIComponent(encodeURIComponent(parameters('ift-table-storage-accounts')))}/tables/@{encodeURIComponent('PARAMETERS')}/entities(PartitionKey='@{encodeURIComponent('PARAMETER-SERVICE')}',RowKey='@{encodeURIComponent('PROVIDER_SERVICE')}')"
+                                                }
+                                            },
+                                            "getProviderProduct": {
+                                                "type": "ApiConnection",
+                                                "inputs": {
+                                                    "host": {
+                                                        "connection": {
+                                                            "name": "@parameters('$connections')['azuretables']['connectionId']"
+                                                        }
+                                                    },
+                                                    "method": "get",
+                                                    "path": "/v2/storageAccounts/@{encodeURIComponent(encodeURIComponent(parameters('ift-table-storage-accounts')))}/tables/@{encodeURIComponent('PARAMETERS')}/entities(PartitionKey='@{encodeURIComponent('PARAMETER-SERVICE')}',RowKey='@{encodeURIComponent('PROVIDER_PRODUCT_ID')}')"
+                                                }
+                                            },
+                                            "getHomologation": {
+                                                "type": "ApiConnection",
+                                                "inputs": {
+                                                    "host": {
+                                                        "connection": {
+                                                            "name": "@parameters('$connections')['azuretables']['connectionId']"
+                                                        }
+                                                    },
+                                                    "method": "get",
+                                                    "path": "/v2/storageAccounts/@{encodeURIComponent(encodeURIComponent(parameters('ift-table-storage-accounts')))}/tables/@{encodeURIComponent('PARAMETERS')}/entities(PartitionKey='@{encodeURIComponent('PARAMETER-HOMOLOGATION')}',RowKey='@{encodeURIComponent('PARAM-',triggerBody()?['govIssueIdentType'])}')"
+                                                }
+                                            },
+                                            "getIncomeChange": {
+                                                "type": "ApiConnection",
+                                                "inputs": {
+                                                    "host": {
+                                                        "connection": {
+                                                            "name": "@parameters('$connections')['azuretables']['connectionId']"
+                                                        }
+                                                    },
+                                                    "method": "get",
+                                                    "path": "/v2/storageAccounts/@{encodeURIComponent(encodeURIComponent(parameters('ift-table-storage-accounts')))}/tables/@{encodeURIComponent('PARAMETERS')}/entities(PartitionKey='@{encodeURIComponent('PARAMETER-SERVICE')}',RowKey='@{encodeURIComponent('PROVIDER_INCOME_CHANGES')}')"
+                                                }
+                                            },
+                                            "getLaborHistory": {
+                                                "type": "ApiConnection",
+                                                "inputs": {
+                                                    "host": {
+                                                        "connection": {
+                                                            "name": "@parameters('$connections')['azuretables']['connectionId']"
+                                                        }
+                                                    },
+                                                    "method": "get",
+                                                    "path": "/v2/storageAccounts/@{encodeURIComponent(encodeURIComponent(parameters('ift-table-storage-accounts')))}/tables/@{encodeURIComponent('PARAMETERS')}/entities(PartitionKey='@{encodeURIComponent('PARAMETER-SERVICE')}',RowKey='@{encodeURIComponent('PROVIDER_LABOR_HISTORY')}')"
+                                                }
+                                            },
+                                            "getPeriodCount": {
+                                                "type": "ApiConnection",
+                                                "inputs": {
+                                                    "host": {
+                                                        "connection": {
+                                                            "name": "@parameters('$connections')['azuretables']['connectionId']"
+                                                        }
+                                                    },
+                                                    "method": "get",
+                                                    "path": "/v2/storageAccounts/@{encodeURIComponent(encodeURIComponent(parameters('ift-table-storage-accounts')))}/tables/@{encodeURIComponent('PARAMETERS')}/entities(PartitionKey='@{encodeURIComponent('PARAMETER-SERVICE')}',RowKey='@{encodeURIComponent('PROVIDER_PERIOD_COUNT')}')"
+                                                }
+                                            }
+                                        },
+                                        "else": {
+                                            "actions": {
+                                                "FinalizeProcessNotExists": {
+                                                    "runAfter": {
+                                                        "ResponseInternalNotExists": [
+                                                            "Succeeded"
+                                                        ]
+                                                    },
+                                                    "type": "Terminate",
+                                                    "inputs": {
+                                                        "runStatus": "Succeeded"
+                                                    }
+                                                },
+                                                "ResponseInternalNotExists": {
+                                                    "runAfter": {
+                                                        "getQueryInternalNotExists": [
+                                                            "Succeeded"
+                                                        ]
+                                                    },
+                                                    "type": "Response",
+                                                    "kind": "Http",
+                                                    "inputs": {
+                                                        "statusCode": 204,
+                                                        "headers": {
+                                                            "X-QueryType": "@body('getQueryInternalNotExists')?['value']"
+                                                        }
+                                                    }
+                                                },
+                                                "getQueryInternalNotExists": {
+                                                    "type": "ApiConnection",
+                                                    "inputs": {
+                                                        "host": {
+                                                            "connection": {
+                                                                "name": "@parameters('$connections')['azuretables']['connectionId']"
+                                                            }
+                                                        },
+                                                        "method": "get",
+                                                        "path": "/v2/storageAccounts/@{encodeURIComponent(encodeURIComponent(parameters('ift-table-storage-accounts')))}/tables/@{encodeURIComponent('PARAMETERS')}/entities(PartitionKey='@{encodeURIComponent('PARAMETER-DEFINITION')}',RowKey='@{encodeURIComponent('QUERY-INTERNAL')}')"
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "expression": {
+                                            "and": [
+                                                {
+                                                    "equals": [
+                                                        "@toUpper(coalesce(triggerBody()?['queryType'], 'EXT'))",
+                                                        "EXT"
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "type": "If"
+                                    }
+                                }
+                            },
+                            "expression": {
+                                "and": [
+                                    {
+                                        "equals": [
+                                            "@variables('dataPersonExists')",
+                                            true
+                                        ]
+                                    }
+                                ]
+                            },
+                            "type": "If"
+                        },
+                        "validateNaturalPersonExists": {
+                            "actions": {
+                                "ValidateNaturalPersonSuccess": {
+                                    "actions": {
+                                        "ValidateBodyExpDt": {
+                                            "actions": {
+                                                "ValidateRangeDefault": {
+                                                    "actions": {
+                                                        "setDataPersonExistsRangeDefaultTrue": {
+                                                            "type": "SetVariable",
+                                                            "inputs": {
+                                                                "name": "dataPersonExists",
+                                                                "value": true
+                                                            }
+                                                        }
+                                                    },
+                                                    "else": {
+                                                        "actions": {
+                                                            "setDataPersonExistsRangeDefaultFalse": {
+                                                                "type": "SetVariable",
+                                                                "inputs": {
+                                                                    "name": "dataPersonExists",
+                                                                    "value": false
+                                                                }
+                                                            }
+                                                        }
+                                                    },
+                                                    "expression": {
+                                                        "and": [
+                                                            {
+                                                                "lessOrEquals": [
+                                                                    "@body('getNaturalPersonJSON')?['data']?['expDt']",
+                                                                    "@utcNow()"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "greaterOrEquals": [
+                                                                    "@body('getNaturalPersonJSON')?['data']?['expDt']",
+                                                                    "@addDays(utcNow(),-30)"
+                                                                ]
+                                                            }
+                                                        ]
+                                                    },
+                                                    "type": "If"
+                                                }
+                                            },
+                                            "else": {
+                                                "actions": {
+                                                    "ValidateRangeDate": {
+                                                        "actions": {
+                                                            "setDataPersonExistsRangeDateTrue": {
+                                                                "type": "SetVariable",
+                                                                "inputs": {
+                                                                    "name": "dataPersonExists",
+                                                                    "value": true
+                                                                }
+                                                            }
+                                                        },
+                                                        "else": {
+                                                            "actions": {
+                                                                "setDataPersonExistsRangeDateFalse": {
+                                                                    "type": "SetVariable",
+                                                                    "inputs": {
+                                                                        "name": "dataPersonExists",
+                                                                        "value": false
+                                                                    }
+                                                                }
+                                                            }
+                                                        },
+                                                        "expression": {
+                                                            "and": [
+                                                                {
+                                                                    "lessOrEquals": [
+                                                                        "@body('getNaturalPersonJSON')?['data']?['expDt']",
+                                                                        "@utcNow()"
+                                                                    ]
+                                                                },
+                                                                {
+                                                                    "greaterOrEquals": [
+                                                                        "@body('getNaturalPersonJSON')?['data']?['expDt']",
+                                                                        "@triggerBody()?['expDt']"
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        },
+                                                        "type": "If"
+                                                    }
+                                                }
+                                            },
+                                            "expression": {
+                                                "and": [
+                                                    {
+                                                        "equals": [
+                                                            "@triggerBody()?['expDt']",
+                                                            ""
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            "type": "If"
+                                        }
+                                    },
+                                    "runAfter": {
+                                        "getNaturalPersonJSON": [
+                                            "Succeeded"
+                                        ]
+                                    },
+                                    "else": {
+                                        "actions": {
+                                            "setDataPersonExistsSuccessFalse": {
+                                                "type": "SetVariable",
+                                                "inputs": {
+                                                    "name": "dataPersonExists",
+                                                    "value": false
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "expression": {
+                                        "and": [
+                                            {
+                                                "equals": [
+                                                    "@body('getNaturalPersonJSON')?['success']",
+                                                    true
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "type": "If"
+                                },
+                                "getNaturalPersonJSON": {
+                                    "type": "ParseJson",
+                                    "inputs": {
+                                        "content": {
+                                            "success": true,
+                                            "data": "@body('getPersonCosmos')?['value'][0]",
+                                            "errorCode": 0
+                                        },
+                                        "schema": {
+                                            "properties": {
+                                                "firstName": {
+                                                    "type": "string"
+                                                },
+                                                "generalSummary": {
+                                                    "properties": {
+                                                        "incomeAverage": {
+                                                            "type": "string"
+                                                        },
+                                                        "laborContinuity": {
+                                                            "type": "string"
+                                                        },
+                                                        "laborStability": {
+                                                            "type": "string"
+                                                        },
+                                                        "realIncomeAverage": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                },
+                                                "incomeValue": {
+                                                    "properties": {
+                                                        "dependents": {
+                                                            "items": {
+                                                                "properties": {
+                                                                    "businessType": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "class": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "codeClass": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "codeType": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "fieldBusinessActivity": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "fullName": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "numberDocument": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "periods": {
+                                                                        "items": {
+                                                                            "properties": {
+                                                                                "AFP": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "EPS": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "codeAFP": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "codeContributing": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "codeEPS": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "codeTypeTemplate": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "contributing": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "healthPeriodDt": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "income": {
+                                                                                    "type": "boolean"
+                                                                                },
+                                                                                "incomeValue": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "integralSalary": {
+                                                                                    "type": "boolean"
+                                                                                },
+                                                                                "pensionPeriodDt": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "permanentSalaryVariationFlag": {
+                                                                                    "type": "boolean"
+                                                                                },
+                                                                                "realIncome": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "retirement": {
+                                                                                    "type": "boolean"
+                                                                                },
+                                                                                "stoppingPensionFlag": {
+                                                                                    "type": "boolean"
+                                                                                },
+                                                                                "temporarySalaryVariationFlag": {
+                                                                                    "type": "boolean"
+                                                                                },
+                                                                                "typeSalary": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "typeTemplate": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "unpaidLeaveFlag": {
+                                                                                    "type": "boolean"
+                                                                                },
+                                                                                "vacationFlag": {
+                                                                                    "type": "boolean"
+                                                                                }
+                                                                            },
+                                                                            "required": [
+                                                                                "healthPeriodDt",
+                                                                                "pensionPeriodDt",
+                                                                                "codeContributing",
+                                                                                "contributing",
+                                                                                "codeTypeTemplate",
+                                                                                "typeTemplate",
+                                                                                "codeAFP",
+                                                                                "AFP",
+                                                                                "codeEPS",
+                                                                                "EPS",
+                                                                                "typeSalary",
+                                                                                "integralSalary",
+                                                                                "income",
+                                                                                "retirement",
+                                                                                "unpaidLeaveFlag",
+                                                                                "stoppingPensionFlag",
+                                                                                "vacationFlag",
+                                                                                "permanentSalaryVariationFlag",
+                                                                                "temporarySalaryVariationFlag",
+                                                                                "incomeValue",
+                                                                                "realIncome"
+                                                                            ],
+                                                                            "type": "object"
+                                                                        },
+                                                                        "type": "array"
+                                                                    },
+                                                                    "type": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "typeDocument": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "fullName",
+                                                                    "typeDocument",
+                                                                    "numberDocument",
+                                                                    "businessType",
+                                                                    "fieldBusinessActivity",
+                                                                    "codeClass",
+                                                                    "class",
+                                                                    "codeType",
+                                                                    "type",
+                                                                    "periods"
+                                                                ],
+                                                                "type": "object"
+                                                            },
+                                                            "type": "array"
+                                                        },
+                                                        "independents": {
+                                                            "type": "array"
+                                                        },
+                                                        "pensioners": {
+                                                            "type": "array"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                },
+                                                "lastName": {
+                                                    "type": "string"
+                                                },
+                                                "middleName": {
+                                                    "type": "string"
+                                                },
+                                                "numberDocument": {
+                                                    "type": "string"
+                                                },
+                                                "secondLastName": {
+                                                    "type": "string"
+                                                },
+                                                "typeDocument": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            },
+                            "runAfter": {
+                                "varDataPersonExists": [
+                                    "Succeeded"
+                                ],
+                                "getErrorFunction": [
+                                    "Succeeded"
+                                ],
+                                "varArrayRecs": [
+                                    "Succeeded"
+                                ],
+                                "varIDType": [
+                                    "Succeeded"
+                                ],
+                                "varIDTypeString": [
+                                    "Succeeded"
+                                ],
+                                "getPersonCosmos": [
+                                    "Succeeded"
+                                ]
+                            },
+                            "else": {
+                                "actions": {
+                                    "setDataPersonExistsFalse": {
+                                        "type": "SetVariable",
+                                        "inputs": {
+                                            "name": "dataPersonExists",
+                                            "value": false
+                                        }
+                                    }
+                                }
+                            },
+                            "expression": {
+                                "and": [
+                                    {
+                                        "greater": [
+                                            "@body('getPersonCosmos')?['Count']",
+                                            0
+                                        ]
+                                    }
+                                ]
+                            },
+                            "type": "If"
+                        },
+                        "varDataPersonExists": {
+                            "runAfter": {},
+                            "type": "InitializeVariable",
+                            "inputs": {
+                                "variables": [
+                                    {
+                                        "name": "dataPersonExists",
+                                        "type": "boolean",
+                                        "value": true
+                                    }
+                                ]
+                            }
+                        },
+                        "varArrayRecs": {
+                            "runAfter": {},
+                            "type": "InitializeVariable",
+                            "inputs": {
+                                "variables": [
+                                    {
+                                        "name": "varArrayRecs",
+                                        "type": "array",
+                                        "value": []
+                                    }
+                                ]
+                            }
+                        },
+                        "varIDType": {
+                            "runAfter": {},
+                            "type": "InitializeVariable",
+                            "inputs": {
+                                "variables": [
+                                    {
+                                        "name": "stringIDType",
+                                        "type": "string"
+                                    }
+                                ]
+                            }
+                        },
+                        "varIDTypeString": {
+                            "runAfter": {},
+                            "type": "InitializeVariable",
+                            "inputs": {
+                                "variables": [
+                                    {
+                                        "name": "varIDTypeString",
+                                        "type": "string"
+                                    }
+                                ]
+                            }
+                        },
+                        "getErrorFunction": {
+                            "runAfter": {},
+                            "type": "ApiConnection",
+                            "inputs": {
+                                "host": {
+                                    "connection": {
+                                        "name": "@parameters('$connections')['azuretables']['connectionId']"
+                                    }
+                                },
+                                "method": "get",
+                                "path": "/v2/storageAccounts/@{encodeURIComponent(encodeURIComponent(parameters('ift-table-storage-accounts')))}/tables/@{encodeURIComponent('PARAMETERS')}/entities(PartitionKey='@{encodeURIComponent('PARAMETER-DEFINITION')}',RowKey='@{encodeURIComponent('ERROR-FUNCTION')}')"
+                            }
+                        },
+                        "getPersonCosmos": {
+                            "runAfter": {},
+                            "type": "ApiConnection",
+                            "inputs": {
+                                "host": {
+                                    "connection": {
+                                        "name": "@parameters('$connections')['documentdb']['connectionId']"
+                                    }
+                                },
+                                "method": "get",
+                                "path": "/v5/cosmosdb/@{encodeURIComponent(parameters('ift-db-cosmosdb-accounts'))}/dbs/@{encodeURIComponent('ift-apo-database-prod')}/colls/@{encodeURIComponent('ift-apo-container-prod')}/query",
+                                "queries": {
+                                    "queryText": "SELECT c.expDt, c.person FROM c WHERE c.id = \"@{triggerBody()?['identSerialNum']}\"",
+                                    "partitionKey": "\"@{triggerBody()?['identSerialNum']}\""
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": {
+                    "$connections": {
+                        "value": {
+                            "azuretables": {
+                                "connectionId": "[concat(subscription().id,'/resourceGroups/',resourceGroup().name,'/providers/Microsoft.Web/connections/', parameters('connections_azuretables_name'))]",
+                                "connectionName": "[parameters('connections_azuretables_name')]",
+                                "connectionProperties": {
+                                    "authentication": {
+                                        "type": "ManagedServiceIdentity"
+                                    }
+                                },
+                                "id": "[concat(subscription().id,'/providers/Microsoft.Web/locations/',resourceGroup().location,'/managedApis/azuretables')]"
+                            },
+                            "documentdb": {
+                                "connectionId": "[concat(subscription().id,'/resourceGroups/',resourceGroup().name,'/providers/Microsoft.Web/connections/', parameters('connections_documentdb_name'))]",
+                                "connectionName": "[parameters('connections_documentdb_name')]",
+                                "connectionProperties": {
+                                    "authentication": {
+                                        "type": "ManagedServiceIdentity"
+                                    }
+                                },
+                                "id": "[concat(subscription().id,'/providers/Microsoft.Web/locations/',resourceGroup().location,'/managedApis/documentdb')]"
+                            }
+                        }
+                    }
+                },
+                "accessControl": {
+                    "triggers": {
+                        "openAuthenticationPolicies": {
+                            "policies": {
+                                "ift-apo-policy": {
+                                    "type": "AAD",
+                                    "claims": [
+                                        {
+                                            "name": "iss",
+                                            "value": "[parameters('issuer')]"
+                                        },
+                                        {
+                                            "name": "aud",
+                                            "value": "[parameters('audience')]"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

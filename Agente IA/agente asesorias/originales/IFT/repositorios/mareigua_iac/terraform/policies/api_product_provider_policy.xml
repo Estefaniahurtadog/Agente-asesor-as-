@@ -1,0 +1,119 @@
+<policies>
+	<inbound>
+	  
+		<rate-limit calls="50" renewal-period="60" />
+
+		<quota calls="150000" renewal-period="604800" />
+
+		<choose>
+		
+			<when condition="@(context.Request.Headers.GetValueOrDefault("X-RqUID", "") == "")">
+				<return-response>
+				
+					<set-status code="400" reason="@(context.Variables.GetValueOrDefault<string>("Message"))" />
+					
+					<set-header name="Content-Type" exists-action="override">
+						<value>application/json</value>
+					</set-header>
+					
+					<set-body template="liquid">
+					{
+					  "MsgRsHdr": {
+						"Status": {
+						  "StatusCode": 5,
+						  "ServerStatusCode": "400",
+						  "Severity": "Error",
+						  "StatusDesc": "Datos Incompletos",
+						  "AdditionalStatus": {
+							"StatusCode": 5,
+							"ServerStatusCode": "400",
+							"Severity": "Error",
+							"StatusDesc": "Identificador único requerido"
+						  }
+						}
+					  }
+					}
+					</set-body>
+				</return-response>
+			</when>
+		
+		</choose>
+
+		<check-header name="X-AppId" failed-check-httpcode="400" failed-check-error-message="Codigo de Aplicación inválido" ignore-case="true">
+			<value>426</value>
+		</check-header>
+
+		<check-header name="X-Channel" failed-check-httpcode="400" failed-check-error-message="Canal origen inválido" ignore-case="true">
+			<value>OCCVirtual</value>
+		</check-header>
+
+		<check-header name="X-CompanyId" failed-check-httpcode="400" failed-check-error-message="Banco origen inválido" ignore-case="true">
+			<value>0023</value>
+		</check-header>
+
+	</inbound>
+	<on-error>
+		<choose>
+		<when condition="@(context.Response.StatusCode == 400)">
+		  <set-body template="liquid">
+		  {
+			"MsgRsHdr": {
+			  "Status": {
+				"StatusCode": 5,
+				"ServerStatusCode": "{{context.Response.StatusCode}}",
+				"Severity": "Error",
+				"StatusDesc": "Datos Incompletos",
+				"AdditionalStatus": {
+				  "StatusCode": 5,
+				  "ServerStatusCode": "{{context.Response.StatusCode}}",
+				  "Severity": "Error",
+				  "StatusDesc": "{{body.message}}"
+				}
+			  }
+			}
+		  }
+		  </set-body>
+		</when>
+		<when condition="@(context.Response.StatusCode == 401)">
+		  <set-body template="liquid">
+		  {
+			"MsgRsHdr": {
+			  "Status": {
+				"StatusCode": 5,
+				"ServerStatusCode": "{{context.Response.StatusCode}}",
+				"Severity": "Warning",
+				"StatusDesc": "Cliente no autorizado",
+				"AdditionalStatus": {
+				  "StatusCode": 5,
+				  "ServerStatusCode": "{{context.Response.StatusCode}}",
+				  "Severity": "Warning",
+				  "StatusDesc": "{{body.message}}"
+				}
+			  }
+			}
+		  }
+		  </set-body>
+		</when>
+		<when condition="@(context.Response.StatusCode == 500)">
+		  <set-body template="liquid">
+		  {
+			"MsgRsHdr": {
+			  "Status": {
+				"StatusCode": 7,
+				"ServerStatusCode": "{{context.Response.StatusCode}}",
+				"Severity": "Error",
+				"StatusDesc": "Error en el servidor",
+				"AdditionalStatus": {
+				  "StatusCode": 7,
+				  "ServerStatusCode": "{{context.Response.StatusCode}}",
+				  "Severity": "Error",
+				  "StatusDesc": "{{body.message}}"
+				}
+			  }
+			}
+		  }
+		  </set-body>
+		</when>
+		</choose>    
+	</on-error>
+</policies>

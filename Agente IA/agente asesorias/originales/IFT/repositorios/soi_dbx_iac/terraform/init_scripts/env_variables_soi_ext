@@ -1,0 +1,10 @@
+#!/bin/bash
+echo export ACCESS_TOKEN_OAUTH_URL=https://login.microsoftonline.com/5506b488-3e97-4396-986b-8d2e19d98977/oauth2/v2.0/token >> /etc/environment
+echo export ACCESS_TOKEN_CONTENT_TYPE=application/x-www-form-urlencoded >> /etc/environment
+echo export ACCESS_TOKEN_COOKIE=fpc=AlHURux06PhMt2PRBO_yar6fzMWVAQAAALrUUNwOAAAA >> /etc/environment
+echo export ACCESS_TOKEN_CLIENT_ID=d97c1793-85d4-49c3-9e01-b45c7decd8e6 >> /etc/environment
+echo export ACCESS_TOKEN_SCOPE=d97c1793-85d4-49c3-9e01-b45c7decd8e6/.default >> /etc/environment
+echo export API_RQUID=20210715155700 >> /etc/environment
+
+echo export CONTAINER_NAME=ift-soi-container-provider-send >> /etc/environment
+echo export CONTAINER_DATA=PROCESS-FILE-PROVIDER >> /etc/environment

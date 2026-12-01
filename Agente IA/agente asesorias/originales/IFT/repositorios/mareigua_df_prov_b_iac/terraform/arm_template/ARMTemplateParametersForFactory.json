@@ -1,0 +1,50 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"value": "ift-mar-data-factory-provider-prod"
+		},
+		"ift_mar_linked_func_process_prod_functionKey": {
+			"value": ""
+		},
+		"MAREIGUA_CLUSTER_properties_typeProperties_existingClusterId": {
+			"value": "0626-152135-vzvtbfoc"
+		},
+		"ift-mar-link-service-st-mft-prod_properties_typeProperties_serviceEndpoint": {
+			"value": "https://mftstfilesprod.blob.core.windows.net/"
+		},
+		"ift-mar-lnk-serv-stfiles-prov-prod_properties_typeProperties_serviceEndpoint": {
+			"value": "https://iftmarstfilesprod.blob.core.windows.net/"
+		},
+		"ift_mar_linked_func_process_prod_properties_typeProperties_functionAppUrl": {
+			"value": "https://ift-mar-func-process-prod.azurewebsites.net"
+		},
+		"triggerFileMonitor_properties_pipelineReceiveMNT_parameters_triggeringFile": {
+			"value": "@trigger().outputs.body.fileName"
+		},
+		"triggerFileMonitor_properties_typeProperties_scope": {
+			"value": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-mar-rg-prod/providers/Microsoft.Storage/storageAccounts/iftmarstfilesprod"
+		},
+		"triggerNotebookControl_properties_typeProperties_scope": {
+			"value": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-mar-rg-prod/providers/Microsoft.Storage/storageAccounts/iftmarstfilesprod"
+		},
+		"ift-mar-managed_priv_endpoint-mft-prod_properties_privateLinkResourceId": {
+			"value": "/subscriptions/1206542e-b2d5-401f-b9f3-91f4707efa69/resourceGroups/mft-rg-prod/providers/Microsoft.Storage/storageAccounts/mftstfilesprod"
+		},
+		"ift-mar-managed_priv_endpoint-mft-prod_properties_groupId": {
+			"value": "blob"
+		},
+		"ift-mar-mngd_private_endpoint-prov-prod_properties_privateLinkResourceId": {
+			"value": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-mar-rg-prod/providers/Microsoft.Storage/storageAccounts/iftmarstfilesprod"
+		},
+		"ift-mar-mngd_private_endpoint-prov-prod_properties_groupId": {
+			"value": "blob"
+		},
+		"ift-mar-mngd_private_endpoint-prov-prod_properties_fqdns": {
+			"value": [
+				"iftmarstfilesprod.blob.core.windows.net"
+			]
+		}
+	}
+}

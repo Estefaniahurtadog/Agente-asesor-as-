@@ -1,0 +1,6 @@
+#!/bin/bash
+echo export MAR_INT_CONT_NAME=ift-mar-container-provider-send >> /etc/environment
+echo export MAR_INT_DATA=PROCESS-FILE-PROVIDER >> /etc/environment
+echo export MAR_INT_CONT_VALIDATING="ift-mar-container-validating" >> /etc/environment
+echo export MAR_INT_EXIT_CONT_NAME="ift-mar-container-transit" >> /etc/environment
+echo export MAR_INT_CONT_RECEIVE="ift-mar-container-provider-receive" >> /etc/environment

@@ -1,0 +1,835 @@
+swagger: "2.0"
+info:
+  description: "API REST - Encargado de consultar la información financiera mediante el servicio del Buru Mareigua"
+  version: 1.5.2
+  title: API-financial-Data-mareigua
+host: localhost:10010
+basePath: /information-provider/mareigua/v1/
+schemes:
+  - http
+  - https
+consumes:
+  - application/json
+produces:
+  - application/json
+paths:
+  /persons/financial-data/{ProductId}:
+    x-swagger-router-controller: financialData
+    get:
+      tags:
+        - "financial-data"
+      summary: "financial-data"
+      description: Retorna la información financiera de la persona
+      operationId: financial-data-get
+      security:
+        - OAuth2: [Files.read]
+      parameters:
+        - name: X-RqUID
+          in: header
+          required: true
+          type: string
+          maxLength: 36
+          minLength: 1
+          description: Identificador unico
+        - name: X-AppId
+          in: header
+          required: true
+          type: string
+          maxLength: 36
+          minLength: 1
+          description: Codigo de Aplicación registrada
+        - name: X-Channel
+          in: header
+          required: true
+          type: string
+          maxLength: 20
+          minLength: 0
+          description: Canal origen
+        - name: X-CompanyId
+          in: header
+          required: true
+          type: string
+          maxLength: 10
+          minLength: 0
+          description: Empresa origen de la invocacion
+        - name: X-GovIssueIdentType
+          in: header
+          required: true
+          type: integer
+          enum:
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+            - 7
+            - 8
+            - 9
+          description: 'Tipo de documento origen *1- CC - Cedula de ciudadania *2- CE: Cedula extranjeria *3- NI: Nit *4- TI: Tarjeta de identidad *5- RC: Registro civil *6- PS: Pasaporte *7- CD: Carnet Diplomático *8- SC: Salvo conducto *9- PE: Permiso Especial de Permanencia'
+        - name: X-IdentSerialNum
+          in: header
+          required: true
+          type: string
+          minLength: 0
+          maxLength: 20
+          description: Numero de identificacion origen
+        - name: X-IPAddr
+          in: header
+          required: false
+          type: string
+          minLength: 0
+          maxLength: 15
+          description: IP origen
+        - name: X-NextDt
+          in: header
+          required: false
+          type: string
+          format: date-time
+          description: Fecha de compensacion
+        - name: X-CustLoginId
+          in: header
+          required: false
+          description: Usuario en sesión
+          type: string
+        - name: X-Name
+          in: header
+          required: false
+          description: Nombre genérico asignado a una entidad
+          type: string
+        - name: ProductId
+          in: path
+          description: Producto a consultar
+          required: true
+          type: string
+      responses:
+        '200':
+          description: Operacion Exitosa
+          schema:
+            $ref: '#/definitions/ResGetfinancialData'
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+        '204':
+          description: Error realizando la consulta
+          schema:
+            $ref: '#/definitions/ResError'
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+        '400':
+          description: Request Incorrecto
+          schema:
+            $ref: '#/definitions/ResError'          
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+        '401':
+          description: Cliente no autorizado
+          schema:
+            $ref: '#/definitions/ResError'
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+        '405':
+          description: Metodo no permitido
+          schema:
+            $ref: '#/definitions/ResError'
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+        '500':
+          description: Error interno
+          schema:
+            $ref: '#/definitions/ResError'
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+  /persons/financial-data/batch/{ProductId}:
+    x-swagger-router-controller: financialData
+    post:
+      tags:
+        - "financial-data-batch"
+      summary: "financial-data-batch"
+      description: Cargue de información financiera de la persona Mareigua
+      operationId: financial-data-batch-post
+      security:
+        - OAuth2: [Files.read]
+      consumes:
+      - multipart/form-data
+      parameters:
+        - name: X-RqUID
+          in: header
+          required: true
+          type: string
+          maxLength: 36
+          minLength: 1
+          description: Identificador unico
+        - name: X-AppId
+          in: header
+          required: true
+          type: string
+          maxLength: 36
+          minLength: 1
+          description: Codigo de Aplicación registrada
+        - name: X-Channel
+          in: header
+          required: true
+          type: string
+          maxLength: 20
+          minLength: 0
+          description: Canal origen
+        - name: X-CompanyId
+          in: header
+          required: true
+          type: string
+          maxLength: 10
+          minLength: 0
+          description: Empresa origen de la invocacion
+        - name: X-GovIssueIdentType
+          in: header
+          required: false
+          type: integer
+          enum:
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+            - 7
+            - 8
+            - 9
+          description: 'Tipo de documento origen *1- CC - Cedula de ciudadania *2- CE: Cedula extranjeria *3- NI: Nit *4- TI: Tarjeta de identidad *5- RC: Registro civil *6- PS: Pasaporte *7- CD: Carnet Diplomático *8- SC: Salvo conducto *9- PE: Permiso Especial de Permanencia'
+        - name: X-IdentSerialNum
+          in: header
+          required: false
+          type: string
+          minLength: 0
+          maxLength: 20
+          description: Numero de identificacion origen
+        - name: X-IPAddr
+          in: header
+          required: false
+          type: string
+          minLength: 0
+          maxLength: 15
+          description: IP origen
+        - name: X-NextDt
+          in: header
+          required: false
+          type: string
+          format: date-time
+          description: Fecha de compensacion
+        - name: X-CustLoginId
+          in: header
+          required: false
+          description: Usuario en sesión
+          type: string
+        - name: X-Name
+          in: header
+          required: false
+          description: Nombre genérico asignado a una entidad
+          type: string
+        - name: ProductId
+          in: path
+          description: Producto a consultar
+          required: true
+          type: string
+        - name: file
+          in: formData
+          description: The uploaded file data
+          required: true
+          type: file
+      responses:
+        '200':
+          description: Operacion Exitosa
+          schema:
+            $ref: '#/definitions/ResPostFinancialDataUpload'
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+        '204':
+          description: Error realizando la consulta
+          schema:
+            $ref: '#/definitions/ResError'
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+        '400':
+          description: Request Incorrecto
+          schema:
+            $ref: '#/definitions/ResError'          
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+        '401':
+          description: Cliente no autorizado
+          schema:
+            $ref: '#/definitions/ResError'
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+        '405':
+          description: Metodo no permitido
+          schema:
+            $ref: '#/definitions/ResError'
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+        '500':
+          description: Error interno
+          schema:
+            $ref: '#/definitions/ResError'
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+  /persons/financial-data/batch/file/{BatchId}:
+    x-swagger-router-controller: financialData
+    get:
+      tags:
+        - "financial-data-batch"
+      summary: "financial-data-file"
+      description: Cargue de información financiera de la persona Mareigua
+      operationId: financial-data-batch-get
+      security:
+        - OAuth2: [Files.read]
+      parameters:
+        - name: X-RqUID
+          in: header
+          required: true
+          type: string
+          maxLength: 36
+          minLength: 1
+          description: Identificador unico
+        - name: X-AppId
+          in: header
+          required: true
+          type: string
+          maxLength: 36
+          minLength: 1
+          description: Codigo de Aplicación registrada
+        - name: X-Channel
+          in: header
+          required: true
+          type: string
+          maxLength: 20
+          minLength: 0
+          description: Canal origen
+        - name: X-CompanyId
+          in: header
+          required: true
+          type: string
+          maxLength: 10
+          minLength: 0
+          description: Empresa origen de la invocacion
+        - name: X-GovIssueIdentType
+          in: header
+          required: false
+          type: integer
+          enum:
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+            - 7
+            - 8
+            - 9
+          description: 'Tipo de documento origen *1- CC - Cedula de ciudadania *2- CE: Cedula extranjeria *3- NI: Nit *4- TI: Tarjeta de identidad *5- RC: Registro civil *6- PS: Pasaporte *7- CD: Carnet Diplomático *8- SC: Salvo conducto *9- PE: Permiso Especial de Permanencia'
+        - name: X-IdentSerialNum
+          in: header
+          required: false
+          type: string
+          minLength: 0
+          maxLength: 20
+          description: Numero de identificacion origen
+        - name: X-IPAddr
+          in: header
+          required: false
+          type: string
+          minLength: 0
+          maxLength: 15
+          description: IP origen
+        - name: X-NextDt
+          in: header
+          required: false
+          type: string
+          format: date-time
+          description: Fecha de compensacion
+        - name: X-CustLoginId
+          in: header
+          required: false
+          description: Usuario en sesión
+          type: string
+        - name: X-Name
+          in: header
+          required: false
+          description: Nombre genérico asignado a una entidad
+          type: string
+        - name: BatchId
+          in: path
+          description: Producto a consultar
+          required: true
+          type: string
+      responses:
+        '200':
+          description: Operacion Exitosa
+          schema:
+            $ref: '#/definitions/ResPostFinancialDataUpload'
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+        '204':
+          description: Error realizando la consulta
+          schema:
+            $ref: '#/definitions/ResError'
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+        '400':
+          description: Request Incorrecto
+          schema:
+            $ref: '#/definitions/ResError'          
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+        '401':
+          description: Cliente no autorizado
+          schema:
+            $ref: '#/definitions/ResError'
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+        '405':
+          description: Metodo no permitido
+          schema:
+            $ref: '#/definitions/ResError'
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+        '500':
+          description: Error interno
+          schema:
+            $ref: '#/definitions/ResError'
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+  /swagger:
+    x-swagger-pipe: swagger_raw
+definitions:
+  ResGetfinancialData:
+    type: object
+    additionalProperties: false
+    properties:
+      person:
+        $ref: '#/definitions/PersonInfo'
+  ResError:
+    type: object
+    properties:
+      msgRsHdr:
+        $ref: '#/definitions/MsgRsHdr'
+  ResPostFinancialDataUpload:
+    type: object
+    additionalProperties: false
+    properties:
+      executeBatch:
+        $ref: '#/definitions/ExecuteBatchInfo'
+  ExecuteBatchInfo:
+    type: object
+    properties:
+      date:
+        description: Fecha con hora de creación del proceso
+        type: string
+        format: date
+      batchId:
+        description: Identificador único del proceso batch
+        type: integer
+      message:
+        description: Mensaje descriptivo del resultado de la petición
+        type: string
+      statusCode:
+        description: Código correspondiente al estado del proceso.
+        type: integer
+  PersonInfo:
+    type: object
+    properties:
+      typeDocument:
+        description: Tipo de Identificación del cliente
+        type: integer
+        enum:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          - 6
+          - 7
+          - 8
+          - 9
+      numberDocument:
+        description: Numero e de Identificación del cliente
+        type: string
+        maxLength: 20
+        minLength: 0
+      lastName:
+        description: Primer Apellido del Cliente
+        type: string
+        maxLength: 100
+        minLength: 0
+      firstName:
+        description: Primer Nombre del Cliente
+        type: string
+        maxLength: 100
+        minLength: 0
+      middleName:
+        description: Segundo Nombre del Cliente
+        type: string
+        maxLength: 100
+        minLength: 0
+      secondLastName:
+        description: Segundo Apellido del Cliente
+        type: string
+        maxLength: 100
+        minLength: 0
+      EPSName:
+        description: nombre de la eps a la cual se encuentra afiliado
+        type: string
+        maxLength: 100
+        minLength: 0
+      AFPName:
+        description: Nombre de la AFP a la cual se encuentra afiliado
+        type: string
+        maxLength: 100
+        minLength: 0
+      gender:
+        description: Género asociado al usuario consultado.
+        type: string
+        enum:
+          - M
+          - F
+          - O
+      rangeAge:
+        description: Rango de edad en el cual se encuentra el usuario. 18-25, 26-35, 36-45, 46-55, 56+
+        type: string
+        maxLength: 100
+        minLength: 0
+      contributions:
+        type: array
+        items:
+          $ref: '#/definitions/ContributionInfo'
+      generalSummary:
+        $ref: '#/definitions/GeneralSummaryInfo'
+      score:
+        $ref: '#/definitions/ScoreInfo'
+    required:
+      - typeDocument
+      - numberDocument
+      - lastName
+      - firstName
+      - contributions
+  ContributionInfo:
+    type: object
+    description: Informacion de los aportes realizados a seguridad social
+    properties:
+      typeDocument:
+        description: Tipo de documento del aportante.
+        type: integer
+        enum:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          - 6
+          - 7
+          - 9
+      numberDocument:
+        description: Número de documento de identidad del aportante
+        type: string
+        maxLength: 20
+        minLength: 0
+      fullName:
+        description: Nombre del aportante
+        type: string
+        maxLength: 200
+        minLength: 0
+      typeContribution:
+        description: Estado laboral de la persona natural consultada con el aportante correspondiente.
+        type: integer
+        maxLength: 50
+        minLength: 0
+      socialProteccion:
+        description: Indica si la persona natural realiza las cotizaciones bajo el esquema de piso de protección social
+        type: boolean
+      integralSalary:
+        description: Indica si es salario integral
+        type: boolean
+      newEntryFlag:
+        description: Indica si la persona natural registra novedad de ingreso en el último periodo de pago registrado en seguridad social.
+        type: boolean
+      retirementEntryFlag:
+        description: Indica si la persona natural registra novedad de retiro en el último periodo de pago registrado en seguridad social.
+        type: boolean
+      temporarySalaryVariationFlag:
+        description: Indica si la persona natural registra novedad de variación temporal de salario en el último periodo de pago registrado en seguridad social.
+        type: boolean
+      permanentSalaryVariationFlag:
+        description: Indica si la persona natural registra novedad de variación permanente de salario en el último periodo de pago registrado en seguridad social.
+        type: boolean     
+      unpaidLeaveFlag:
+        description: Indica si la persona natural registra novedad de licencia no remunerada en el último periodo de pago registrado en seguridad social.
+        type: boolean  
+      riskLevel:
+        description: Clasificación por nivel de riesgo de entrar en stress financiero de la empresa.
+        type: string
+      daySinceExpiration:
+        description: Determina el grupo de días frente al último periodo efectivamente.
+        type: string
+      averageCurAmt:
+        description: Promedio de los ingresos de la persona en los periodos consultados
+        type: number
+        format: double
+      mediamCurAmt:
+        description: Mediana de los ingresos de la persona en los periodos consultados
+        type: number
+        format: double
+      min:
+        description: Corresponde el valor más bajo dentro el conjunto de los diferentes periodos.
+        type: number
+        format: double
+      max:
+        description: Corresponde el valor más alto dentro el conjunto de los diferentes periodos.
+        type: number
+        format: double
+      contributionPeriods:
+        type: array
+        items:
+          $ref: '#/definitions/ContributionPeriodInfo'
+  ContributionPeriodInfo:
+    type: object
+    properties:
+      expYear:
+        description: Año del periodo de seguridad social del pago.
+        type: number
+        maxLength: 4
+        minLength: 0
+      expMonth:
+        description: Mes del periodo de seguridad social del pago.
+        type: number
+        maxLength: 2
+        minLength: 0  
+      paymentInd:
+        description: Determina si el aportante realizó el pago en el periodo especificado.
+        type: boolean
+      curAmt:
+        description: Ingresos totales devengados por la persona natural consultada en el periodo especificado.
+        type: number
+        format: double
+  GeneralSummaryInfo:
+    type: object
+    description: resumen general de ingresos
+    properties:
+      averageCurAmt:
+        description: Promedio de los ingresos de la persona en los periodos consultados. Calculada a partir de la suma de todas las fuentes de ingreso por periodo.
+        type: number
+        format: double
+      mediamCurAmt:
+        description: Mediana de los ingresos de la persona en los periodos consultados. Calculada a partir de la suma de todas las fuentes de ingreso por periodo.
+        type: number
+        format: double
+      standardDeviation:
+        description: Desviación estandar de la distribución del ingreso, para los periodos seleccionados
+        type: number
+      min:
+        description: Valor más bajo de ingresos que tiene la persona, en el periodo de tiempo evaluado.
+        type: number
+      max:
+        description: Valor más alto de ingresos que tiene la persona, en el periodo de tiempo evaluado..
+        type: number
+      slope:
+        description: Pendiente de los ingresos del periodo, calculada a partir del primer y ultimo periodo. Representa la velocidad de variación en la ventana de tiempo..
+        type: number   
+      tendency:
+        description: Representa si la tendecia del ingreso es creciente, estable, o decreciente..
+        type: string 
+      monthCount:
+        description: Cantidad de meses consecutivos con pago que ha presentado el cotizante en el periodo evaluado, sólo se considera para los casos que presentan pago en el mes de consulta.
+        type: integer 
+      contributorsCount:
+        description: Cantidad de fuentes de ingreso, que presentan pagos en el sistema de seguridad social..
+        type: integer 
+      overallPercentile:
+        description: Percentil en el cual se encuentra el salario frente a la población general registrada en el sistema de seguridad social.
+        type: integer
+      averageVariable:
+        description: Promedio en la ventana de consulta, de la participación en el ingreso de la persona que es variable.
+        type: integer
+        format: double
+  ScoreInfo:
+    type: object
+    description: Score
+    properties:
+      undeploymentScore:
+        description: Puntaje que corresponde a la probabilidad de que la persona quede desempleada en los próximos meses.
+        type: number
+      min:
+        description: Ingreso mínimo futuro proyectado, de acuerdo a la solución de estimación de ingresos futuros.
+        type: number
+      average:
+        description: Ingreso promedio futuro proyectado, de acuerdo a la solución de estimación de ingresos futuros.
+        type: integer
+      max:
+        description: Ingreso máximo futuro proyectado, de acuerdo a la solución de estimación de ingresos futuros.
+        type: number
+  Status:
+    type: object
+    properties:
+      statusCode:
+        type: integer
+        maximum: 99999
+        minimum: 0
+        description: Código de error homologado para canal
+      serverStatusCode:
+        type: string
+        maxLength: 10
+        minLength: 0
+        description: Descripcion de error desde el backend
+      severity:
+        type: string
+        enum:
+          - Info
+          - Warning
+          - Error
+        description: Severidad del error
+      statusDesc:
+        type: string
+        maxLength: 100
+        minLength: 0
+        description: Descripcion homologada del error
+      additionalStatus:
+        $ref: '#/definitions/AdditionalStatus'
+      endDt:
+        type: string
+        format: date-time
+        description: Fecha de Fin de Transaccion
+    required:
+      - statusCode
+      - severity
+  AdditionalStatus:
+    type: object
+    properties:
+      statusCode:
+        type: integer
+        maximum: 99999
+        minimum: 0
+        description: Codigo de error original
+      serverStatusCode:
+        type: string
+        maxLength: 10
+        minLength: 0
+        description: Codigo de error del backend
+      severity:
+        type: string
+        enum:
+          - Info
+          - Warning
+          - Error
+        description: Severidad del error
+      statusDesc:
+        type: string
+        maxLength: 100
+        minLength: 0
+        description: Descripcion del error del backend
+  MsgRsHdr:
+    type: object
+    properties:
+      status:
+        $ref: '#/definitions/Status'
+      endDt:
+        type: string
+        format: date-time
+        description: Fecha de Fin de Transaccion
+    required:
+      - status
+securityDefinitions:
+  OAuth2:
+    type: oauth2
+    flow: accessCode
+    authorizationUrl: https://login.microsoftonline.com/5506b488-3e97-4396-986b-8d2e19d98977/oauth2/v2.0/authorize
+    tokenUrl: https://login.microsoftonline.com/5506b488-3e97-4396-986b-8d2e19d98977/oauth2/v2.0/token
+    scopes:
+      Files.read: Grants read access

@@ -1,0 +1,66 @@
+{
+	"blob_format_position_finaly": {
+		"type": "int",
+		"value": 13
+	},
+	"blob_format_position_initial": {
+		"type": "int",
+		"value": 0
+	},
+	"schema_MNT_RC": {
+		"type": "object",
+		"value": {
+			"blob_format_suffix": "AL-MNT-RC",
+			"separator": ";",
+			"provider_sftp_folder_output": "/aportes-pila-stg-massive-query-bkt/home/bocc_riesgos/alertas/resultado/suscripcion/",
+			"provider_SFTP_user": "bocc_riesgos",
+			"provider_SFTP_pass": "ift-apo-secret-pass-rc-sftp-prod"
+		}
+	},
+	"schema_SGS_CC": {
+		"type": "object",
+		"value": {
+			"blob_format_suffix": "AL-SGS-CC",
+			"separator": ";",
+			"provider_sftp_folder_input": "/aportes-pila-stg-massive-query-bkt/home/bocc_control_credito/masivas/entrada/",
+			"provider_sftp_folder_output": "/aportes-pila-stg-massive-query-bkt/home/bocc_control_credito/masivas/resultado/",
+			"provider_SFTP_user": "bocc_control_credito",
+			"provider_SFTP_pass": "ift-apo-secret-pass-cc-sftp-prod"
+		}
+	},
+	"schema_SGS_RC": {
+		"type": "object",
+		"value": {
+			"blob_format_suffix": "AL-SGS-RC",
+			"separator": ";",
+			"provider_sftp_folder_input": "/aportes-pila-stg-massive-query-bkt/home/bocc_riesgos/masivas/entrada/",
+			"provider_sftp_folder_output": "/aportes-pila-stg-massive-query-bkt/home/bocc_riesgos/masivas/resultado/",
+			"provider_SFTP_user": "bocc_riesgos",
+			"provider_SFTP_pass": "ift-apo-secret-pass-rc-sftp-prod"
+		}
+	},
+	"schema_external": {
+		"type": "object",
+		"value": {
+			"suffix": "EXT",
+			"name": "Externa",
+			"method": "General"
+		}
+	},
+	"schema_internal": {
+		"type": "object",
+		"value": {
+			"suffix": "INT",
+			"name": "Interna",
+			"method": "Vigente"
+		}
+	},
+	"wail_decrypt_time": {
+		"type": "int",
+		"value": 15
+	},
+	"provider_base_url": {
+		"type": "string",
+		"value": "https://apiprdcs.achdata.com.co/ach/ss/"
+	}
+}

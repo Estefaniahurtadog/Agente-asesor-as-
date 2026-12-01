@@ -1,0 +1,129 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"value": "ift-apo-data-factory-provider-prod"
+		},
+		"ift_apo_linked_cosmosdb_prod_connectionString": {
+			"value": ""
+		},
+		"ift_apo_linked_func_process_prod_functionKey": {
+			"value": ""
+		},
+		"ift-apo-link-service-st-mft-dfp-prod_properties_typeProperties_serviceEndpoint": {
+			"value": "https://mftstfilesprod.blob.core.windows.net/"
+		},
+		"ift-apo-linked-stfiles-prov-prod_properties_typeProperties_serviceEndpoint": {
+			"value": "https://iftapostfilesprod.blob.core.windows.net/"
+		},
+		"ift_apo_linked_dbw_sftp_prod_properties_typeProperties_existingClusterId": {
+			"value": "0917-030644-xkqau1nk"
+		},
+		"ift_apo_linked_func_process_prod_properties_typeProperties_functionAppUrl": {
+			"value": "https://ift-apo-func-process-prod.azurewebsites.net"
+		},
+		"ift_apo_linked_key_vault_prod_properties_typeProperties_baseUrl": {
+			"value": "https://ift-kv-prod.vault.azure.net/"
+		},
+		"ift_apo_linked_sftp_prod_properties_typeProperties_host": {
+			"value": "@{linkedService().provider_SFTP_endpoint}"
+		},
+		"ift_apo_linked_sftp_prod_properties_typeProperties_userName": {
+			"value": {
+				"type": "AzureKeyVaultSecret",
+				"store": {
+					"referenceName": "ift_apo_linked_key_vault_prod",
+					"type": "LinkedServiceReference"
+				},
+				"secretName": {
+					"value": "@linkedService().provider_SFTP_user",
+					"type": "Expression"
+				}
+			}
+		},
+		"triggerBlobreceive_properties_typeProperties_scope": {
+			"value": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-apo-rg-prod/providers/Microsoft.Storage/storageAccounts/iftapostfilesprod"
+		},
+		"ift-apo-managed_priv_endpoint-mft-dfp-prod_properties_privateLinkResourceId": {
+			"value": "/subscriptions/1206542e-b2d5-401f-b9f3-91f4707efa69/resourceGroups/mft-rg-prod/providers/Microsoft.Storage/storageAccounts/mftstfilesprod"
+		},
+		"ift-apo-managed_priv_endpoint-mft-dfp-prod_properties_groupId": {
+			"value": "blob"
+		},
+		"ift-apo-managed_priv_endpoint-mft-dfp-prod_properties_fqdns": {
+			"value": [
+				"mftstfilesprod.blob.core.windows.net"
+			]
+		},
+		"ift-apo-managed_private_endpoint-prov-prod_properties_privateLinkResourceId": {
+			"value": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-apo-rg-prod/providers/Microsoft.Storage/storageAccounts/iftapostfilesprod"
+		},
+		"ift-apo-managed_private_endpoint-prov-prod_properties_groupId": {
+			"value": "blob"
+		},
+		"ift-apo-managed_private_endpoint-prov-prod_properties_fqdns": {
+			"value": [
+				"iftapostfilesprod.blob.core.windows.net"
+			]
+		},
+		"default_properties_blob_format_position_finaly_value": {
+			"value": 9
+		},
+		"default_properties_blob_format_position_initial_value": {
+			"value": 0
+		},
+		"default_properties_provider_SFTP_endpoint_value": {
+			"value": "serviciosdeinformacion-batch.aportesenlinea.com"
+		},
+		"default_properties_provider_SFTP_port_value": {
+			"value": 22
+		},
+		"default_properties_schema_MNT_RC_value": {
+			"value": {
+				"blob_format_suffix": "AL-MNT-RC",
+				"provider_SFTP_pass": "ift-apo-secret-pass-rc-sftp-prod",
+				"provider_SFTP_user": "ift-apo-secret-user-rc-sftp-prod",
+				"provider_sftp_folder_output": "/aportes-pila-pro-massive-query/home/Campanias_1/monitoreo/resultado/",
+				"separator": ";"
+			}
+		},
+		"default_properties_schema_SGS_CC_value": {
+			"value": {
+				"blob_format_suffix": "AL-SGS-CC",
+				"provider_SFTP_pass": "ift-apo-secret-pass-cc-sftp-prod",
+				"provider_SFTP_user": "ift-apo-secret-user-cc-sftp-prod",
+				"provider_sftp_folder_input": "/aportes-pila-pro-massive-query/home/Campanias_2/masivas/entrada/",
+				"provider_sftp_folder_output": "/aportes-pila-pro-massive-query/home/Campanias_2/masivas/resultado/",
+				"separator": ";"
+			}
+		},
+		"default_properties_schema_SGS_RC_value": {
+			"value": {
+				"blob_format_suffix": "AL-SGS-RC",
+				"provider_SFTP_pass": "ift-apo-secret-pass-rc-sftp-prod",
+				"provider_SFTP_user": "ift-apo-secret-user-rc-sftp-prod",
+				"provider_sftp_folder_input": "/aportes-pila-pro-massive-query/home/Campanias_1/masivas/entrada/",
+				"provider_sftp_folder_output": "/aportes-pila-pro-massive-query/home/Campanias_1/masivas/resultado/",
+				"separator": ";"
+			}
+		},
+		"default_properties_schema_external_value": {
+			"value": {
+				"method": "General",
+				"name": "Externa",
+				"suffix": "EXT"
+			}
+		},
+		"default_properties_schema_internal_value": {
+			"value": {
+				"method": "Vigente",
+				"name": "Interna",
+				"suffix": "INT"
+			}
+		},
+		"default_properties_wail_decrypt_time_value": {
+			"value": 15
+		}
+	}
+}

@@ -1,0 +1,28 @@
+Conversión manual (no se usó convertidorMD.py; el origen es un .xlsx con 11 hojas, se
+extrajo vía automatización COM de Excel en PowerShell).
+
+Fuente: originales/Diseño de Solución/Diseño de Solución/info ia servicios (1).xlsx
+Fecha de conversión: 2026-11-03
+
+Hojas convertidas:
+- Info aplicaciones, Clasificación, Integración, Mapa tecnologias
+    -> Mapa_Aplicaciones_Tecnologias.md
+- mapa de agentes, Artefacto Tecnicos doc
+    -> Mapa_Agentes_Tecnologicos_y_Artefactos.md
+- Documentos, Servicios
+    -> Catalogo_Documentos_Fuente_por_Aplicacion.md
+- Mapa de artefactos (63 filas)
+    -> Mapa_Artefactos_Tecnicos.csv
+- Mapa conocimiento (75 filas)
+    -> Mapa_Conocimiento_Dominios_Entidades.csv
+- artefactos tecnicos (180 filas)
+    -> Inventario_Repositorios_Artefactos_Codigo.csv
+
+Hojas NO convertidas (no se consideraron necesarias para el conocimiento consultable):
+- Servicios (duplica el catálogo ya existente en
+  conocimiento/banktrade/Banktrade Servicios/Catalogo_Servicios_Banktrade.md para BankTrade;
+  para el resto de aplicaciones solo repite lo ya resumido en Integración/Documentos).
+
+NOTA: Todo este contenido es información de PRIMERA VERSIÓN (v1) recopilada por el equipo de
+IA sobre aplicaciones que aún no tienen documentación técnica propia incorporada a este
+repositorio. Debe revisarse y corregirse con cada analista/desarrollador dueño de aplicación.

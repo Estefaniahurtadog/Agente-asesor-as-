@@ -1,0 +1,942 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"type": "string",
+			"metadata": "Data Factory name",
+			"defaultValue": "ift-mar-data-factory-provider-prod"
+		},
+		"ift_mar_linked_func_process_prod_functionKey": {
+			"type": "secureString",
+			"metadata": "Secure string for 'functionKey' of 'ift_mar_linked_func_process_prod'"
+		},
+		"MAREIGUA_CLUSTER_properties_typeProperties_existingClusterId": {
+			"type": "string",
+			"defaultValue": "0626-152135-vzvtbfoc"
+		},
+		"ift-mar-link-service-st-mft-prod_properties_typeProperties_serviceEndpoint": {
+			"type": "string",
+			"defaultValue": "https://mftstfilesprod.blob.core.windows.net/"
+		},
+		"ift-mar-lnk-serv-stfiles-prov-prod_properties_typeProperties_serviceEndpoint": {
+			"type": "string",
+			"defaultValue": "https://iftmarstfilesprod.blob.core.windows.net/"
+		},
+		"ift_mar_linked_func_process_prod_properties_typeProperties_functionAppUrl": {
+			"type": "string",
+			"defaultValue": "https://ift-mar-func-process-prod.azurewebsites.net"
+		},
+		"triggerFileMonitor_properties_pipelineReceiveMNT_parameters_triggeringFile": {
+			"type": "string",
+			"defaultValue": "@trigger().outputs.body.fileName"
+		},
+		"triggerFileMonitor_properties_typeProperties_scope": {
+			"type": "string",
+			"defaultValue": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-mar-rg-prod/providers/Microsoft.Storage/storageAccounts/iftmarstfilesprod"
+		},
+		"triggerNotebookControl_properties_typeProperties_scope": {
+			"type": "string",
+			"defaultValue": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-mar-rg-prod/providers/Microsoft.Storage/storageAccounts/iftmarstfilesprod"
+		},
+		"ift-mar-managed_priv_endpoint-mft-prod_properties_privateLinkResourceId": {
+			"type": "string",
+			"defaultValue": "/subscriptions/1206542e-b2d5-401f-b9f3-91f4707efa69/resourceGroups/mft-rg-prod/providers/Microsoft.Storage/storageAccounts/mftstfilesprod"
+		},
+		"ift-mar-managed_priv_endpoint-mft-prod_properties_groupId": {
+			"type": "string",
+			"defaultValue": "blob"
+		},
+		"ift-mar-mngd_private_endpoint-prov-prod_properties_privateLinkResourceId": {
+			"type": "string",
+			"defaultValue": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-mar-rg-prod/providers/Microsoft.Storage/storageAccounts/iftmarstfilesprod"
+		},
+		"ift-mar-mngd_private_endpoint-prov-prod_properties_groupId": {
+			"type": "string",
+			"defaultValue": "blob"
+		},
+		"ift-mar-mngd_private_endpoint-prov-prod_properties_fqdns": {
+			"type": "array",
+			"defaultValue": [
+				"iftmarstfilesprod.blob.core.windows.net"
+			]
+		},
+		"domain": {
+			"type": "string",
+			"defaultValue": "https://adb-3370275612410229.9.azuredatabricks.net"
+		},
+		"workspaceResourceId": {
+			"type": "string",
+			"defaultValue": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-mar-rg-prod/providers/Microsoft.Databricks/workspaces/ift-mar-dbw-prod"
+		},
+		"databricksClusterId": {
+            "type": "string",
+            "metadata": {
+                "description": "Databricks Cluster Id"
+            },
+            "defaultValue": "0626-152135-vzvtbfoc"
+        }
+	},
+	"variables": {
+		"factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
+	},
+	"resources": [
+		{
+			"name": "[concat(parameters('factoryName'), '/pipelineEvaluateEncrypt')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "IfFileSize",
+						"description": "Verificar que el archivo no sea superior a 1MB para proceso local o superior para proceso externo",
+						"type": "IfCondition",
+						"dependsOn": [],
+						"userProperties": [],
+						"typeProperties": {
+							"expression": {
+								"value": "@lessOrEquals(1048575,pipeline().parameters.blobContentLength)",
+								"type": "Expression"
+							},
+							"ifFalseActivities": [
+								{
+									"name": "CopyIFT",
+									"type": "Copy",
+									"dependsOn": [],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 0,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"source": {
+											"type": "BinarySource",
+											"storeSettings": {
+												"type": "AzureBlobStorageReadSettings",
+												"recursive": true,
+												"deleteFilesAfterCompletion": true
+											},
+											"formatSettings": {
+												"type": "BinaryReadSettings"
+											}
+										},
+										"sink": {
+											"type": "BinarySink",
+											"storeSettings": {
+												"type": "AzureBlobStorageWriteSettings"
+											}
+										},
+										"enableStaging": false
+									},
+									"inputs": [
+										{
+											"referenceName": "datasetEncryptInput",
+											"type": "DatasetReference",
+											"parameters": {
+												"fileName": {
+													"value": "@pipeline().parameters.sourceFile",
+													"type": "Expression"
+												}
+											}
+										}
+									],
+									"outputs": [
+										{
+											"referenceName": "datasetEncryptOutputIFT",
+											"type": "DatasetReference",
+											"parameters": {
+												"fileName": {
+													"value": "@pipeline().parameters.sourceFile",
+													"type": "Expression"
+												}
+											}
+										}
+									]
+								}
+							],
+							"ifTrueActivities": [
+								{
+									"name": "CopyMFT",
+									"type": "Copy",
+									"dependsOn": [],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 0,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"source": {
+											"type": "BinarySource",
+											"storeSettings": {
+												"type": "AzureBlobStorageReadSettings",
+												"recursive": true,
+												"deleteFilesAfterCompletion": true
+											},
+											"formatSettings": {
+												"type": "BinaryReadSettings"
+											}
+										},
+										"sink": {
+											"type": "BinarySink",
+											"storeSettings": {
+												"type": "AzureBlobStorageWriteSettings"
+											}
+										},
+										"enableStaging": false
+									},
+									"inputs": [
+										{
+											"referenceName": "datasetEncryptInput",
+											"type": "DatasetReference",
+											"parameters": {
+												"fileName": {
+													"value": "@pipeline().parameters.sourceFile",
+													"type": "Expression"
+												}
+											}
+										}
+									],
+									"outputs": [
+										{
+											"referenceName": "datasetEncryptOutputMFT",
+											"type": "DatasetReference",
+											"parameters": {
+												"fileName": {
+													"value": "@pipeline().parameters.sourceFile",
+													"type": "Expression"
+												}
+											}
+										}
+									]
+								}
+							]
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"parameters": {
+					"blobContentLength": {
+						"type": "int"
+					},
+					"sourceFile": {
+						"type": "string"
+					}
+				},
+				"annotations": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/datasetEncryptInput')]",
+				"[concat(variables('factoryId'), '/datasets/datasetEncryptOutputIFT')]",
+				"[concat(variables('factoryId'), '/datasets/datasetEncryptOutputMFT')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/pipelineReceiveExternal')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "MAREIGUA_EXT",
+						"type": "DatabricksNotebook",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"notebookPath": "/Notebooks/MAREIGUA_EXT"
+						},
+						"linkedServiceName": {
+							"referenceName": "MAREIGUA_CLUSTER",
+							"type": "LinkedServiceReference"
+						}
+					},
+					{
+						"name": "MAREIGUA_INT",
+						"type": "DatabricksNotebook",
+						"dependsOn": [
+							{
+								"activity": "MAREIGUA_EXT",
+								"dependencyConditions": [
+									"Completed"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"notebookPath": "/Notebooks/MAREIGUA_INT"
+						},
+						"linkedServiceName": {
+							"referenceName": "MAREIGUA_CLUSTER",
+							"type": "LinkedServiceReference"
+						}
+					},
+					{
+						"name": "GetMetadaFileSize",
+						"description": "Tamaño en Bytes del archivo generado por el databricks",
+						"type": "GetMetadata",
+						"dependsOn": [
+							{
+								"activity": "MAREIGUA_INT",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"dataset": {
+								"referenceName": "datasetEncryptInput",
+								"type": "DatasetReference",
+								"parameters": {
+									"fileName": {
+										"value": "@activity('MAREIGUA_INT').output['runOutput'].fileNameProvider",
+										"type": "Expression"
+									}
+								}
+							},
+							"fieldList": [
+								"size"
+							],
+							"storeSettings": {
+								"type": "AzureBlobStorageReadSettings",
+								"recursive": true,
+								"enablePartitionDiscovery": false
+							},
+							"formatSettings": {
+								"type": "BinaryReadSettings"
+							}
+						}
+					},
+					{
+						"name": "pipelineEvaluateEncrypt",
+						"type": "ExecutePipeline",
+						"dependsOn": [
+							{
+								"activity": "GetMetadaFileSize",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"pipeline": {
+								"referenceName": "pipelineEvaluateEncrypt",
+								"type": "PipelineReference"
+							},
+							"waitOnCompletion": true,
+							"parameters": {
+								"blobContentLength": {
+									"value": "@activity('GetMetadaFileSize').output.size",
+									"type": "Expression"
+								},
+								"sourceFile": {
+									"value": "@activity('MAREIGUA_INT').output['runOutput'].fileNameProvider",
+									"type": "Expression"
+								}
+							}
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"annotations": [],
+				"lastPublishTime": "2024-06-04T15:27:17Z"
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/MAREIGUA_CLUSTER')]",
+				"[concat(variables('factoryId'), '/datasets/datasetEncryptInput')]",
+				"[concat(variables('factoryId'), '/pipelines/pipelineEvaluateEncrypt')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/pipelineReceiveMNT')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "MAREIGUA_MONITOR",
+						"type": "DatabricksNotebook",
+						"dependsOn": [
+							{
+								"activity": "functionPostControlFile",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"notebookPath": "/Notebooks/MAREIGUA_MONITORING"
+						},
+						"linkedServiceName": {
+							"referenceName": "MAREIGUA_CLUSTER",
+							"type": "LinkedServiceReference"
+						}
+					},
+					{
+						"name": "SetFileName",
+						"type": "SetVariable",
+						"dependsOn": [],
+						"policy": {
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"variableName": "fileName",
+							"value": {
+								"value": "@pipeline().parameters.triggeringFile",
+								"type": "Expression"
+							}
+						}
+					},
+					{
+						"name": "functionPostControlFile",
+						"type": "AzureFunctionActivity",
+						"dependsOn": [
+							{
+								"activity": "SetFileName",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"functionName": "function-process-post",
+							"body": {
+								"value": "{\"fileNameProvider\":\"@{variables('fileName')}\", \"fileNameProviderReceive\":\"\",\"option\":\"MNT\"}",
+								"type": "Expression"
+							},
+							"headers": {},
+							"method": "POST"
+						},
+						"linkedServiceName": {
+							"referenceName": "ift_mar_linked_func_process_prod",
+							"type": "LinkedServiceReference"
+						}
+					},
+					{
+						"name": "DeleteFileProviderReceive",
+						"type": "Delete",
+						"dependsOn": [
+							{
+								"activity": "MAREIGUA_MONITOR",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"dataset": {
+								"referenceName": "datasetDeleteMar",
+								"type": "DatasetReference",
+								"parameters": {
+									"fileName": {
+										"value": "@variables('fileName')",
+										"type": "Expression"
+									}
+								}
+							},
+							"enableLogging": false,
+							"storeSettings": {
+								"type": "AzureBlobStorageReadSettings",
+								"recursive": true,
+								"enablePartitionDiscovery": false
+							}
+						}
+					},
+					{
+						"name": "GetMetadaFileSize",
+						"description": "Tamaño en Bytes del archivo generado por el databricks",
+						"type": "GetMetadata",
+						"dependsOn": [
+							{
+								"activity": "MAREIGUA_MONITOR",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"dataset": {
+								"referenceName": "datasetEncryptInput",
+								"type": "DatasetReference",
+								"parameters": {
+									"fileName": {
+										"value": "@replace(replace(variables('fileName'),'.csv','.txt'),'RE-','')",
+										"type": "Expression"
+									}
+								}
+							},
+							"fieldList": [
+								"size"
+							],
+							"storeSettings": {
+								"type": "AzureBlobStorageReadSettings",
+								"recursive": true,
+								"enablePartitionDiscovery": false
+							},
+							"formatSettings": {
+								"type": "BinaryReadSettings"
+							}
+						}
+					},
+					{
+						"name": "pipelineEvaluateEncrypt",
+						"type": "ExecutePipeline",
+						"dependsOn": [
+							{
+								"activity": "GetMetadaFileSize",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"pipeline": {
+								"referenceName": "pipelineEvaluateEncrypt",
+								"type": "PipelineReference"
+							},
+							"waitOnCompletion": true,
+							"parameters": {
+								"blobContentLength": {
+									"value": "@activity('GetMetadaFileSize').output.size",
+									"type": "Expression"
+								},
+								"sourceFile": {
+									"value": "@replace(replace(variables('fileName'),'.csv','.txt'),'RE-','')",
+									"type": "Expression"
+								}
+							}
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"parameters": {
+					"triggeringFile": {
+						"type": "string",
+						"defaultValue": "@trigger().outputs.body.fileName"
+					}
+				},
+				"variables": {
+					"fileName": {
+						"type": "String"
+					}
+				},
+				"annotations": [],
+				"lastPublishTime": "2024-06-04T15:27:18Z"
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/MAREIGUA_CLUSTER')]",
+				"[concat(variables('factoryId'), '/linkedServices/ift_mar_linked_func_process_prod')]",
+				"[concat(variables('factoryId'), '/datasets/datasetDeleteMar')]",
+				"[concat(variables('factoryId'), '/datasets/datasetEncryptInput')]",
+				"[concat(variables('factoryId'), '/pipelines/pipelineEvaluateEncrypt')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetDeleteMar')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-mar-lnk-serv-stfiles-prov-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-mar-container-provider-receive"
+					},
+					"columnDelimiter": ",",
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"quoteChar": "\""
+				},
+				"schema": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-mar-lnk-serv-stfiles-prov-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetEncryptInput')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-mar-lnk-serv-stfiles-prov-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "Binary",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-mar-container-transit"
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-mar-lnk-serv-stfiles-prov-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetEncryptOutputIFT')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-mar-lnk-serv-stfiles-prov-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "Binary",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-mar-container-encrypt"
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-mar-lnk-serv-stfiles-prov-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetEncryptOutputMFT')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-mar-link-service-st-mft-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "Binary",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"folderPath": "adf/ift-mar",
+						"container": "mft-container-encrypt"
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-mar-link-service-st-mft-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/MAREIGUA_CLUSTER')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureDatabricks",
+				"typeProperties": {
+					"domain": "[parameters('domain')]",
+					"authentication": "MSI",
+					"workspaceResourceId": "[parameters('workspaceResourceId')]",
+					"existingClusterId": "[parameters('databricksClusterId')]"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ift-mar-link-service-st-mft-prod')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureBlobStorage",
+				"typeProperties": {
+					"serviceEndpoint": "[parameters('ift-mar-link-service-st-mft-prod_properties_typeProperties_serviceEndpoint')]",
+					"accountKind": "StorageV2"
+				},
+				"connectVia": {
+					"referenceName": "ift-mar-intruntime-prov-prod",
+					"type": "IntegrationRuntimeReference"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/integrationRuntimes/ift-mar-intruntime-prov-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ift-mar-lnk-serv-stfiles-prov-prod')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureBlobStorage",
+				"typeProperties": {
+					"serviceEndpoint": "[parameters('ift-mar-lnk-serv-stfiles-prov-prod_properties_typeProperties_serviceEndpoint')]",
+					"accountKind": "StorageV2"
+				},
+				"connectVia": {
+					"referenceName": "ift-mar-intruntime-prov-prod",
+					"type": "IntegrationRuntimeReference"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/integrationRuntimes/ift-mar-intruntime-prov-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ift_mar_linked_func_process_prod')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureFunction",
+				"typeProperties": {
+					"functionAppUrl": "[parameters('ift_mar_linked_func_process_prod_properties_typeProperties_functionAppUrl')]",
+					"authentication": "MSI",
+					"resourceId": "f0e05481-cd4d-4f49-9e18-7f5e946a40da",
+					"functionKey": {
+						"type": "SecureString",
+						"value": "[parameters('ift_mar_linked_func_process_prod_functionKey')]"
+					}
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/triggerFileMonitor')]",
+			"type": "Microsoft.DataFactory/factories/triggers",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"runtimeState": "Started",
+				"pipelines": [
+					{
+						"pipelineReference": {
+							"referenceName": "pipelineReceiveMNT",
+							"type": "PipelineReference"
+						},
+						"parameters": {
+							"triggeringFile": "[parameters('triggerFileMonitor_properties_pipelineReceiveMNT_parameters_triggeringFile')]"
+						}
+					}
+				],
+				"type": "BlobEventsTrigger",
+				"typeProperties": {
+					"blobPathBeginsWith": "/ift-mar-container-provider-receive/blobs/RE-MG-MNT-",
+					"ignoreEmptyBlobs": true,
+					"scope": "[parameters('triggerFileMonitor_properties_typeProperties_scope')]",
+					"events": [
+						"Microsoft.Storage.BlobCreated"
+					]
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/pipelines/pipelineReceiveMNT')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/triggerNotebookControl')]",
+			"type": "Microsoft.DataFactory/factories/triggers",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"description": "Lanza la ejecucion del pipeline al aparecer archivo de control externo para el datafactory provider",
+				"annotations": [],
+				"runtimeState": "Started",
+				"pipelines": [
+					{
+						"pipelineReference": {
+							"referenceName": "pipelineReceiveExternal",
+							"type": "PipelineReference"
+						},
+						"parameters": {}
+					}
+				],
+				"type": "BlobEventsTrigger",
+				"typeProperties": {
+					"blobPathBeginsWith": "/ift-mar-container-provider-send/blobs/PROCESS-FILE-PROVIDER",
+					"ignoreEmptyBlobs": true,
+					"scope": "[parameters('triggerNotebookControl_properties_typeProperties_scope')]",
+					"events": [
+						"Microsoft.Storage.BlobCreated"
+					]
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/pipelines/pipelineReceiveExternal')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ift-mar-intruntime-prov-prod')]",
+			"type": "Microsoft.DataFactory/factories/integrationRuntimes",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "Managed",
+				"typeProperties": {
+					"computeProperties": {
+						"location": "East US",
+						"dataFlowProperties": {
+							"computeType": "General",
+							"coreCount": 8,
+							"timeToLive": 0,
+							"cleanup": true
+						}
+					}
+				},
+				"managedVirtualNetwork": {
+					"type": "ManagedVirtualNetworkReference",
+					"referenceName": "default"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/managedVirtualNetworks/default')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/default')]",
+			"type": "Microsoft.DataFactory/factories/managedVirtualNetworks",
+			"apiVersion": "2018-06-01",
+			"properties": {},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/default/ift-mar-managed_priv_endpoint-mft-prod')]",
+			"type": "Microsoft.DataFactory/factories/managedVirtualNetworks/managedPrivateEndpoints",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"privateLinkResourceId": "[parameters('ift-mar-managed_priv_endpoint-mft-prod_properties_privateLinkResourceId')]",
+				"groupId": "[parameters('ift-mar-managed_priv_endpoint-mft-prod_properties_groupId')]"
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/managedVirtualNetworks/default')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/default/ift-mar-mngd_private_endpoint-prov-prod')]",
+			"type": "Microsoft.DataFactory/factories/managedVirtualNetworks/managedPrivateEndpoints",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"privateLinkResourceId": "[parameters('ift-mar-mngd_private_endpoint-prov-prod_properties_privateLinkResourceId')]",
+				"groupId": "[parameters('ift-mar-mngd_private_endpoint-prov-prod_properties_groupId')]",
+				"fqdns": "[parameters('ift-mar-mngd_private_endpoint-prov-prod_properties_fqdns')]"
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/managedVirtualNetworks/default')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/default')]",
+			"type": "Microsoft.DataFactory/factories/globalparameters",
+			"apiVersion": "2018-06-01",
+			"properties": {},
+			"dependsOn": []
+		}
+	]
+}

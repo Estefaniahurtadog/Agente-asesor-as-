@@ -1,0 +1,484 @@
+swagger: "2.0"
+info:
+  description: "API REST - Encargado de consultar pagos de seguridad social mediante el
+    servicio de Aportes en Linea"
+  version: 1.5.3
+  title: API-Social-Security-Data-Aportes
+host: localhost:10010
+basePath: /information-provider/aportes-en-linea/v1/
+schemes:
+  - http
+  - https
+consumes:
+  - application/json
+produces:
+  - application/json
+paths:
+  /persons/social-security-data/:
+    x-swagger-router-controller: SocialSecurityData
+    get:
+      tags:
+        - "social-security-data"
+      summary: "social-security-data"
+      description: Retorna la información de seguridad social de la persona
+      operationId: social-security-data-get
+      security:
+        - OAuth2: [Files.read]
+      parameters:
+        - name: X-RqUID
+          in: header
+          required: true
+          type: string
+          maxLength: 36
+          minLength: 1
+          description: Identificador unico
+        - name: X-AppId
+          in: header
+          required: true
+          type: string
+          maxLength: 36
+          minLength: 1
+          description: Codigo de Aplicación registrada
+        - name: X-Channel
+          in: header
+          required: true
+          type: string
+          maxLength: 20
+          minLength: 0
+          description: Canal origen
+        - name: X-CompanyId
+          in: header
+          required: true
+          type: string
+          maxLength: 10
+          minLength: 0
+          description: Empresa origen de la invocacion
+        - name: X-GovIssueIdentType
+          in: header
+          required: true
+          type: string
+          enum:
+            - CC
+            - CE
+            - NI
+            - TI
+            - RC
+            - PS
+            - CD
+            - SC
+            - PE
+          description: 'Tipo de documento origen *1- CC - Cedula de ciudadania *2- CE: Cedula extranjeria *3- NI: Nit *4- TI: Tarjeta de identidad *5- RC: Registro civil *6- PS: Pasaporte *7- CD: Carnet Diplomático *8- SC: Salvo conducto *9- PE: Permiso Especial de Permanencia'
+        - name: X-IdentSerialNum
+          in: header
+          required: true
+          type: string
+          minLength: 0
+          maxLength: 20
+          description: Numero de identificacion origen
+        - name: X-IPAddr
+          in: header
+          required: false
+          type: string
+          minLength: 0
+          maxLength: 15
+          description: IP origen
+        - name: X-NextDt
+          in: header
+          required: false
+          type: string
+          format: date-time
+          description: Fecha de compensacion
+        - name: X-CustLoginId
+          in: header
+          required: false
+          description: Usuario en sesión
+          type: string
+        - name: X-Name
+          in: header
+          required: false
+          description: Nombre genérico asignado a una entidad
+          type: string
+        - name: PeriodCount
+          in: query
+          description: Cantidad de periodos a consultar
+          required: true
+          type: integer
+        - name: LaborHistory
+          in: query
+          description: Bandera historia laboral
+          required: true
+          type: boolean
+        - name: IncomeChanges
+          in: query
+          description: Bandera cambios ingreso
+          required: true
+          type: boolean
+      responses:
+        '200':
+          description: Operacion Exitosa
+          schema:
+            $ref: '#/definitions/ResGetSocialSecurityData'
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+        '204':
+          description: Error realizando la consulta
+          schema:
+            $ref: '#/definitions/ResError'
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+        '400':
+          description: Request Incorrecto
+          schema:
+            $ref: '#/definitions/ResError'          
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+        '401':
+          description: Cliente no autorizado
+          schema:
+            $ref: '#/definitions/ResError'
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+        '405':
+          description: Metodo no permitido
+          schema:
+            $ref: '#/definitions/ResError'
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+        '500':
+          description: Error interno
+          schema:
+            $ref: '#/definitions/ResError'
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+  /swagger:
+    x-swagger-pipe: swagger_raw
+definitions:
+  ResGetSocialSecurityData:
+    type: object
+    additionalProperties: false
+    properties:
+      person:
+        $ref: '#/definitions/PersonInfo'
+  ResError:
+    type: object
+    properties:
+      msgRsHdr:
+        $ref: '#/definitions/MsgRsHdr'
+  PersonInfo:
+    type: object
+    properties:
+      typeDocument:
+        description: Tipo de identificacion del cotizante
+        type: string
+        maxLength: 3
+        minLength: 1
+      numberDocument:
+        description: Número de identificacion del cotizante (maximo 16 caracteres)
+        type: string
+        maxLength: 16
+        minLength: 0
+      lastName:
+        description: Primer apellido del cotizante (maximo 20 caracteres)
+        type: string
+        maxLength: 20
+        minLength: 0
+      firstName:
+        description: Primer nombre del cotizante (maximo 20 caracteres)
+        type: string
+        maxLength: 20
+        minLength: 0
+      middleName:
+        description: Segundo nombre del cotizante (máximo 30 caracteres)
+        type: string
+        maxLength: 30
+        minLength: 0
+      secondLastName:
+        description: Segundo apellido del cotizante (máximo 30 caracteres)
+        type: string
+        maxLength: 30
+        minLength: 0
+      partysAcctRelRec:
+        type: array
+        items:
+          $ref: '#/definitions/ContributorDetailInfo'
+      generalSummary:
+        $ref: '#/definitions/GeneralSummaryInfo'
+    required:
+      - typeDocument
+      - numberDocument
+      - lastName
+      - firstName
+      - contributions
+  ContributorDetailInfo:
+    type: object
+    description: Detalle de un aportante
+    properties:
+      fullName:
+        description: Nombre o razón social del aportante  (máximo 255 caracteres)
+        type: string
+        maxLength: 255
+        minLength: 0
+      typeDocument:
+        description: El tipo de identificación del aportante
+        type: string
+        maxLength: 3
+        minLength: 1
+      numberDocument:
+        description: Número de identificación del aportante (máximo 16 caracteres)
+        type: string
+        maxLength: 16
+        minLength: 0
+      businessType:
+        description: Código de la Actividad Económica
+        type: integer
+      businessActivity:
+        description: Descripción de la Actividad Económica
+        type: string
+        maxLength: 500
+        minLength: 0
+      classCode:
+        description: Código clase Aportante
+        type: string
+        maxLength: 2
+        minLength: 0
+      classDesc:
+        description: Descripción clase Aportante
+        type: string
+        maxLength: 500
+        minLength: 0
+      typeContribCode:
+        description: Código tipo Aportante
+        type: integer
+      typeDesc:
+        description: Descripción tipo Aportante
+        type: string
+        maxLength: 500
+        minLength: 0
+      typeCode:
+        description: Código tipo Cotizante
+        type: integer
+      typeContrib:
+        description: Descripción tipo Cotizante
+        type: string
+        maxLength: 500
+        minLength: 0        
+      periods:
+        type: array
+        items:
+          $ref: '#/definitions/IncomeDetailInfo'  
+  IncomeDetailInfo:
+    type: object
+    properties:
+      pensionPeriodDt:
+        description: periodo AAAA-MM en que se efectuó el ingreso según el aporte de pensión
+        type: string
+        maxLength: 7
+        minLength: 7
+      healthPeriodDt:
+        description: periodo AAAA-MM en que se efectuó el ingreso según el aporte de salud
+        type: string
+        maxLength: 7
+        minLength: 7
+      contribCode:
+        description: Código Cotizante
+        type: integer
+      contribName:
+        description: Descripción Código Cotizante
+        type: string
+        maxLength: 500
+        minLength: 0
+      typeTemplateCode:
+        description: Código Tipo Planilla
+        type: string
+        maxLength: 2
+        minLength: 0
+      typeTemplate:
+        description: Tipo Planilla
+        type: string
+        maxLength: 500
+        minLength: 0
+      AFPCode:
+        description: Código de AFP donde se encuentra afiliado el cotizante
+        type: string
+        maxLength: 100
+        minLength: 0
+      AFPDesc:
+        description: Nombre de la AFP a la cual se encuentra afiliado
+        type: string
+        maxLength: 100
+        minLength: 0
+      EPSCode:
+        description: Código de EPS donde se encuentra afiliado el cotizante
+        type: string
+        maxLength: 100
+        minLength: 0
+      EPSDesc:
+        description: Nombre de la EPS a la cual se encuentra afiliado
+        type: string
+        maxLength: 100
+        minLength: 0
+      typeSalary:
+          description: Tipo de salario
+          type: string
+          enum:
+            - F
+            - V
+      integralSalary:
+          description: Indica si es salario integral
+          type: boolean
+      incomeFlag:
+        description: Novedad de ingreso en el último periodo de pago registrado en seguridad social.
+        type: boolean
+      retirementFlag:
+        description: Novedad de retiro en el último periodo de pago registrado en seguridad social.
+        type: boolean
+      unpaidLeaveFlag:
+        description: Novedad de licencia no remunerada en el último periodo de pago registrado en seguridad social.
+        type: boolean
+      stoppingPensionFlag:
+        description: Novedad de suspension de pension en el último periodo de pago registrado en seguridad social.
+        type: boolean
+      vacationFlag:
+        description: Novedad de vacaciones en el último periodo de pago registrado en seguridad social.
+      permanentSalaryVariationFlag:
+        description: Novedad de variación permanente de salario en el último periodo de pago registrado en seguridad social.
+        type: boolean
+      temporarySalaryVariationFlag:
+        description: Novedad de variación temporal de salario en el último periodo de pago registrado en seguridad social.
+        type: boolean
+      incomeValue:
+          type: integer
+          format: int32
+          description: Monto del ingreso percibido por parte del cotizante
+      realIncome:
+          type: integer
+          format: int32
+          description: Monto del ingreso realmente recibido por el cotizante
+  GeneralSummaryInfo:
+    type: object
+    description: resumen general de ingresos
+    properties:
+      laborStability:
+        description: Estabilidad laboral (unidades en meses)
+        type: integer
+        format: int32
+      laborContinuity:
+        description: Antigüedad laboral en el sistema de seguridad social (unidades en meses)
+        type: integer
+        format: int32
+      incomeAverage:
+        description: Ingreso promedio, resulta de sumar todos los ingresos reales y dividirlo en el número de meses consultados
+        type: integer
+        format: int32
+      realIncomeAverage:
+        description: Ingreso promedio, resulta de sumar todos los ingresos reales y dividirlo en el número de meses consultados
+        type: integer
+        format: int32
+  Status:
+    type: object
+    properties:
+      statusCode:
+        type: integer
+        maximum: 99999
+        minimum: 0
+        description: Código de error homologado para canal
+      serverStatusCode:
+        type: string
+        maxLength: 10
+        minLength: 0
+        description: Descripcion de error desde el backend
+      severity:
+        type: string
+        enum:
+          - Info
+          - Warning
+          - Error
+        description: Severidad del error
+      statusDesc:
+        type: string
+        maxLength: 100
+        minLength: 0
+        description: Descripcion homologada del error
+      additionalStatus:
+        $ref: '#/definitions/AdditionalStatus'
+      endDt:
+        type: string
+        format: date-time
+        description: Fecha de Fin de Transaccion
+    required:
+      - statusCode
+      - severity
+  AdditionalStatus:
+    type: object
+    properties:
+      statusCode:
+        type: integer
+        maximum: 99999
+        minimum: 0
+        description: Codigo de error original
+      serverStatusCode:
+        type: string
+        maxLength: 10
+        minLength: 0
+        description: Codigo de error del backend
+      severity:
+        type: string
+        enum:
+          - Info
+          - Warning
+          - Error
+        description: Severidad del error
+      statusDesc:
+        type: string
+        maxLength: 100
+        minLength: 0
+        description: Descripcion del error del backend
+  MsgRsHdr:
+    type: object
+    properties:
+      status:
+        $ref: '#/definitions/Status'
+      endDt:
+        type: string
+        format: date-time
+        description: Fecha de Fin de Transaccion
+    required:
+      - status
+securityDefinitions:
+  OAuth2:
+    type: oauth2
+    flow: accessCode
+    authorizationUrl: https://login.microsoftonline.com/5506b488-3e97-4396-986b-8d2e19d98977/oauth2/v2.0/authorize
+    tokenUrl: https://login.microsoftonline.com/5506b488-3e97-4396-986b-8d2e19d98977/oauth2/v2.0/token
+    scopes:
+      Files.read: Grants read access

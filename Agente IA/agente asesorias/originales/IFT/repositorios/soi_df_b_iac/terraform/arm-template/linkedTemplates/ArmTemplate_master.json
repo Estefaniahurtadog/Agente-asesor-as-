@@ -1,0 +1,205 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"type": "string",
+			"metadata": "Nombre de instancia de Data Factory",
+			"defaultValue": "ift-soi-data-factory-prod"
+		},
+		"ift_soi_linked_cosmosdb_prod_connectionString": {
+			"type": "secureString",
+			"metadata": "Cadena protegida para \"connectionString\"de \"ift_soi_linked_cosmosdb_prod\""
+		},
+		"ift_soi_linked_func_process_prod_functionKey": {
+			"type": "secureString",
+			"metadata": "Cadena protegida para \"functionKey\"de \"ift_soi_linked_func_process_prod\""
+		},
+		"ift-soi-link-service-stfiles-prod_properties_typeProperties_serviceEndpoint": {
+			"type": "string",
+			"defaultValue": "https://iftsoistfilesprod.blob.core.windows.net/"
+		},
+		"ift_soi_linked_func_process_prod_properties_typeProperties_functionAppUrl": {
+			"type": "string",
+			"defaultValue": "https://ift-soi-func-process-prod.azurewebsites.net"
+		},
+		"triggerProcessExt_properties_pipelineProviderSendAPI_parameters_triggeringFile": {
+			"type": "string",
+			"defaultValue": "@triggerBody().fileName"
+		},
+		"triggerProcessExt_properties_typeProperties_scope": {
+			"type": "string",
+			"defaultValue": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-soi-rg-prod/providers/Microsoft.Storage/storageAccounts/iftsoistfilesprod"
+		},
+		"triggerProcessInt_properties_pipelineProcessCache_parameters_triggeringFile": {
+			"type": "string",
+			"defaultValue": "@triggerBody().fileName"
+		},
+		"triggerProcessInt_properties_typeProperties_scope": {
+			"type": "string",
+			"defaultValue": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-soi-rg-prod/providers/Microsoft.Storage/storageAccounts/iftsoistfilesprod"
+		},
+		"ift-soi-managed_private_endpoint-prod_properties_privateLinkResourceId": {
+			"type": "string",
+			"defaultValue": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-soi-rg-prod/providers/Microsoft.Storage/storageAccounts/iftsoistfilesprod"
+		},
+		"ift-soi-managed_private_endpoint-prod_properties_groupId": {
+			"type": "string",
+			"defaultValue": "blob"
+		},
+		"ift-soi-managed_private_endpoint-prod_properties_fqdns": {
+			"type": "array",
+			"defaultValue": [
+				"iftsoistfilesprod.blob.core.windows.net"
+			]
+		},
+		"default_properties_blob_format_position_finaly_value": {
+			"type": "int",
+			"defaultValue": 13
+		},
+		"default_properties_blob_format_position_initial_value": {
+			"type": "int",
+			"defaultValue": 0
+		},
+		"default_properties_schema_MNT_RC_value": {
+			"type": "object",
+			"defaultValue": {
+				"blob_format_suffix": "AL-MNT-RC",
+				"separator": ";",
+				"provider_sftp_folder_output": "/aportes-pila-stg-massive-query-bkt/home/bocc_riesgos/alertas/resultado/suscripcion/",
+				"provider_SFTP_user": "bocc_riesgos",
+				"provider_SFTP_pass": "ift-apo-secret-pass-rc-sftp-prod"
+			}
+		},
+		"default_properties_schema_SGS_CC_value": {
+			"type": "object",
+			"defaultValue": {
+				"blob_format_suffix": "AL-SGS-CC",
+				"separator": ";",
+				"provider_sftp_folder_input": "/aportes-pila-stg-massive-query-bkt/home/bocc_control_credito/masivas/entrada/",
+				"provider_sftp_folder_output": "/aportes-pila-stg-massive-query-bkt/home/bocc_control_credito/masivas/resultado/",
+				"provider_SFTP_user": "bocc_control_credito",
+				"provider_SFTP_pass": "ift-apo-secret-pass-cc-sftp-prod"
+			}
+		},
+		"default_properties_schema_SGS_RC_value": {
+			"type": "object",
+			"defaultValue": {
+				"blob_format_suffix": "AL-SGS-RC",
+				"separator": ";",
+				"provider_sftp_folder_input": "/aportes-pila-stg-massive-query-bkt/home/bocc_riesgos/masivas/entrada/",
+				"provider_sftp_folder_output": "/aportes-pila-stg-massive-query-bkt/home/bocc_riesgos/masivas/resultado/",
+				"provider_SFTP_user": "bocc_riesgos",
+				"provider_SFTP_pass": "ift-apo-secret-pass-rc-sftp-prod"
+			}
+		},
+		"default_properties_schema_external_value": {
+			"type": "object",
+			"defaultValue": {
+				"suffix": "EXT",
+				"name": "Externa",
+				"method": "General"
+			}
+		},
+		"default_properties_schema_internal_value": {
+			"type": "object",
+			"defaultValue": {
+				"suffix": "INT",
+				"name": "Interna",
+				"method": "Vigente"
+			}
+		},
+		"default_properties_wail_decrypt_time_value": {
+			"type": "int",
+			"defaultValue": 15
+		},
+		"containerUri": {
+			"type": "string",
+			"metadata": "URI de la cuenta de almacenamiento que contiene las plantillas de ARM vinculadas."
+		},
+		"containerSasToken": {
+			"type": "string",
+			"metadata": "Token de SAS para la cuenta de almacenamiento que contiene las plantillas de ARM vinculadas"
+		}
+	},
+	"variables": {
+		"factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
+	},
+	"resources": [
+		{
+			"name": "ift-soi-data-factory-prod_ArmTemplate_0",
+			"type": "Microsoft.Resources/deployments",
+			"apiVersion": "2018-02-01",
+			"properties": {
+				"mode": "incremental",
+				"templateLink": {
+					"uri": "[concat(parameters('containerUri'), '/ArmTemplate_0.json', parameters('containerSasToken'))]",
+					"contentVersion": "1.0.0.0"
+				},
+				"parameters": {
+					"factoryName": {
+						"value": "[parameters('factoryName')]"
+					},
+					"ift_soi_linked_cosmosdb_prod_connectionString": {
+						"value": "[parameters('ift_soi_linked_cosmosdb_prod_connectionString')]"
+					},
+					"ift_soi_linked_func_process_prod_functionKey": {
+						"value": "[parameters('ift_soi_linked_func_process_prod_functionKey')]"
+					},
+					"default_properties_blob_format_position_finaly_value": {
+						"value": "[parameters('default_properties_blob_format_position_finaly_value')]"
+					},
+					"default_properties_blob_format_position_initial_value": {
+						"value": "[parameters('default_properties_blob_format_position_initial_value')]"
+					},
+					"default_properties_schema_MNT_RC_value": {
+						"value": "[parameters('default_properties_schema_MNT_RC_value')]"
+					},
+					"default_properties_schema_SGS_CC_value": {
+						"value": "[parameters('default_properties_schema_SGS_CC_value')]"
+					},
+					"default_properties_schema_SGS_RC_value": {
+						"value": "[parameters('default_properties_schema_SGS_RC_value')]"
+					},
+					"default_properties_schema_external_value": {
+						"value": "[parameters('default_properties_schema_external_value')]"
+					},
+					"default_properties_schema_internal_value": {
+						"value": "[parameters('default_properties_schema_internal_value')]"
+					},
+					"default_properties_wail_decrypt_time_value": {
+						"value": "[parameters('default_properties_wail_decrypt_time_value')]"
+					},
+					"ift_soi_linked_func_process_prod_properties_typeProperties_functionAppUrl": {
+						"value": "[parameters('ift_soi_linked_func_process_prod_properties_typeProperties_functionAppUrl')]"
+					},
+					"ift-soi-managed_private_endpoint-prod_properties_privateLinkResourceId": {
+						"value": "[parameters('ift-soi-managed_private_endpoint-prod_properties_privateLinkResourceId')]"
+					},
+					"ift-soi-managed_private_endpoint-prod_properties_groupId": {
+						"value": "[parameters('ift-soi-managed_private_endpoint-prod_properties_groupId')]"
+					},
+					"ift-soi-managed_private_endpoint-prod_properties_fqdns": {
+						"value": "[parameters('ift-soi-managed_private_endpoint-prod_properties_fqdns')]"
+					},
+					"ift-soi-link-service-stfiles-prod_properties_typeProperties_serviceEndpoint": {
+						"value": "[parameters('ift-soi-link-service-stfiles-prod_properties_typeProperties_serviceEndpoint')]"
+					},
+					"triggerProcessExt_properties_pipelineProviderSendAPI_parameters_triggeringFile": {
+						"value": "[parameters('triggerProcessExt_properties_pipelineProviderSendAPI_parameters_triggeringFile')]"
+					},
+					"triggerProcessExt_properties_typeProperties_scope": {
+						"value": "[parameters('triggerProcessExt_properties_typeProperties_scope')]"
+					},
+					"triggerProcessInt_properties_pipelineProcessCache_parameters_triggeringFile": {
+						"value": "[parameters('triggerProcessInt_properties_pipelineProcessCache_parameters_triggeringFile')]"
+					},
+					"triggerProcessInt_properties_typeProperties_scope": {
+						"value": "[parameters('triggerProcessInt_properties_typeProperties_scope')]"
+					}
+				}
+			},
+			"dependsOn": []
+		}
+	]
+}

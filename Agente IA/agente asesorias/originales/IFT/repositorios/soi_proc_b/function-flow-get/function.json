@@ -1,0 +1,36 @@
+{
+  "bindings": [
+    {
+      "authLevel": "Anonymous",
+      "type": "httpTrigger",
+      "direction": "in",
+      "name": "req",
+      "methods": [
+        "get"
+      ],
+      "route": "flow/{fileNameSuffix?}"
+    },
+    {
+      "name": "flowEntity",
+      "type": "table",
+      "tableName": "%tableStorageFlowsTable%",
+      "partitionKey": "%tableStorageFlowsPartitionKey%",
+      "connection": "storageAccountTableConnectionString",
+      "filter": "(blob_format_suffix eq '{fileNameSuffix}')",
+      "direction": "in"
+    },
+    {
+      "type": "http",
+      "direction": "out",
+      "name": "res"
+    },
+    {
+      "name": "logEntity",
+      "tableName": "%tableStorageLogTable%",
+      "type": "table",
+      "connection": "storageAccountTableConnectionString",
+      "direction": "out"
+    }
+  ],
+  "scriptFile": "../dist/function-flow-get/index.js"
+}

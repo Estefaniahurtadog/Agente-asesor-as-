@@ -1,0 +1,5275 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"type": "string",
+			"metadata": "Data Factory name",
+			"defaultValue": "ift-tra-data-factory-prod"
+		},
+		"ift_tra_linked_cosmosdb_prod_connectionString": {
+			"type": "secureString",
+			"metadata": "Secure string for 'connectionString' of 'ift_tra_linked_cosmosdb_prod'"
+		},
+		"ift_tra_linked_func_process_prod_functionKey": {
+			"type": "secureString",
+			"metadata": "Secure string for 'functionKey' of 'ift_tra_linked_func_process_prod'"
+		},
+		"ift-tra-link-service-st-mft-prod_properties_typeProperties_serviceEndpoint": {
+			"type": "string",
+			"defaultValue": "https://mftstfilesprod.blob.core.windows.net/"
+		},
+		"ift-tra-link-service-stfiles-prod_properties_typeProperties_serviceEndpoint": {
+			"type": "string",
+			"defaultValue": "https://ifttrastfilesprod.blob.core.windows.net/"
+		},
+		"ift_tra_linked_func_process_prod_properties_typeProperties_functionAppUrl": {
+			"type": "string",
+			"defaultValue": "https://ift-tra-func-process-prod.azurewebsites.net"
+		},
+		"ift_tra_linked_key_vault_prod_properties_typeProperties_baseUrl": {
+			"type": "string",
+			"defaultValue": "https://ift-kv-prod.vault.azure.net/"
+		},
+		"ift_tra_linked_sftp_prod_properties_typeProperties_host": {
+			"type": "string",
+			"defaultValue": "@{linkedService().provider_SFTP_endpoint}"
+		},
+		"ift_tra_linked_sftp_prod_properties_typeProperties_userName": {
+			"type": "object",
+			"defaultValue": {
+				"type": "AzureKeyVaultSecret",
+				"store": {
+					"referenceName": "ift_tra_linked_key_vault_prod",
+					"type": "LinkedServiceReference"
+				},
+				"secretName": {
+					"value": "@linkedService().provider_SFTP_user",
+					"type": "Expression"
+				}
+			}
+		},
+		"triggerFileCreditCC_properties_pipelineProcessCacheCreditCC_parameters_triggeringFile": {
+			"type": "string",
+			"defaultValue": "@trigger().outputs.body.fileName"
+		},
+		"triggerFileCreditCC_properties_typeProperties_scope": {
+			"type": "string",
+			"defaultValue": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-tra-rg-prod/providers/Microsoft.Storage/storageAccounts/ifttrastfilesprod"
+		},
+		"triggerFileCreditRC_properties_pipelineProcessCacheCreditRC_parameters_triggeringFile": {
+			"type": "string",
+			"defaultValue": "@trigger().outputs.body.fileName"
+		},
+		"triggerFileCreditRC_properties_typeProperties_scope": {
+			"type": "string",
+			"defaultValue": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-tra-rg-prod/providers/Microsoft.Storage/storageAccounts/ifttrastfilesprod"
+		},
+		"triggerFileScore_properties_pipelineProcessCacheScoreCVL_parameters_triggeringFile": {
+			"type": "string",
+			"defaultValue": "@triggerBody().fileName"
+		},
+		"triggerFileScore_properties_typeProperties_scope": {
+			"type": "string",
+			"defaultValue": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-tra-rg-prod/providers/Microsoft.Storage/storageAccounts/ifttrastfilesprod"
+		},
+		"ift-tra-managed_priv_endpoint-mft-prod_properties_privateLinkResourceId": {
+			"type": "string",
+			"defaultValue": "/subscriptions/1206542e-b2d5-401f-b9f3-91f4707efa69/resourceGroups/mft-rg-prod/providers/Microsoft.Storage/storageAccounts/mftstfilesprod"
+		},
+		"ift-tra-managed_priv_endpoint-mft-prod_properties_groupId": {
+			"type": "string",
+			"defaultValue": "blob"
+		},
+		"ift-tra-managed_priv_endpoint-mft-prod_properties_fqdns": {
+			"type": "array",
+			"defaultValue": [
+				"mftstfilesprod.blob.core.windows.net"
+			]
+		},
+		"ift-tra-managed_private_endpoint-prod_properties_privateLinkResourceId": {
+			"type": "string",
+			"defaultValue": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-tra-rg-prod/providers/Microsoft.Storage/storageAccounts/ifttrastfilesprod"
+		},
+		"ift-tra-managed_private_endpoint-prod_properties_groupId": {
+			"type": "string",
+			"defaultValue": "blob"
+		},
+		"ift-tra-managed_private_endpoint-prod_properties_fqdns": {
+			"type": "array",
+			"defaultValue": [
+				"ifttrastfilesprod.blob.core.windows.net"
+			]
+		},
+		"default_properties_blob_format_position_finaly_value": {
+			"type": "int",
+			"defaultValue": 10
+		},
+		"default_properties_blob_format_position_initial_value": {
+			"type": "int",
+			"defaultValue": 0
+		},
+		"default_properties_provider_SFTP_endpoint_value": {
+			"type": "string",
+			"defaultValue": "172.65.235.217"
+		},
+		"default_properties_provider_SFTP_folder_input_value": {
+			"type": "string",
+			"defaultValue": "Solicitudes/Batch"
+		},
+		"default_properties_provider_SFTP_folder_output_value": {
+			"type": "string",
+			"defaultValue": "Resultados"
+		},
+		"default_properties_provider_SFTP_pass_value": {
+			"type": "string",
+			"defaultValue": "ift-tra-secret-pass-sftp-prod"
+		},
+		"default_properties_provider_SFTP_port_value": {
+			"type": "int",
+			"defaultValue": 22
+		},
+		"default_properties_provider_SFTP_user_value": {
+			"type": "string",
+			"defaultValue": "ift-tra-secret-user-sftp-prod"
+		},
+		"default_properties_schema_EST_RC_INT_value": {
+			"type": "object",
+			"defaultValue": {
+				"blob_format_suffix": "TU-EST-INT-",
+				"separator": "|"
+			}
+		},
+		"default_properties_schema_FLT_CC_value": {
+			"type": "object",
+			"defaultValue": {
+				"blob_format_suffix": "TU_FLT_CC_",
+				"separator": "|"
+			}
+		},
+		"default_properties_schema_HCR_INT_value": {
+			"type": "object",
+			"defaultValue": {
+				"blob_format_suffix": "TU-HCR-INT-",
+				"separator": "|"
+			}
+		},
+		"default_properties_schema_MNT_RC_value": {
+			"type": "object",
+			"defaultValue": {
+				"blob_format_suffix": "TU_MNT_RC_",
+				"separator": "|"
+			}
+		},
+		"default_properties_schema_RE_FLT_RC_value": {
+			"type": "object",
+			"defaultValue": {
+				"blob_format_suffix": "TU_FLT_RC_",
+				"separator": "|"
+			}
+		},
+		"default_properties_schema_SCR_CC_INT_value": {
+			"type": "object",
+			"defaultValue": {
+				"blob_format_suffix": "TU-SCR-INT-",
+				"separator": "|"
+			}
+		},
+		"default_properties_schema_SCV_CC_value": {
+			"type": "object",
+			"defaultValue": {
+				"blob_format_suffix": "TU_SCV_CC_",
+				"separator": "|"
+			}
+		},
+		"default_properties_schema_external_value": {
+			"type": "object",
+			"defaultValue": {
+				"method": "General",
+				"name": "Externa",
+				"suffix": "EXT"
+			}
+		},
+		"default_properties_schema_internal_value": {
+			"type": "object",
+			"defaultValue": {
+				"method": "Vigente",
+				"name": "Interna",
+				"suffix": "INT"
+			}
+		},
+		"default_properties_blob_format_position_initial_hcr_value": {
+			"type": "int",
+			"defaultValue": 0
+		},
+		"default_properties_blob_format_position_finaly_hcr_value": {
+			"type": "int",
+			"defaultValue": 13
+		},
+		"default_properties_provider_SFTP_pass_RC_value": {
+			"type": "string",
+			"defaultValue": "ift-tra-secret-pass-rc-sftp-prod"
+		},
+		"default_properties_provider_SFTP_user_RC_value": {
+			"type": "string",
+			"defaultValue": "ift-tra-secret-user-rc-sftp-prod"
+		}
+	},
+	"variables": {
+		"factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
+	},
+	"resources": [
+		{
+			"name": "[concat(parameters('factoryName'), '/pipelineEvaluateEncrypt')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"description": "Se activa por aparicion de archivo en transit. Evalua el tamaño mayor o igual a 25MB y lo envia a encrypt en MFT o a la funcion local de encrypt de lo contrario",
+				"activities": [
+					{
+						"name": "IfFileSize",
+						"description": "Verificar que el archivo no sea superior a 1MB para proceso local o superior para proceso externo",
+						"type": "IfCondition",
+						"dependsOn": [],
+						"userProperties": [],
+						"typeProperties": {
+							"expression": {
+								"value": "@lessOrEquals(1048575,pipeline().parameters.blobContentLength)",
+								"type": "Expression"
+							},
+							"ifFalseActivities": [
+								{
+									"name": "CopyIFT",
+									"type": "Copy",
+									"dependsOn": [],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 0,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"source": {
+											"type": "BinarySource",
+											"storeSettings": {
+												"type": "AzureBlobStorageReadSettings",
+												"recursive": true,
+												"deleteFilesAfterCompletion": true
+											},
+											"formatSettings": {
+												"type": "BinaryReadSettings"
+											}
+										},
+										"sink": {
+											"type": "BinarySink",
+											"storeSettings": {
+												"type": "AzureBlobStorageWriteSettings",
+												"copyBehavior": "FlattenHierarchy"
+											}
+										},
+										"enableStaging": false
+									},
+									"inputs": [
+										{
+											"referenceName": "datasetEncryptInput",
+											"type": "DatasetReference",
+											"parameters": {
+												"fileName": {
+													"value": "@pipeline().parameters.sourceFile",
+													"type": "Expression"
+												}
+											}
+										}
+									],
+									"outputs": [
+										{
+											"referenceName": "datasetEncryptOutputIFT",
+											"type": "DatasetReference",
+											"parameters": {
+												"fileName": {
+													"value": "@pipeline().parameters.sourceFile",
+													"type": "Expression"
+												}
+											}
+										}
+									]
+								}
+							],
+							"ifTrueActivities": [
+								{
+									"name": "CopyMFT",
+									"type": "Copy",
+									"dependsOn": [],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 0,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"source": {
+											"type": "BinarySource",
+											"storeSettings": {
+												"type": "AzureBlobStorageReadSettings",
+												"recursive": true,
+												"deleteFilesAfterCompletion": true
+											},
+											"formatSettings": {
+												"type": "BinaryReadSettings"
+											}
+										},
+										"sink": {
+											"type": "BinarySink",
+											"storeSettings": {
+												"type": "AzureBlobStorageWriteSettings"
+											}
+										},
+										"enableStaging": false
+									},
+									"inputs": [
+										{
+											"referenceName": "datasetEncryptInput",
+											"type": "DatasetReference",
+											"parameters": {
+												"fileName": {
+													"value": "@pipeline().parameters.sourceFile",
+													"type": "Expression"
+												}
+											}
+										}
+									],
+									"outputs": [
+										{
+											"referenceName": "datasetEncryptOutputMFT",
+											"type": "DatasetReference",
+											"parameters": {
+												"fileName": {
+													"value": "@pipeline().parameters.sourceFile",
+													"type": "Expression"
+												}
+											}
+										}
+									]
+								}
+							]
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"parameters": {
+					"blobContentLength": {
+						"type": "int"
+					},
+					"sourceFile": {
+						"type": "string"
+					}
+				},
+				"annotations": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/datasetEncryptInput')]",
+				"[concat(variables('factoryId'), '/datasets/datasetEncryptOutputIFT')]",
+				"[concat(variables('factoryId'), '/datasets/datasetEncryptOutputMFT')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/pipelineProcessCacheCreditCC')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "SetFileName",
+						"type": "SetVariable",
+						"dependsOn": [],
+						"policy": {
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"variableName": "fileName",
+							"value": {
+								"value": "@pipeline().parameters.triggeringFile",
+								"type": "Expression"
+							}
+						}
+					},
+					{
+						"name": "SwitchFileType",
+						"type": "Switch",
+						"dependsOn": [
+							{
+								"activity": "setProcess",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"userProperties": [],
+						"typeProperties": {
+							"on": {
+								"value": "@substring(variables('fileName'),pipeline().globalParameters.blob_format_position_initial_hcr,pipeline().globalParameters.blob_format_position_finaly_hcr)",
+								"type": "Expression"
+							},
+							"cases": [
+								{
+									"value": "TU-HCR-INT-CC",
+									"activities": [
+										{
+											"name": "DataFlow_HCR_INT_CC",
+											"type": "ExecuteDataFlow",
+											"dependsOn": [
+												{
+													"activity": "setVariableFileNameEncrypt",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "1.00:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"dataflow": {
+													"referenceName": "dataflowInternalCredit",
+													"type": "DataFlowReference",
+													"parameters": {
+														"RANGE_DEFAULT": -5,
+														"expDt": "toString(currentUTC(),'yyyy-MM-dd HH:mm:ss.SSSSSSS')",
+														"blob_client_format_suffix": {
+															"value": "'@{activity('setProcess').output.data.flowEntity.blob_client_format_suffix}'",
+															"type": "Expression"
+														},
+														"blob_client_format_ext": {
+															"value": "'@{activity('setProcess').output.data.flowEntity.blob_client_format_ext}'",
+															"type": "Expression"
+														},
+														"blob_client_format_date": {
+															"value": "'@{activity('setProcess').output.data.flowEntity.blob_client_format_date}'",
+															"type": "Expression"
+														},
+														"fileNameEncrypt": {
+															"value": "'@{variables('fileNameEncrypt')}'",
+															"type": "Expression"
+														}
+													},
+													"datasetParameters": {
+														"getFileInternalCredit": {
+															"fileName": {
+																"value": "@variables('fileName')",
+																"type": "Expression"
+															},
+															"separator": {
+																"value": "@pipeline().globalParameters.schema_HCR_INT.separator",
+																"type": "Expression"
+															}
+														},
+														"getDataCreditPerson": {},
+														"sinkInternalInfo": {
+															"separator": {
+																"value": "@activity('setProcess').output.data.flowEntity.separator",
+																"type": "Expression"
+															}
+														}
+													}
+												},
+												"staging": {},
+												"integrationRuntime": {
+													"referenceName": "ift-tra-integrationruntime-prod",
+													"type": "IntegrationRuntimeReference"
+												},
+												"traceLevel": "Fine"
+											}
+										},
+										{
+											"name": "DeleteFile_TUHCRINT",
+											"type": "Delete",
+											"dependsOn": [
+												{
+													"activity": "DataFlow_HCR_INT_CC",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "0.12:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"dataset": {
+													"referenceName": "datasetInputInternalCredit",
+													"type": "DatasetReference",
+													"parameters": {
+														"fileName": {
+															"value": "@variables('fileName')",
+															"type": "Expression"
+														},
+														"separator": "|"
+													}
+												},
+												"enableLogging": false,
+												"storeSettings": {
+													"type": "AzureBlobStorageReadSettings",
+													"recursive": true,
+													"enablePartitionDiscovery": false
+												}
+											}
+										},
+										{
+											"name": "setVariableFileNameEncrypt",
+											"type": "SetVariable",
+											"dependsOn": [],
+											"policy": {
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"variableName": "fileNameEncrypt",
+												"value": {
+													"value": "@concat(activity('setProcess').output.data.flowEntity.blob_client_format_suffix,string(utcNow(activity('setProcess').output.data.flowEntity.blob_client_format_date)),'.',activity('setProcess').output.data.flowEntity.blob_client_format_ext)",
+													"type": "Expression"
+												}
+											}
+										},
+										{
+											"name": "GetMetadaFileSize",
+											"description": "Tamaño en Bytes del archivo generado por el data flow",
+											"type": "GetMetadata",
+											"dependsOn": [
+												{
+													"activity": "DataFlow_HCR_INT_CC",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "0.12:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"dataset": {
+													"referenceName": "datasetEncryptInput",
+													"type": "DatasetReference",
+													"parameters": {
+														"fileName": {
+															"value": "@variables('fileNameEncrypt')",
+															"type": "Expression"
+														}
+													}
+												},
+												"fieldList": [
+													"size"
+												],
+												"storeSettings": {
+													"type": "AzureBlobStorageReadSettings",
+													"recursive": true,
+													"enablePartitionDiscovery": false
+												},
+												"formatSettings": {
+													"type": "BinaryReadSettings"
+												}
+											}
+										},
+										{
+											"name": "pipelineEvaluateEncrypt",
+											"type": "ExecutePipeline",
+											"dependsOn": [
+												{
+													"activity": "GetMetadaFileSize",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"pipeline": {
+													"referenceName": "pipelineEvaluateEncrypt",
+													"type": "PipelineReference"
+												},
+												"waitOnCompletion": true,
+												"parameters": {
+													"blobContentLength": {
+														"value": "@activity('GetMetadaFileSize').output.size",
+														"type": "Expression"
+													},
+													"sourceFile": {
+														"value": "@variables('fileNameEncrypt')",
+														"type": "Expression"
+													}
+												}
+											}
+										}
+									]
+								},
+								{
+									"value": "TU-HCR-EXT-CC",
+									"activities": [
+										{
+											"name": "DataFlowExternal_HCR",
+											"type": "ExecuteDataFlow",
+											"dependsOn": [
+												{
+													"activity": "SetFileNameProvider_HCR",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "1.00:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"dataflow": {
+													"referenceName": "dataflowExternalCredit",
+													"type": "DataFlowReference",
+													"parameters": {
+														"RANGE_DEFAULT": -30,
+														"blob_provider_name": {
+															"value": "'@{variables('fileNameProvider')}'",
+															"type": "Expression"
+														}
+													},
+													"datasetParameters": {
+														"getFileExternalCredit": {
+															"fileName": "@variables('fileName')",
+															"separator": {
+																"value": "@pipeline().globalParameters.schema_FLT_CC.separator",
+																"type": "Expression"
+															}
+														},
+														"getInfoCreditPerson": {},
+														"sinkExternalCredit": {
+															"fileName": {
+																"value": "@variables('fileName')",
+																"type": "Expression"
+															},
+															"separator": {
+																"value": "@activity('setProcess').output.data.flowEntity.separator_provider",
+																"type": "Expression"
+															}
+														}
+													}
+												},
+												"staging": {},
+												"integrationRuntime": {
+													"referenceName": "ift-tra-integrationruntime-prod",
+													"type": "IntegrationRuntimeReference"
+												},
+												"traceLevel": "Fine"
+											}
+										},
+										{
+											"name": "SetFileNameProvider_HCR",
+											"type": "SetVariable",
+											"dependsOn": [],
+											"policy": {
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"variableName": "fileNameProvider",
+												"value": {
+													"value": "@{concat(activity('setProcess').output.data.flowEntity.blob_provider_format_suffix, \n'[replace_count]_',\nutcnow(activity('setProcess').output.data.flowEntity.blob_provider_format_date),\n'.',\nactivity('setProcess').output.data.flowEntity.blob_provider_format_ext)}",
+													"type": "Expression"
+												}
+											}
+										},
+										{
+											"name": "SetFileNameFinal_HCR",
+											"type": "SetVariable",
+											"dependsOn": [
+												{
+													"activity": "RowsCopied_HCR",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"variableName": "fileNameProviderFinal",
+												"value": {
+													"value": "@replace(variables('fileNameProvider'), '[replace_count]', string(activity('RowsCopied_HCR').output.rowsCopied))",
+													"type": "Expression"
+												}
+											}
+										},
+										{
+											"name": "CopyDataFileProviderFinal_HCR",
+											"type": "Copy",
+											"dependsOn": [
+												{
+													"activity": "SetFileNameFinal_HCR",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "0.12:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"source": {
+													"type": "DelimitedTextSource",
+													"storeSettings": {
+														"type": "AzureBlobStorageReadSettings",
+														"recursive": true,
+														"enablePartitionDiscovery": false
+													},
+													"formatSettings": {
+														"type": "DelimitedTextReadSettings"
+													}
+												},
+												"sink": {
+													"type": "DelimitedTextSink",
+													"storeSettings": {
+														"type": "AzureBlobStorageWriteSettings"
+													},
+													"formatSettings": {
+														"type": "DelimitedTextWriteSettings",
+														"quoteAllText": true,
+														"fileExtension": ".txt"
+													}
+												},
+												"enableStaging": false,
+												"translator": {
+													"type": "TabularTranslator",
+													"typeConversion": true,
+													"typeConversionSettings": {
+														"allowDataTruncation": true,
+														"treatBooleanAsNumber": false
+													}
+												}
+											},
+											"inputs": [
+												{
+													"referenceName": "datasetInputSFTPSend",
+													"type": "DatasetReference",
+													"parameters": {
+														"fileName": {
+															"value": "@variables('fileNameProvider')",
+															"type": "Expression"
+														},
+														"separator": ";"
+													}
+												}
+											],
+											"outputs": [
+												{
+													"referenceName": "datasetOutputExternalCredit",
+													"type": "DatasetReference",
+													"parameters": {
+														"fileName": {
+															"value": "@variables('fileNameProviderFinal')",
+															"type": "Expression"
+														},
+														"separator": {
+															"value": "@pipeline().globalParameters.schema_FLT_CC.separator",
+															"type": "Expression"
+														}
+													}
+												}
+											]
+										},
+										{
+											"name": "DeleteFileProvider",
+											"type": "Delete",
+											"dependsOn": [
+												{
+													"activity": "CopyDataFileProviderFinal_HCR",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "0.12:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"dataset": {
+													"referenceName": "datasetInputSFTPSend",
+													"type": "DatasetReference",
+													"parameters": {
+														"fileName": {
+															"value": "@variables('fileNameProvider')",
+															"type": "Expression"
+														},
+														"separator": ";"
+													}
+												},
+												"enableLogging": false,
+												"storeSettings": {
+													"type": "AzureBlobStorageReadSettings",
+													"recursive": true,
+													"enablePartitionDiscovery": false
+												}
+											}
+										},
+										{
+											"name": "setProcessFileProvider",
+											"type": "AzureFunctionActivity",
+											"dependsOn": [
+												{
+													"activity": "DeleteFileProvider",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												},
+												{
+													"activity": "DeleteFileContador",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "0.12:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"functionName": {
+													"value": "function-process-post",
+													"type": "Expression"
+												},
+												"body": {
+													"value": "{\"fileName\": \"@{variables('fileName')}\",\n\"fileNameReceive\": \"@{variables('fileNameProviderFinal')}\"}\n",
+													"type": "Expression"
+												},
+												"headers": {},
+												"method": "POST"
+											},
+											"linkedServiceName": {
+												"referenceName": "ift_tra_linked_func_process_prod",
+												"type": "LinkedServiceReference"
+											}
+										},
+										{
+											"name": "RowsCopied_HCR",
+											"type": "Copy",
+											"dependsOn": [
+												{
+													"activity": "DataFlowExternal_HCR",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "0.12:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"source": {
+													"type": "DelimitedTextSource",
+													"storeSettings": {
+														"type": "AzureBlobStorageReadSettings",
+														"recursive": true,
+														"enablePartitionDiscovery": false
+													},
+													"formatSettings": {
+														"type": "DelimitedTextReadSettings"
+													}
+												},
+												"sink": {
+													"type": "DelimitedTextSink",
+													"storeSettings": {
+														"type": "AzureBlobStorageWriteSettings"
+													},
+													"formatSettings": {
+														"type": "DelimitedTextWriteSettings",
+														"quoteAllText": true,
+														"fileExtension": ".txt"
+													}
+												},
+												"enableStaging": false,
+												"translator": {
+													"type": "TabularTranslator",
+													"typeConversion": true,
+													"typeConversionSettings": {
+														"allowDataTruncation": true,
+														"treatBooleanAsNumber": false
+													}
+												}
+											},
+											"inputs": [
+												{
+													"referenceName": "datasetOutputExternalCredit",
+													"type": "DatasetReference",
+													"parameters": {
+														"fileName": {
+															"value": "@variables('fileNameProvider')",
+															"type": "Expression"
+														},
+														"separator": "|"
+													}
+												}
+											],
+											"outputs": [
+												{
+													"referenceName": "datasetInputSFTPSend",
+													"type": "DatasetReference",
+													"parameters": {
+														"fileName": "contador",
+														"separator": ";"
+													}
+												}
+											]
+										},
+										{
+											"name": "DeleteFileContador",
+											"type": "Delete",
+											"dependsOn": [
+												{
+													"activity": "CopyDataFileProviderFinal_HCR",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "0.12:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"dataset": {
+													"referenceName": "datasetInputSFTPSend",
+													"type": "DatasetReference",
+													"parameters": {
+														"fileName": {
+															"value": "contador",
+															"type": "Expression"
+														},
+														"separator": ";"
+													}
+												},
+												"enableLogging": false,
+												"storeSettings": {
+													"type": "AzureBlobStorageReadSettings",
+													"recursive": true,
+													"enablePartitionDiscovery": false
+												}
+											}
+										},
+										{
+											"name": "pipelineProviderSendSFTP",
+											"type": "ExecutePipeline",
+											"dependsOn": [
+												{
+													"activity": "setProcessFileProvider",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"pipeline": {
+													"referenceName": "pipelineProviderSendSFTP",
+													"type": "PipelineReference"
+												},
+												"waitOnCompletion": true,
+												"parameters": {
+													"fileName": {
+														"value": "@variables('fileNameProviderFinal')",
+														"type": "Expression"
+													},
+													"userSFTP": {
+														"value": "@pipeline().globalParameters.provider_SFTP_user",
+														"type": "Expression"
+													},
+													"passSFTP": {
+														"value": "@pipeline().globalParameters.provider_SFTP_pass",
+														"type": "Expression"
+													}
+												}
+											}
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"name": "setProcess",
+						"type": "AzureFunctionActivity",
+						"dependsOn": [
+							{
+								"activity": "SetFileName",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"functionName": "function-process-post",
+							"body": {
+								"value": "{\"fileName\":\"@{variables('fileName')}\", \"fileNameReceive\":\"\"}",
+								"type": "Expression"
+							},
+							"headers": {},
+							"method": "POST"
+						},
+						"linkedServiceName": {
+							"referenceName": "ift_tra_linked_func_process_prod",
+							"type": "LinkedServiceReference"
+						}
+					}
+				],
+				"concurrency": 1,
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"parameters": {
+					"triggeringFile": {
+						"type": "string",
+						"defaultValue": "@trigger().outputs.body.fileName"
+					}
+				},
+				"variables": {
+					"fileName": {
+						"type": "String"
+					},
+					"fileNameProvider": {
+						"type": "String"
+					},
+					"fileNameProviderFinal": {
+						"type": "String"
+					},
+					"fileNameEncrypt": {
+						"type": "String"
+					}
+				},
+				"annotations": [],
+				"lastPublishTime": "2024-07-08T14:52:17Z"
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift_tra_linked_func_process_prod')]",
+				"[concat(variables('factoryId'), '/dataflows/dataflowInternalCredit')]",
+				"[concat(variables('factoryId'), '/integrationRuntimes/ift-tra-integrationruntime-prod')]",
+				"[concat(variables('factoryId'), '/datasets/datasetInputInternalCredit')]",
+				"[concat(variables('factoryId'), '/datasets/datasetEncryptInput')]",
+				"[concat(variables('factoryId'), '/pipelines/pipelineEvaluateEncrypt')]",
+				"[concat(variables('factoryId'), '/dataflows/dataflowExternalCredit')]",
+				"[concat(variables('factoryId'), '/datasets/datasetInputSFTPSend')]",
+				"[concat(variables('factoryId'), '/datasets/datasetOutputExternalCredit')]",
+				"[concat(variables('factoryId'), '/pipelines/pipelineProviderSendSFTP')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/pipelineProcessCacheCreditRC')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "SetFileName",
+						"type": "SetVariable",
+						"dependsOn": [],
+						"policy": {
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"variableName": "fileName",
+							"value": {
+								"value": "@pipeline().parameters.triggeringFile",
+								"type": "Expression"
+							}
+						}
+					},
+					{
+						"name": "SwitchFileType",
+						"type": "Switch",
+						"dependsOn": [
+							{
+								"activity": "setProcess",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"userProperties": [],
+						"typeProperties": {
+							"on": {
+								"value": "@substring(variables('fileName'),pipeline().globalParameters.blob_format_position_initial_hcr,pipeline().globalParameters.blob_format_position_finaly_hcr)",
+								"type": "Expression"
+							},
+							"cases": [
+								{
+									"value": "TU-HCR-INT-RC",
+									"activities": [
+										{
+											"name": "DataFlow_HCR_INT_RC",
+											"type": "ExecuteDataFlow",
+											"dependsOn": [
+												{
+													"activity": "setVariableFileNameEncrypt",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "1.00:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"dataflow": {
+													"referenceName": "dataflowInternalCredit",
+													"type": "DataFlowReference",
+													"parameters": {
+														"RANGE_DEFAULT": -5,
+														"expDt": "toString(currentUTC(),'yyyy-MM-dd HH:mm:ss.SSSSSSS')",
+														"blob_client_format_suffix": {
+															"value": "'@{activity('setProcess').output.data.flowEntity.blob_client_format_suffix}'",
+															"type": "Expression"
+														},
+														"blob_client_format_ext": {
+															"value": "'@{activity('setProcess').output.data.flowEntity.blob_client_format_ext}'",
+															"type": "Expression"
+														},
+														"blob_client_format_date": {
+															"value": "'@{activity('setProcess').output.data.flowEntity.blob_client_format_date}'",
+															"type": "Expression"
+														},
+														"fileNameEncrypt": {
+															"value": "'@{variables('fileNameEncrypt')}'",
+															"type": "Expression"
+														}
+													},
+													"datasetParameters": {
+														"getFileInternalCredit": {
+															"fileName": {
+																"value": "@variables('fileName')",
+																"type": "Expression"
+															},
+															"separator": {
+																"value": "@pipeline().globalParameters.schema_HCR_INT.separator",
+																"type": "Expression"
+															}
+														},
+														"getDataCreditPerson": {},
+														"sinkInternalInfo": {
+															"separator": {
+																"value": "@activity('setProcess').output.data.flowEntity.separator",
+																"type": "Expression"
+															}
+														}
+													}
+												},
+												"staging": {},
+												"integrationRuntime": {
+													"referenceName": "ift-tra-integrationruntime-prod",
+													"type": "IntegrationRuntimeReference"
+												},
+												"traceLevel": "Fine"
+											}
+										},
+										{
+											"name": "DeleteFile_TUHCRINT",
+											"type": "Delete",
+											"dependsOn": [
+												{
+													"activity": "DataFlow_HCR_INT_RC",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "0.12:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"dataset": {
+													"referenceName": "datasetInputInternalCredit",
+													"type": "DatasetReference",
+													"parameters": {
+														"fileName": {
+															"value": "@variables('fileName')",
+															"type": "Expression"
+														},
+														"separator": "|"
+													}
+												},
+												"enableLogging": false,
+												"storeSettings": {
+													"type": "AzureBlobStorageReadSettings",
+													"recursive": true,
+													"enablePartitionDiscovery": false
+												}
+											}
+										},
+										{
+											"name": "setVariableFileNameEncrypt",
+											"type": "SetVariable",
+											"dependsOn": [],
+											"policy": {
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"variableName": "fileNameEncrypt",
+												"value": {
+													"value": "@concat(activity('setProcess').output.data.flowEntity.blob_client_format_suffix,string(utcNow(activity('setProcess').output.data.flowEntity.blob_client_format_date)),'.',activity('setProcess').output.data.flowEntity.blob_client_format_ext)",
+													"type": "Expression"
+												}
+											}
+										},
+										{
+											"name": "GetMetadaFileSize",
+											"description": "Tamaño en Bytes del archivo generado por el data flow",
+											"type": "GetMetadata",
+											"dependsOn": [
+												{
+													"activity": "DataFlow_HCR_INT_RC",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "0.12:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"dataset": {
+													"referenceName": "datasetEncryptInput",
+													"type": "DatasetReference",
+													"parameters": {
+														"fileName": {
+															"value": "@variables('fileNameEncrypt')",
+															"type": "Expression"
+														}
+													}
+												},
+												"fieldList": [
+													"size"
+												],
+												"storeSettings": {
+													"type": "AzureBlobStorageReadSettings",
+													"recursive": true,
+													"enablePartitionDiscovery": false
+												},
+												"formatSettings": {
+													"type": "BinaryReadSettings"
+												}
+											}
+										},
+										{
+											"name": "pipelineEvaluateEncrypt",
+											"type": "ExecutePipeline",
+											"dependsOn": [
+												{
+													"activity": "GetMetadaFileSize",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"pipeline": {
+													"referenceName": "pipelineEvaluateEncrypt",
+													"type": "PipelineReference"
+												},
+												"waitOnCompletion": true,
+												"parameters": {
+													"blobContentLength": {
+														"value": "@activity('GetMetadaFileSize').output.size",
+														"type": "Expression"
+													},
+													"sourceFile": {
+														"value": "@variables('fileNameEncrypt')",
+														"type": "Expression"
+													}
+												}
+											}
+										}
+									]
+								},
+								{
+									"value": "TU-HCR-EXT-RC",
+									"activities": [
+										{
+											"name": "DataFlowExternal_HCR",
+											"type": "ExecuteDataFlow",
+											"dependsOn": [
+												{
+													"activity": "SetFileNameProvider_HCR",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "1.00:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"dataflow": {
+													"referenceName": "dataflowExternalCredit",
+													"type": "DataFlowReference",
+													"parameters": {
+														"RANGE_DEFAULT": -30,
+														"blob_provider_name": {
+															"value": "'@{variables('fileNameProvider')}'",
+															"type": "Expression"
+														}
+													},
+													"datasetParameters": {
+														"getFileExternalCredit": {
+															"fileName": "@variables('fileName')",
+															"separator": {
+																"value": "@pipeline().globalParameters.schema_FLT_CC.separator",
+																"type": "Expression"
+															}
+														},
+														"getInfoCreditPerson": {},
+														"sinkExternalCredit": {
+															"fileName": {
+																"value": "@variables('fileName')",
+																"type": "Expression"
+															},
+															"separator": {
+																"value": "@activity('setProcess').output.data.flowEntity.separator_provider",
+																"type": "Expression"
+															}
+														}
+													}
+												},
+												"staging": {},
+												"integrationRuntime": {
+													"referenceName": "ift-tra-integrationruntime-prod",
+													"type": "IntegrationRuntimeReference"
+												},
+												"traceLevel": "Fine"
+											}
+										},
+										{
+											"name": "SetFileNameProvider_HCR",
+											"type": "SetVariable",
+											"dependsOn": [],
+											"policy": {
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"variableName": "fileNameProvider",
+												"value": {
+													"value": "@{concat(activity('setProcess').output.data.flowEntity.blob_provider_format_suffix, \n'[replace_count]_',\nutcnow(activity('setProcess').output.data.flowEntity.blob_provider_format_date),\n'.',\nactivity('setProcess').output.data.flowEntity.blob_provider_format_ext)}",
+													"type": "Expression"
+												}
+											}
+										},
+										{
+											"name": "SetFileNameFinal_HCR",
+											"type": "SetVariable",
+											"dependsOn": [
+												{
+													"activity": "RowsCopied_HCR",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"variableName": "fileNameProviderFinal",
+												"value": {
+													"value": "@replace(variables('fileNameProvider'), '[replace_count]', string(activity('RowsCopied_HCR').output.rowsCopied))",
+													"type": "Expression"
+												}
+											}
+										},
+										{
+											"name": "CopyDataFileProviderFinal_HCR",
+											"type": "Copy",
+											"dependsOn": [
+												{
+													"activity": "SetFileNameFinal_HCR",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "0.12:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"source": {
+													"type": "DelimitedTextSource",
+													"storeSettings": {
+														"type": "AzureBlobStorageReadSettings",
+														"recursive": true,
+														"enablePartitionDiscovery": false
+													},
+													"formatSettings": {
+														"type": "DelimitedTextReadSettings"
+													}
+												},
+												"sink": {
+													"type": "DelimitedTextSink",
+													"storeSettings": {
+														"type": "AzureBlobStorageWriteSettings"
+													},
+													"formatSettings": {
+														"type": "DelimitedTextWriteSettings",
+														"quoteAllText": true,
+														"fileExtension": ".txt"
+													}
+												},
+												"enableStaging": false,
+												"translator": {
+													"type": "TabularTranslator",
+													"typeConversion": true,
+													"typeConversionSettings": {
+														"allowDataTruncation": true,
+														"treatBooleanAsNumber": false
+													}
+												}
+											},
+											"inputs": [
+												{
+													"referenceName": "datasetInputSFTPSend",
+													"type": "DatasetReference",
+													"parameters": {
+														"fileName": {
+															"value": "@variables('fileNameProvider')",
+															"type": "Expression"
+														},
+														"separator": ";"
+													}
+												}
+											],
+											"outputs": [
+												{
+													"referenceName": "datasetOutputExternalCredit",
+													"type": "DatasetReference",
+													"parameters": {
+														"fileName": {
+															"value": "@variables('fileNameProviderFinal')",
+															"type": "Expression"
+														},
+														"separator": {
+															"value": "@pipeline().globalParameters.schema_FLT_CC.separator",
+															"type": "Expression"
+														}
+													}
+												}
+											]
+										},
+										{
+											"name": "DeleteFileProvider",
+											"type": "Delete",
+											"dependsOn": [
+												{
+													"activity": "CopyDataFileProviderFinal_HCR",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "0.12:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"dataset": {
+													"referenceName": "datasetInputSFTPSend",
+													"type": "DatasetReference",
+													"parameters": {
+														"fileName": {
+															"value": "@variables('fileNameProvider')",
+															"type": "Expression"
+														},
+														"separator": ";"
+													}
+												},
+												"enableLogging": false,
+												"storeSettings": {
+													"type": "AzureBlobStorageReadSettings",
+													"recursive": true,
+													"enablePartitionDiscovery": false
+												}
+											}
+										},
+										{
+											"name": "setProcessFileProvider",
+											"type": "AzureFunctionActivity",
+											"dependsOn": [
+												{
+													"activity": "DeleteFileProvider",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												},
+												{
+													"activity": "DeleteFileContador",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "0.12:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"functionName": {
+													"value": "function-process-post",
+													"type": "Expression"
+												},
+												"body": {
+													"value": "{\"fileName\": \"@{variables('fileName')}\",\n\"fileNameReceive\": \"@{variables('fileNameProviderFinal')}\"}\n",
+													"type": "Expression"
+												},
+												"headers": {},
+												"method": "POST"
+											},
+											"linkedServiceName": {
+												"referenceName": "ift_tra_linked_func_process_prod",
+												"type": "LinkedServiceReference"
+											}
+										},
+										{
+											"name": "RowsCopied_HCR",
+											"type": "Copy",
+											"dependsOn": [
+												{
+													"activity": "DataFlowExternal_HCR",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "0.12:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"source": {
+													"type": "DelimitedTextSource",
+													"storeSettings": {
+														"type": "AzureBlobStorageReadSettings",
+														"recursive": true,
+														"enablePartitionDiscovery": false
+													},
+													"formatSettings": {
+														"type": "DelimitedTextReadSettings"
+													}
+												},
+												"sink": {
+													"type": "DelimitedTextSink",
+													"storeSettings": {
+														"type": "AzureBlobStorageWriteSettings"
+													},
+													"formatSettings": {
+														"type": "DelimitedTextWriteSettings",
+														"quoteAllText": true,
+														"fileExtension": ".txt"
+													}
+												},
+												"enableStaging": false,
+												"translator": {
+													"type": "TabularTranslator",
+													"typeConversion": true,
+													"typeConversionSettings": {
+														"allowDataTruncation": true,
+														"treatBooleanAsNumber": false
+													}
+												}
+											},
+											"inputs": [
+												{
+													"referenceName": "datasetOutputExternalCredit",
+													"type": "DatasetReference",
+													"parameters": {
+														"fileName": {
+															"value": "@variables('fileNameProvider')",
+															"type": "Expression"
+														},
+														"separator": "|"
+													}
+												}
+											],
+											"outputs": [
+												{
+													"referenceName": "datasetInputSFTPSend",
+													"type": "DatasetReference",
+													"parameters": {
+														"fileName": "contador",
+														"separator": ";"
+													}
+												}
+											]
+										},
+										{
+											"name": "DeleteFileContador",
+											"type": "Delete",
+											"dependsOn": [
+												{
+													"activity": "CopyDataFileProviderFinal_HCR",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "0.12:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"dataset": {
+													"referenceName": "datasetInputSFTPSend",
+													"type": "DatasetReference",
+													"parameters": {
+														"fileName": {
+															"value": "contador",
+															"type": "Expression"
+														},
+														"separator": ";"
+													}
+												},
+												"enableLogging": false,
+												"storeSettings": {
+													"type": "AzureBlobStorageReadSettings",
+													"recursive": true,
+													"enablePartitionDiscovery": false
+												}
+											}
+										},
+										{
+											"name": "pipelineProviderSendSFTP",
+											"type": "ExecutePipeline",
+											"dependsOn": [
+												{
+													"activity": "setProcessFileProvider",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"pipeline": {
+													"referenceName": "pipelineProviderSendSFTP",
+													"type": "PipelineReference"
+												},
+												"waitOnCompletion": true,
+												"parameters": {
+													"fileName": {
+														"value": "@variables('fileNameProviderFinal')",
+														"type": "Expression"
+													},
+													"userSFTP": {
+														"value": "@pipeline().globalParameters.provider_SFTP_user_RC",
+														"type": "Expression"
+													},
+													"passSFTP": {
+														"value": "@pipeline().globalParameters.provider_SFTP_pass_RC",
+														"type": "Expression"
+													}
+												}
+											}
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"name": "setProcess",
+						"type": "AzureFunctionActivity",
+						"dependsOn": [
+							{
+								"activity": "SetFileName",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"functionName": "function-process-post",
+							"body": {
+								"value": "{\"fileName\":\"@{variables('fileName')}\", \"fileNameReceive\":\"\"}",
+								"type": "Expression"
+							},
+							"headers": {},
+							"method": "POST"
+						},
+						"linkedServiceName": {
+							"referenceName": "ift_tra_linked_func_process_prod",
+							"type": "LinkedServiceReference"
+						}
+					}
+				],
+				"concurrency": 1,
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"parameters": {
+					"triggeringFile": {
+						"type": "string",
+						"defaultValue": "@trigger().outputs.body.fileName"
+					}
+				},
+				"variables": {
+					"fileName": {
+						"type": "String"
+					},
+					"fileNameProvider": {
+						"type": "String"
+					},
+					"fileNameProviderFinal": {
+						"type": "String"
+					},
+					"fileNameEncrypt": {
+						"type": "String"
+					}
+				},
+				"annotations": [],
+				"lastPublishTime": "2024-07-08T14:52:17Z"
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift_tra_linked_func_process_prod')]",
+				"[concat(variables('factoryId'), '/dataflows/dataflowInternalCredit')]",
+				"[concat(variables('factoryId'), '/integrationRuntimes/ift-tra-integrationruntime-prod')]",
+				"[concat(variables('factoryId'), '/datasets/datasetInputInternalCredit')]",
+				"[concat(variables('factoryId'), '/datasets/datasetEncryptInput')]",
+				"[concat(variables('factoryId'), '/pipelines/pipelineEvaluateEncrypt')]",
+				"[concat(variables('factoryId'), '/dataflows/dataflowExternalCredit')]",
+				"[concat(variables('factoryId'), '/datasets/datasetInputSFTPSend')]",
+				"[concat(variables('factoryId'), '/datasets/datasetOutputExternalCredit')]",
+				"[concat(variables('factoryId'), '/pipelines/pipelineProviderSendSFTP')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/pipelineProcessCacheScoreCVL')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "SetFileName",
+						"type": "SetVariable",
+						"dependsOn": [],
+						"policy": {
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"variableName": "fileName",
+							"value": {
+								"value": "@pipeline().parameters.triggeringFile",
+								"type": "Expression"
+							}
+						}
+					},
+					{
+						"name": "SwitchFileType",
+						"type": "Switch",
+						"dependsOn": [
+							{
+								"activity": "setProcess",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"userProperties": [],
+						"typeProperties": {
+							"on": {
+								"value": "@substring(variables('fileName'),pipeline().globalParameters.blob_format_position_initial,pipeline().globalParameters.blob_format_position_finaly)",
+								"type": "Expression"
+							},
+							"cases": [
+								{
+									"value": "TU-SCI-INT",
+									"activities": [
+										{
+											"name": "DataFlowInternal_SCI_CC",
+											"type": "ExecuteDataFlow",
+											"dependsOn": [
+												{
+													"activity": "setVariableFileNameEncrypt",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "1.00:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"dataflow": {
+													"referenceName": "dataflowInternalScoreCVL",
+													"type": "DataFlowReference",
+													"parameters": {
+														"RANGE_DEFAULT": -30,
+														"blob_client_format_suffix": {
+															"value": "'@{activity('setProcess').output.data.flowEntity.blob_client_format_suffix}'",
+															"type": "Expression"
+														},
+														"blob_client_format_ext": {
+															"value": "'@{activity('setProcess').output.data.flowEntity.blob_client_format_ext}'",
+															"type": "Expression"
+														},
+														"blob_client_format_date": {
+															"value": "'@{activity('setProcess').output.data.flowEntity.blob_client_format_date}'",
+															"type": "Expression"
+														},
+														"fileNameEncrypt": {
+															"value": "'@{variables('fileNameEncrypt')}'",
+															"type": "Expression"
+														}
+													},
+													"datasetParameters": {
+														"getFileInternalScore": {
+															"fileName": {
+																"value": "@variables('fileName')",
+																"type": "Expression"
+															},
+															"separator": {
+																"value": "@pipeline().globalParameters.schema_SCR_CC_INT.separator",
+																"type": "Expression"
+															}
+														},
+														"getInfoScorePerson": {},
+														"sinkInternalInfo": {
+															"separator": {
+																"value": "@activity('setProcess').output.data.flowEntity.separator",
+																"type": "Expression"
+															}
+														}
+													}
+												},
+												"staging": {},
+												"integrationRuntime": {
+													"referenceName": "ift-tra-integrationruntime-prod",
+													"type": "IntegrationRuntimeReference"
+												},
+												"traceLevel": "Fine"
+											}
+										},
+										{
+											"name": "DeleteFile_TUSCIINT",
+											"type": "Delete",
+											"dependsOn": [
+												{
+													"activity": "DataFlowInternal_SCI_CC",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "0.12:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"dataset": {
+													"referenceName": "datasetInputInternalScore",
+													"type": "DatasetReference",
+													"parameters": {
+														"fileName": {
+															"value": "@variables('fileName')",
+															"type": "Expression"
+														},
+														"separator": "|"
+													}
+												},
+												"enableLogging": false,
+												"storeSettings": {
+													"type": "AzureBlobStorageReadSettings",
+													"recursive": true,
+													"enablePartitionDiscovery": false
+												}
+											}
+										},
+										{
+											"name": "GetMetadaFileSize",
+											"description": "Tamaño en Bytes del archivo generado por el data flow",
+											"type": "GetMetadata",
+											"dependsOn": [
+												{
+													"activity": "DataFlowInternal_SCI_CC",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "0.12:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"dataset": {
+													"referenceName": "datasetEncryptInput",
+													"type": "DatasetReference",
+													"parameters": {
+														"fileName": {
+															"value": "@variables('fileNameEncrypt')",
+															"type": "Expression"
+														}
+													}
+												},
+												"fieldList": [
+													"size"
+												],
+												"storeSettings": {
+													"type": "AzureBlobStorageReadSettings",
+													"recursive": true,
+													"enablePartitionDiscovery": false
+												},
+												"formatSettings": {
+													"type": "BinaryReadSettings"
+												}
+											}
+										},
+										{
+											"name": "setVariableFileNameEncrypt",
+											"type": "SetVariable",
+											"dependsOn": [],
+											"policy": {
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"variableName": "fileNameEncrypt",
+												"value": {
+													"value": "@concat(activity('setProcess').output.data.flowEntity.blob_client_format_suffix,string(utcNow(activity('setProcess').output.data.flowEntity.blob_client_format_date)),'.',activity('setProcess').output.data.flowEntity.blob_client_format_ext)",
+													"type": "Expression"
+												}
+											}
+										},
+										{
+											"name": "pipelineEvaluateEncrypt",
+											"type": "ExecutePipeline",
+											"dependsOn": [
+												{
+													"activity": "GetMetadaFileSize",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"pipeline": {
+													"referenceName": "pipelineEvaluateEncrypt",
+													"type": "PipelineReference"
+												},
+												"waitOnCompletion": true,
+												"parameters": {
+													"blobContentLength": {
+														"value": "@activity('GetMetadaFileSize').output.size",
+														"type": "Expression"
+													},
+													"sourceFile": {
+														"value": "@variables('fileNameEncrypt')",
+														"type": "Expression"
+													}
+												}
+											}
+										}
+									]
+								},
+								{
+									"value": "TU-SCI-EXT",
+									"activities": [
+										{
+											"name": "DataFlowExternal_SCI_CC",
+											"type": "ExecuteDataFlow",
+											"dependsOn": [
+												{
+													"activity": "SetFileNameProvider",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "1.00:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"dataflow": {
+													"referenceName": "dataflowExternalScoreCVL",
+													"type": "DataFlowReference",
+													"parameters": {
+														"RANGE_DEFAULT": -30,
+														"blob_provider_name": {
+															"value": "'@{variables('fileNameProvider')}'",
+															"type": "Expression"
+														}
+													},
+													"datasetParameters": {
+														"getExternalScore": {
+															"fileName": {
+																"value": "@variables('fileName')",
+																"type": "Expression"
+															},
+															"separator": {
+																"value": "@pipeline().globalParameters.schema_SCV_CC.separator",
+																"type": "Expression"
+															}
+														},
+														"getScoreCosmosDB": {},
+														"sinkScoreExternalFile": {
+															"fileName": {
+																"value": "@variables('fileName')",
+																"type": "Expression"
+															},
+															"separator": ","
+														}
+													}
+												},
+												"staging": {},
+												"integrationRuntime": {
+													"referenceName": "ift-tra-integrationruntime-prod",
+													"type": "IntegrationRuntimeReference"
+												},
+												"traceLevel": "Fine"
+											}
+										},
+										{
+											"name": "SetFileNameProvider",
+											"type": "SetVariable",
+											"dependsOn": [],
+											"policy": {
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"variableName": "fileNameProvider",
+												"value": {
+													"value": "@concat(activity('setProcess').output.data.flowEntity.blob_provider_format_suffix,\n'[replace_count]_', \nutcnow(activity('setProcess').output.data.flowEntity.blob_provider_format_date),\n'.',\nactivity('setProcess').output.data.flowEntity.blob_provider_format_ext)",
+													"type": "Expression"
+												}
+											}
+										},
+										{
+											"name": "SetFileNameFinal_SCI",
+											"type": "SetVariable",
+											"dependsOn": [
+												{
+													"activity": "RowsCopied_SCI",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"variableName": "fileNameProviderFinal",
+												"value": {
+													"value": "@replace(variables('fileNameProvider'), '[replace_count]', string(activity('RowsCopied_SCI').output.rowsCopied))",
+													"type": "Expression"
+												}
+											}
+										},
+										{
+											"name": "CopyDataFileProviderFinal_SCI",
+											"type": "Copy",
+											"dependsOn": [
+												{
+													"activity": "SetFileNameFinal_SCI",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "0.12:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"source": {
+													"type": "DelimitedTextSource",
+													"storeSettings": {
+														"type": "AzureBlobStorageReadSettings",
+														"recursive": true,
+														"enablePartitionDiscovery": false
+													},
+													"formatSettings": {
+														"type": "DelimitedTextReadSettings"
+													}
+												},
+												"sink": {
+													"type": "DelimitedTextSink",
+													"storeSettings": {
+														"type": "AzureBlobStorageWriteSettings"
+													},
+													"formatSettings": {
+														"type": "DelimitedTextWriteSettings",
+														"quoteAllText": true,
+														"fileExtension": ".txt"
+													}
+												},
+												"enableStaging": false,
+												"translator": {
+													"type": "TabularTranslator",
+													"typeConversion": true,
+													"typeConversionSettings": {
+														"allowDataTruncation": true,
+														"treatBooleanAsNumber": false
+													}
+												}
+											},
+											"inputs": [
+												{
+													"referenceName": "datasetInputSFTPSend",
+													"type": "DatasetReference",
+													"parameters": {
+														"fileName": {
+															"value": "@variables('fileNameProvider')",
+															"type": "Expression"
+														},
+														"separator": "|"
+													}
+												}
+											],
+											"outputs": [
+												{
+													"referenceName": "datasetOutputExternalCredit",
+													"type": "DatasetReference",
+													"parameters": {
+														"fileName": {
+															"value": "@variables('fileNameProviderFinal')",
+															"type": "Expression"
+														},
+														"separator": "@pipeline().globalParameters.schema_FLT_CC.separator"
+													}
+												}
+											]
+										},
+										{
+											"name": "DeleteFileProvider_SCI",
+											"type": "Delete",
+											"dependsOn": [
+												{
+													"activity": "CopyDataFileProviderFinal_SCI",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "0.12:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"dataset": {
+													"referenceName": "datasetInputSFTPSend",
+													"type": "DatasetReference",
+													"parameters": {
+														"fileName": {
+															"value": "@variables('fileNameProvider')",
+															"type": "Expression"
+														},
+														"separator": ";"
+													}
+												},
+												"enableLogging": false,
+												"storeSettings": {
+													"type": "AzureBlobStorageReadSettings",
+													"recursive": true,
+													"enablePartitionDiscovery": false
+												}
+											}
+										},
+										{
+											"name": "setProcess_SCI",
+											"type": "AzureFunctionActivity",
+											"dependsOn": [
+												{
+													"activity": "DeleteFileProvider_SCI",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												},
+												{
+													"activity": "DeleteFileContador_SCI",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "0.12:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"functionName": {
+													"value": "function-process-post",
+													"type": "Expression"
+												},
+												"body": {
+													"value": "{\"fileName\": \"@{variables('fileName')}\",\n\"fileNameReceive\": \"@{variables('fileNameProviderFinal')}\"}\n",
+													"type": "Expression"
+												},
+												"headers": {},
+												"method": "POST"
+											},
+											"linkedServiceName": {
+												"referenceName": "ift_tra_linked_func_process_prod",
+												"type": "LinkedServiceReference"
+											}
+										},
+										{
+											"name": "RowsCopied_SCI",
+											"type": "Copy",
+											"dependsOn": [
+												{
+													"activity": "DataFlowExternal_SCI_CC",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "0.12:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"source": {
+													"type": "DelimitedTextSource",
+													"storeSettings": {
+														"type": "AzureBlobStorageReadSettings",
+														"recursive": true,
+														"enablePartitionDiscovery": false
+													},
+													"formatSettings": {
+														"type": "DelimitedTextReadSettings"
+													}
+												},
+												"sink": {
+													"type": "DelimitedTextSink",
+													"storeSettings": {
+														"type": "AzureBlobStorageWriteSettings"
+													},
+													"formatSettings": {
+														"type": "DelimitedTextWriteSettings",
+														"quoteAllText": true,
+														"fileExtension": ".txt"
+													}
+												},
+												"enableStaging": false,
+												"translator": {
+													"type": "TabularTranslator",
+													"typeConversion": true,
+													"typeConversionSettings": {
+														"allowDataTruncation": true,
+														"treatBooleanAsNumber": false
+													}
+												}
+											},
+											"inputs": [
+												{
+													"referenceName": "datasetOuputExternalScore",
+													"type": "DatasetReference",
+													"parameters": {
+														"fileName": {
+															"value": "@variables('fileNameProvider')",
+															"type": "Expression"
+														},
+														"separator": " "
+													}
+												}
+											],
+											"outputs": [
+												{
+													"referenceName": "datasetInputSFTPSend",
+													"type": "DatasetReference",
+													"parameters": {
+														"fileName": "contador",
+														"separator": "|"
+													}
+												}
+											]
+										},
+										{
+											"name": "DeleteFileContador_SCI",
+											"type": "Delete",
+											"dependsOn": [
+												{
+													"activity": "CopyDataFileProviderFinal_SCI",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"timeout": "0.12:00:00",
+												"retry": 0,
+												"retryIntervalInSeconds": 30,
+												"secureOutput": false,
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"dataset": {
+													"referenceName": "datasetInputSFTPSend",
+													"type": "DatasetReference",
+													"parameters": {
+														"fileName": {
+															"value": "contador",
+															"type": "Expression"
+														},
+														"separator": ";"
+													}
+												},
+												"enableLogging": false,
+												"storeSettings": {
+													"type": "AzureBlobStorageReadSettings",
+													"recursive": true,
+													"enablePartitionDiscovery": false
+												}
+											}
+										},
+										{
+											"name": "pipelineProviderSendSFTP",
+											"type": "ExecutePipeline",
+											"dependsOn": [
+												{
+													"activity": "setProcess_SCI",
+													"dependencyConditions": [
+														"Succeeded"
+													]
+												}
+											],
+											"policy": {
+												"secureInput": false
+											},
+											"userProperties": [],
+											"typeProperties": {
+												"pipeline": {
+													"referenceName": "pipelineProviderSendSFTP",
+													"type": "PipelineReference"
+												},
+												"waitOnCompletion": true,
+												"parameters": {
+													"fileName": {
+														"value": "@variables('fileNameProviderFinal')",
+														"type": "Expression"
+													},
+													"userSFTP": {
+														"value": "@pipeline().globalParameters.provider_SFTP_user",
+														"type": "Expression"
+													},
+													"passSFTP": {
+														"value": "@pipeline().globalParameters.provider_SFTP_pass",
+														"type": "Expression"
+													}
+												}
+											}
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"name": "setProcess",
+						"type": "AzureFunctionActivity",
+						"dependsOn": [
+							{
+								"activity": "SetFileName",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"functionName": "function-process-post",
+							"body": {
+								"value": "{\"fileName\":\"@{variables('fileName')}\", \"fileNameReceive\":\"\"}",
+								"type": "Expression"
+							},
+							"headers": {},
+							"method": "POST"
+						},
+						"linkedServiceName": {
+							"referenceName": "ift_tra_linked_func_process_prod",
+							"type": "LinkedServiceReference"
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"parameters": {
+					"triggeringFile": {
+						"type": "string",
+						"defaultValue": "@trigger().outputs.body.fileName"
+					}
+				},
+				"variables": {
+					"fileName": {
+						"type": "String"
+					},
+					"fileNameProvider": {
+						"type": "String"
+					},
+					"fileNameProviderFinal": {
+						"type": "String"
+					},
+					"fileNameEncrypt": {
+						"type": "String"
+					}
+				},
+				"annotations": [],
+				"lastPublishTime": "2024-09-02T20:12:21Z"
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift_tra_linked_func_process_prod')]",
+				"[concat(variables('factoryId'), '/dataflows/dataflowInternalScoreCVL')]",
+				"[concat(variables('factoryId'), '/integrationRuntimes/ift-tra-integrationruntime-prod')]",
+				"[concat(variables('factoryId'), '/datasets/datasetInputInternalScore')]",
+				"[concat(variables('factoryId'), '/datasets/datasetEncryptInput')]",
+				"[concat(variables('factoryId'), '/pipelines/pipelineEvaluateEncrypt')]",
+				"[concat(variables('factoryId'), '/dataflows/dataflowExternalScoreCVL')]",
+				"[concat(variables('factoryId'), '/datasets/datasetInputSFTPSend')]",
+				"[concat(variables('factoryId'), '/datasets/datasetOutputExternalCredit')]",
+				"[concat(variables('factoryId'), '/datasets/datasetOuputExternalScore')]",
+				"[concat(variables('factoryId'), '/pipelines/pipelineProviderSendSFTP')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/pipelineProviderSendSFTP')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "SetVariableFileName",
+						"type": "SetVariable",
+						"dependsOn": [],
+						"policy": {
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"variableName": "fileName",
+							"value": {
+								"value": "@pipeline().parameters.fileName",
+								"type": "Expression"
+							}
+						}
+					},
+					{
+						"name": "CopyData",
+						"type": "Copy",
+						"dependsOn": [
+							{
+								"activity": "SetVariableFileName",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"source": {
+								"type": "DelimitedTextSource",
+								"storeSettings": {
+									"type": "AzureBlobStorageReadSettings",
+									"recursive": true,
+									"enablePartitionDiscovery": false
+								},
+								"formatSettings": {
+									"type": "DelimitedTextReadSettings"
+								}
+							},
+							"sink": {
+								"type": "DelimitedTextSink",
+								"storeSettings": {
+									"type": "SftpWriteSettings",
+									"operationTimeout": "01:00:00",
+									"useTempFileRename": false
+								},
+								"formatSettings": {
+									"type": "DelimitedTextWriteSettings",
+									"quoteAllText": true,
+									"fileExtension": ".txt"
+								}
+							},
+							"enableStaging": false,
+							"translator": {
+								"type": "TabularTranslator",
+								"typeConversion": true,
+								"typeConversionSettings": {
+									"allowDataTruncation": true,
+									"treatBooleanAsNumber": false
+								}
+							}
+						},
+						"inputs": [
+							{
+								"referenceName": "datasetInputSFTPGetSend",
+								"type": "DatasetReference",
+								"parameters": {
+									"fileName": {
+										"value": "@variables('fileName')",
+										"type": "Expression"
+									}
+								}
+							}
+						],
+						"outputs": [
+							{
+								"referenceName": "datasetInputSend",
+								"type": "DatasetReference",
+								"parameters": {
+									"provider_SFTP_endpoint": {
+										"value": "@pipeline().globalParameters.provider_SFTP_endpoint",
+										"type": "Expression"
+									},
+									"provider_SFTP_folder_input": {
+										"value": "@pipeline().globalParameters.provider_SFTP_folder_input",
+										"type": "Expression"
+									},
+									"provider_SFTP_pass": {
+										"value": "@pipeline().parameters.passSFTP",
+										"type": "Expression"
+									},
+									"provider_SFTP_port": {
+										"value": "@pipeline().globalParameters.provider_SFTP_port",
+										"type": "Expression"
+									},
+									"provider_SFTP_user": {
+										"value": "@pipeline().parameters.userSFTP",
+										"type": "Expression"
+									}
+								}
+							}
+						]
+					},
+					{
+						"name": "DeleteFileIFT_FLT_RC",
+						"type": "Delete",
+						"dependsOn": [
+							{
+								"activity": "CopyData",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"dataset": {
+								"referenceName": "datasetInputSFTPGetSend",
+								"type": "DatasetReference",
+								"parameters": {
+									"fileName": {
+										"value": "@variables('fileName')",
+										"type": "Expression"
+									}
+								}
+							},
+							"enableLogging": false,
+							"storeSettings": {
+								"type": "AzureBlobStorageReadSettings",
+								"recursive": true,
+								"enablePartitionDiscovery": false
+							}
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					},
+					"userSFTP": {
+						"type": "string"
+					},
+					"passSFTP": {
+						"type": "string"
+					}
+				},
+				"variables": {
+					"fileName": {
+						"type": "String"
+					}
+				},
+				"annotations": [],
+				"lastPublishTime": "2024-07-08T14:52:16Z"
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/datasetInputSFTPGetSend')]",
+				"[concat(variables('factoryId'), '/datasets/datasetInputSend')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetCreditCosmosDB')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift_tra_linked_cosmosdb_prod",
+					"type": "LinkedServiceReference"
+				},
+				"annotations": [],
+				"type": "CosmosDbSqlApiCollection",
+				"schema": {
+					"properties": {
+						"expDt": {
+							"type": "string"
+						},
+						"person": {
+							"properties": {
+								"fullName": {
+									"type": "string"
+								},
+								"govIssueIdent": {
+									"properties": {
+										"cityName": {
+											"type": "string"
+										},
+										"deptCode": {
+											"type": "integer"
+										},
+										"expDt": {
+											"type": "string"
+										},
+										"status": {
+											"type": "string"
+										}
+									},
+									"type": "object"
+								},
+								"numberDocument": {
+									"type": "integer"
+								},
+								"partysAcctRelRec": {
+									"items": {
+										"properties": {
+											"acctAmtType": {
+												"type": "string"
+											},
+											"acctPeriodType": {
+												"type": "string"
+											},
+											"bankAcctStatus": {
+												"properties": {
+													"statusDesc": {
+														"type": "string"
+													}
+												},
+												"type": "object"
+											},
+											"businessCode": {
+												"type": "string"
+											},
+											"businessName": {
+												"type": "string"
+											},
+											"cardAccId": {
+												"properties": {
+													"acctType": {
+														"type": "string"
+													},
+													"curAmt": {
+														"type": "integer"
+													},
+													"maxCurAmt": {
+														"type": "integer"
+													},
+													"minCurAmt": {
+														"type": "integer"
+													},
+													"svcIdent": {
+														"type": "string"
+													}
+												},
+												"type": "object"
+											},
+											"closedDt": {
+												"type": "string"
+											},
+											"creditAcctLine": {
+												"type": "string"
+											},
+											"creditAcctModal": {
+												"type": "string"
+											},
+											"daysCall": {
+												"type": "string"
+											},
+											"depAcctId": {
+												"properties": {
+													"acctType": {
+														"type": "string"
+													}
+												},
+												"type": "object"
+											},
+											"endDt": {
+												"type": "string"
+											},
+											"extinctionMode": {
+												"type": "string"
+											},
+											"fullName": {
+												"type": "string"
+											},
+											"generalIndebtedness": {
+												"properties": {
+													"curAmtgeneralIndebtedness": {
+														"type": "integer"
+													},
+													"maxCosignerCurAmt": {
+														"type": "integer"
+													},
+													"maxCosignerCurCount": {
+														"type": "integer"
+													},
+													"maxCurAmtgeneralIndebtedness": {
+														"type": "integer"
+													},
+													"maxCurCount": {
+														"type": "integer"
+													},
+													"nonCompletionScore": {
+														"type": "integer"
+													},
+													"penaltyAmt": {
+														"type": "integer"
+													},
+													"penaltyCosignerAmt": {
+														"type": "integer"
+													},
+													"probabilityPenaltyScore": {
+														"type": "integer"
+													},
+													"score": {
+														"type": "integer"
+													},
+													"triIIIScore": {
+														"type": "string"
+													},
+													"triIIScore": {
+														"type": "string"
+													}
+												},
+												"type": "object"
+											},
+											"loanAcctId": {
+												"properties": {
+													"AcctType": {
+														"type": "string"
+													},
+													"acctId": {
+														"type": "string"
+													},
+													"bankInfo": {
+														"properties": {
+															"city": {
+																"type": "string"
+															},
+															"name": {
+																"type": "string"
+															}
+														},
+														"type": "object"
+													}
+												},
+												"type": "object"
+											},
+											"maxCurAmt": {
+												"properties": {
+													"amt": {
+														"type": "integer"
+													}
+												},
+												"type": "object"
+											},
+											"openDt": {
+												"type": "string"
+											},
+											"overdraftCurAmt": {
+												"properties": {
+													"amt": {
+														"type": "integer"
+													}
+												},
+												"type": "object"
+											},
+											"paymentDt": {
+												"type": "string"
+											},
+											"percentageCoverage": {
+												"type": "integer"
+											},
+											"prepayPenalty": {
+												"properties": {
+													"amtPrepayPenalty": {
+														"type": "integer"
+													},
+													"curCodeValue": {
+														"type": "string"
+													}
+												},
+												"type": "object"
+											},
+											"rank": {
+												"type": "string"
+											},
+											"rating": {
+												"type": "string"
+											},
+											"refData": {
+												"properties": {
+													"refDesc": {
+														"type": "string"
+													}
+												},
+												"type": "object"
+											},
+											"repayCheckCount": {
+												"type": "string"
+											},
+											"term": {
+												"properties": {
+													"count": {
+														"type": "integer"
+													},
+													"paymenys": {
+														"type": "integer"
+													},
+													"penalty": {
+														"type": "integer"
+													}
+												},
+												"type": "object"
+											},
+											"upDt": {
+												"type": "string"
+											}
+										},
+										"type": "object"
+									},
+									"type": "array"
+								},
+								"rangeAge": {
+									"type": "string"
+								},
+								"typeDocument": {
+									"type": "string"
+								}
+							},
+							"type": "object"
+						}
+					},
+					"type": "object"
+				},
+				"typeProperties": {
+					"collectionName": "ift-tra-credit-container-prod"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift_tra_linked_cosmosdb_prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetEncryptInput')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-tra-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "Binary",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-tra-container-transit"
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-tra-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetEncryptOutputIFT')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-tra-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "Binary",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-tra-container-encrypt"
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-tra-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetEncryptOutputMFT')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-tra-link-service-st-mft-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "Binary",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"folderPath": "adf/ift-tra",
+						"container": "mft-container-encrypt"
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-tra-link-service-st-mft-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetInputClientReceive')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-tra-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"container": "ift-tra-container-validating"
+					},
+					"columnDelimiter": ",",
+					"escapeChar": "\\",
+					"firstRowAsHeader": false,
+					"quoteChar": "\""
+				},
+				"schema": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-tra-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetInputExternalCredit')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-tra-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					},
+					"separator": {
+						"type": "string",
+						"defaultValue": "|"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-tra-container-validating"
+					},
+					"columnDelimiter": {
+						"value": "@dataset().separator",
+						"type": "Expression"
+					},
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"quoteChar": "\""
+				},
+				"schema": [
+					{
+						"name": "CEDULA",
+						"type": "String"
+					},
+					{
+						"name": "TipoId",
+						"type": "String"
+					},
+					{
+						"name": "FechaMinHist",
+						"type": "String"
+					}
+				]
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-tra-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetInputExternalScore')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-tra-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					},
+					"separator": {
+						"type": "string",
+						"defaultValue": "|"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-tra-container-validating"
+					},
+					"columnDelimiter": {
+						"value": "@dataset().separator",
+						"type": "Expression"
+					},
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"quoteChar": "\""
+				},
+				"schema": [
+					{
+						"name": "CEDULA",
+						"type": "String"
+					},
+					{
+						"name": "TipoId",
+						"type": "String"
+					},
+					{
+						"name": "FechaMinScore",
+						"type": "String"
+					}
+				]
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-tra-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetInputExternalStatistical')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-tra-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					},
+					"separator": {
+						"type": "string",
+						"defaultValue": "|"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-tra-container-validating"
+					},
+					"columnDelimiter": {
+						"value": "@dataset().separator",
+						"type": "Expression"
+					},
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"quoteChar": "\""
+				},
+				"schema": [
+					{
+						"name": "CEDULA",
+						"type": "String"
+					},
+					{
+						"name": "TipoId",
+						"type": "String"
+					},
+					{
+						"name": "FechaMinScore",
+						"type": "String"
+					},
+					{
+						"name": "RangoConsultar",
+						"type": "String"
+					}
+				]
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-tra-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetInputInternalCredit')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-tra-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					},
+					"separator": {
+						"type": "string",
+						"defaultValue": "|"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-tra-container-validating"
+					},
+					"columnDelimiter": {
+						"value": "@dataset().separator",
+						"type": "Expression"
+					},
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"quoteChar": "\""
+				},
+				"schema": [
+					{
+						"name": "CEDULA",
+						"type": "String"
+					},
+					{
+						"name": "TipoId",
+						"type": "String"
+					},
+					{
+						"name": "FechaMinHist",
+						"type": "String"
+					}
+				]
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-tra-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetInputInternalScore')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-tra-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					},
+					"separator": {
+						"type": "string",
+						"defaultValue": "|"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-tra-container-validating"
+					},
+					"columnDelimiter": {
+						"value": "@dataset().separator",
+						"type": "Expression"
+					},
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"quoteChar": "\""
+				},
+				"schema": [
+					{
+						"name": "CEDULA",
+						"type": "String"
+					},
+					{
+						"name": "TipoId",
+						"type": "String"
+					},
+					{
+						"name": "FechaMinScore",
+						"type": "String"
+					}
+				]
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-tra-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetInputInternalStatistical')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-tra-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					},
+					"separator": {
+						"type": "string",
+						"defaultValue": "|"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-tra-container-validating"
+					},
+					"columnDelimiter": {
+						"value": "@dataset().separator",
+						"type": "Expression"
+					},
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"nullValue": "NULL",
+					"quoteChar": "\""
+				},
+				"schema": [
+					{
+						"name": "CEDULA",
+						"type": "String"
+					},
+					{
+						"name": "TipoId",
+						"type": "String"
+					},
+					{
+						"name": "FechaMinScore",
+						"type": "String"
+					},
+					{
+						"name": "RangoConsultar",
+						"type": "String"
+					}
+				]
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-tra-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetInputSFTPGetSend')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-tra-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-tra-container-provider-send"
+					},
+					"columnDelimiter": ",",
+					"escapeChar": "\\",
+					"quoteChar": "\""
+				},
+				"schema": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-tra-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetInputSFTPSend')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-tra-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					},
+					"separator": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-tra-container-provider-send"
+					},
+					"columnDelimiter": {
+						"value": "@dataset().separator",
+						"type": "Expression"
+					},
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"quoteChar": ""
+				},
+				"schema": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-tra-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetInputSend')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift_tra_linked_sftp_prod",
+					"type": "LinkedServiceReference",
+					"parameters": {
+						"provider_SFTP_endpoint": {
+							"value": "@dataset().provider_SFTP_endpoint",
+							"type": "Expression"
+						},
+						"provider_SFTP_pass": {
+							"value": "@dataset().provider_SFTP_pass",
+							"type": "Expression"
+						},
+						"provider_SFTP_port": {
+							"value": "@dataset().provider_SFTP_port",
+							"type": "Expression"
+						},
+						"provider_SFTP_user": {
+							"value": "@dataset().provider_SFTP_user",
+							"type": "Expression"
+						}
+					}
+				},
+				"parameters": {
+					"provider_SFTP_endpoint": {
+						"type": "string"
+					},
+					"provider_SFTP_folder_input": {
+						"type": "string"
+					},
+					"provider_SFTP_pass": {
+						"type": "string"
+					},
+					"provider_SFTP_port": {
+						"type": "int"
+					},
+					"provider_SFTP_user": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "SftpLocation",
+						"folderPath": {
+							"value": "@dataset().provider_SFTP_folder_input",
+							"type": "Expression"
+						}
+					},
+					"columnDelimiter": ",",
+					"escapeChar": "\\",
+					"quoteChar": "\""
+				},
+				"schema": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift_tra_linked_sftp_prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetOuputExternalScore')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-tra-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					},
+					"separator": {
+						"type": "string",
+						"defaultValue": " "
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-tra-container-provider-send"
+					},
+					"columnDelimiter": {
+						"value": "@dataset().separator",
+						"type": "Expression"
+					},
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"quoteChar": "\""
+				},
+				"schema": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-tra-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetOutputExternalCredit')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-tra-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					},
+					"separator": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-tra-container-provider-send"
+					},
+					"columnDelimiter": {
+						"value": "@dataset().separator",
+						"type": "Expression"
+					},
+					"escapeChar": "",
+					"firstRowAsHeader": true,
+					"quoteChar": ""
+				},
+				"schema": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-tra-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetOutputExternalStatistical')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-tra-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					},
+					"separator": {
+						"type": "string",
+						"defaultValue": ";"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-tra-container-provider-send"
+					},
+					"columnDelimiter": {
+						"value": "@dataset().separator",
+						"type": "Expression"
+					},
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"quoteChar": "\""
+				},
+				"schema": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-tra-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetOutputInternalCredit')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-tra-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"container": "ift-tra-container-encrypt"
+					},
+					"columnDelimiter": "|",
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"quoteChar": "\""
+				},
+				"schema": [
+					{
+						"name": "Consulta",
+						"type": "String"
+					},
+					{
+						"name": "Fuente",
+						"type": "String"
+					},
+					{
+						"name": "FechaConsulta",
+						"type": "String"
+					},
+					{
+						"name": "No. IDENTIFICACION",
+						"type": "String"
+					},
+					{
+						"name": "TIPO IDENTIFICACION",
+						"type": "String"
+					},
+					{
+						"name": "NOMBRE",
+						"type": "String"
+					},
+					{
+						"name": "FECHA EXPEDICION",
+						"type": "String"
+					},
+					{
+						"name": "CIUDAD EXPEDICION DTO",
+						"type": "String"
+					},
+					{
+						"name": "DEPTO EXPEDICION DTO",
+						"type": "String"
+					},
+					{
+						"name": "ESTADO DTO",
+						"type": "String"
+					},
+					{
+						"name": "RANGO EDAD",
+						"type": "String"
+					},
+					{
+						"name": "CODIGO CIIU",
+						"type": "String"
+					},
+					{
+						"name": "ACTIVIDAD ECONOMICA",
+						"type": "String"
+					},
+					{
+						"name": "NOMBRE PRODUCTO",
+						"type": "String"
+					},
+					{
+						"name": "NOMBRE ENTIDAD",
+						"type": "String"
+					},
+					{
+						"name": "TIPO CONTRATO",
+						"type": "String"
+					},
+					{
+						"name": "NUMERO OBLIGACION",
+						"type": "String"
+					},
+					{
+						"name": "CIUDAD",
+						"type": "String"
+					},
+					{
+						"name": "TIPO CUENTA",
+						"type": "String"
+					},
+					{
+						"name": "FECHA APERTURA",
+						"type": "String"
+					},
+					{
+						"name": "FECHA TERMINACION",
+						"type": "String"
+					},
+					{
+						"name": "CUPO SOBREGIRO",
+						"type": "String"
+					},
+					{
+						"name": "DIAS AUTORIZADOS",
+						"type": "String"
+					},
+					{
+						"name": "No. CHEQUES DEVUELTOS",
+						"type": "String"
+					},
+					{
+						"name": "ESTADO",
+						"type": "String"
+					},
+					{
+						"name": "MARCA TARJETA",
+						"type": "String"
+					},
+					{
+						"name": "CLASE TARJETA",
+						"type": "String"
+					},
+					{
+						"name": "VALOR CUOTA",
+						"type": "String"
+					},
+					{
+						"name": "CUPO",
+						"type": "String"
+					},
+					{
+						"name": "SALDO",
+						"type": "String"
+					},
+					{
+						"name": "MODALIDAD CREDITO",
+						"type": "String"
+					},
+					{
+						"name": "LINEA CREDITO",
+						"type": "String"
+					},
+					{
+						"name": "VALOR INICIAL",
+						"type": "String"
+					},
+					{
+						"name": "VALOR MORA",
+						"type": "String"
+					},
+					{
+						"name": "ALTURA MORA",
+						"type": "String"
+					},
+					{
+						"name": "PERIODICIDAD",
+						"type": "String"
+					},
+					{
+						"name": "TIPO GARANTIA",
+						"type": "String"
+					},
+					{
+						"name": "CUBRIMIENTO",
+						"type": "String"
+					},
+					{
+						"name": "CALIDAD",
+						"type": "String"
+					},
+					{
+						"name": "CALIFICACION",
+						"type": "String"
+					},
+					{
+						"name": "MODO EXTINCION",
+						"type": "String"
+					},
+					{
+						"name": "CUOTAS PACTADAS-PLAZO",
+						"type": "String"
+					},
+					{
+						"name": "CUOTAS PAGADAS",
+						"type": "String"
+					},
+					{
+						"name": "CUOTAS EN MORA",
+						"type": "String"
+					},
+					{
+						"name": "VECTOR DE COMPORTAMIENTO",
+						"type": "String"
+					},
+					{
+						"name": "FECHA PERMANENCIA",
+						"type": "String"
+					},
+					{
+						"name": "FECHA CORTE",
+						"type": "String"
+					},
+					{
+						"name": "FECHA PAGO",
+						"type": "String"
+					},
+					{
+						"name": "CALIF ENDEUDA GLOBAL TRI III",
+						"type": "String"
+					},
+					{
+						"name": "CALIF ENDEUDA GLOBAL TRI II",
+						"type": "String"
+					},
+					{
+						"name": "TOTAL VR. MORA PRINCIPAL",
+						"type": "String"
+					},
+					{
+						"name": "TOTAL SALDO PRINCIPAL",
+						"type": "String"
+					},
+					{
+						"name": "TOTAL CUOTAS PRINCIPAL",
+						"type": "String"
+					},
+					{
+						"name": "TOTAL VR MORA CODEUDOR",
+						"type": "String"
+					},
+					{
+						"name": "TOTAL SALDO CODEUDOR",
+						"type": "String"
+					},
+					{
+						"name": "TOTAL CUOTAS CODEUDOR",
+						"type": "String"
+					},
+					{
+						"name": "TOTAL SALDO OBLIGACIONES",
+						"type": "String"
+					},
+					{
+						"name": "PUNTAJE SCORE",
+						"type": "String"
+					},
+					{
+						"name": "PROBABILIDAD DE MORA SCORE",
+						"type": "String"
+					},
+					{
+						"name": "PROBABILIDAD DE INCUMPLIMIENTO SCORE",
+						"type": "String"
+					}
+				]
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-tra-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetOutputInternalEncrypt')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-tra-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"separator": {
+						"type": "string",
+						"defaultValue": "|"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"container": "ift-tra-container-transit"
+					},
+					"columnDelimiter": {
+						"value": "@dataset().separator",
+						"type": "Expression"
+					},
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"quoteChar": "\""
+				},
+				"schema": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-tra-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetScoreCosmosDB')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift_tra_linked_cosmosdb_prod",
+					"type": "LinkedServiceReference"
+				},
+				"annotations": [],
+				"type": "CosmosDbSqlApiCollection",
+				"schema": {
+					"properties": {
+						"expDt": {
+							"type": "string"
+						},
+						"person": {
+							"properties": {
+								"numberDocument": {
+									"type": "string"
+								},
+								"score": {
+									"properties": {
+										"undeploymentScore": {
+											"type": "integer"
+										}
+									},
+									"type": "object"
+								},
+								"typeDocument": {
+									"type": "null"
+								}
+							},
+							"type": "object"
+						}
+					},
+					"type": "object"
+				},
+				"typeProperties": {
+					"collectionName": "ift-tra-score-container-prod"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift_tra_linked_cosmosdb_prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetScoreCosmosDBCVL')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift_tra_linked_cosmosdb_prod",
+					"type": "LinkedServiceReference"
+				},
+				"annotations": [],
+				"type": "CosmosDbSqlApiCollection",
+				"schema": {
+					"type": "object",
+					"properties": {
+						"expDt": {
+							"type": "string"
+						},
+						"person": {
+							"type": "object",
+							"properties": {
+								"numberDocument": {
+									"type": "string"
+								},
+								"fullName": {
+									"type": "string"
+								},
+								"rangeAge": {
+									"type": "string"
+								},
+								"partysAcctRelRec": {
+									"type": "object",
+									"properties": {
+										"businessType": {
+											"type": "string"
+										},
+										"businessActivity": {
+											"type": "string"
+										},
+										"fullName": {
+											"type": "string"
+										},
+										"policyId": {
+											"type": "string"
+										},
+										"transactionId": {
+											"type": "string"
+										},
+										"requestDate": {
+											"type": "string"
+										},
+										"requestTime": {
+											"type": "string"
+										},
+										"requestStatus": {
+											"type": "string"
+										},
+										"periods": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"periodDt": {
+														"type": "string"
+													},
+													"variables": {
+														"type": "array",
+														"items": {
+															"type": "object",
+															"properties": {
+																"variableId": {
+																	"type": "string"
+																},
+																"variableName": {
+																	"type": "string"
+																},
+																"variableValue": {
+																	"type": "string"
+																}
+															}
+														}
+													}
+												}
+											}
+										}
+									}
+								},
+								"govIssueIdent": {
+									"type": "object",
+									"properties": {
+										"identSerialNum": {
+											"type": "string"
+										},
+										"stateProvCode": {
+											"type": "string"
+										},
+										"cityCode": {
+											"type": "string"
+										},
+										"cityDesc": {
+											"type": "string"
+										},
+										"expDt": {
+											"type": "string"
+										},
+										"idStatus": {
+											"type": "string"
+										},
+										"govIssueIdentType": {
+											"type": "string"
+										}
+									}
+								}
+							}
+						}
+					}
+				},
+				"typeProperties": {
+					"collectionName": "ift-tra-credit-vision-container-prod"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift_tra_linked_cosmosdb_prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ift-tra-link-service-st-mft-prod')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureBlobStorage",
+				"typeProperties": {
+					"serviceEndpoint": "[parameters('ift-tra-link-service-st-mft-prod_properties_typeProperties_serviceEndpoint')]",
+					"accountKind": "StorageV2"
+				},
+				"connectVia": {
+					"referenceName": "ift-tra-integrationruntime-prod",
+					"type": "IntegrationRuntimeReference"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/integrationRuntimes/ift-tra-integrationruntime-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ift-tra-link-service-stfiles-prod')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureBlobStorage",
+				"typeProperties": {
+					"serviceEndpoint": "[parameters('ift-tra-link-service-stfiles-prod_properties_typeProperties_serviceEndpoint')]",
+					"accountKind": "StorageV2"
+				},
+				"connectVia": {
+					"referenceName": "ift-tra-integrationruntime-prod",
+					"type": "IntegrationRuntimeReference"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/integrationRuntimes/ift-tra-integrationruntime-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ift_tra_linked_cosmosdb_prod')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "CosmosDb",
+				"typeProperties": {
+					"connectionString": "[parameters('ift_tra_linked_cosmosdb_prod_connectionString')]"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ift_tra_linked_func_process_prod')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureFunction",
+				"typeProperties": {
+					"functionAppUrl": "[parameters('ift_tra_linked_func_process_prod_properties_typeProperties_functionAppUrl')]",
+					"authentication": "MSI",
+					"resourceId": "f0e05481-cd4d-4f49-9e18-7f5e946a40da",
+					"functionKey": {
+						"type": "SecureString",
+						"value": "[parameters('ift_tra_linked_func_process_prod_functionKey')]"
+					}
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ift_tra_linked_key_vault_prod')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureKeyVault",
+				"typeProperties": {
+					"baseUrl": "[parameters('ift_tra_linked_key_vault_prod_properties_typeProperties_baseUrl')]"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ift_tra_linked_sftp_prod')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "Sftp",
+				"parameters": {
+					"provider_SFTP_endpoint": {
+						"type": "string"
+					},
+					"provider_SFTP_pass": {
+						"type": "string"
+					},
+					"provider_SFTP_port": {
+						"type": "int"
+					},
+					"provider_SFTP_user": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"typeProperties": {
+					"host": "[parameters('ift_tra_linked_sftp_prod_properties_typeProperties_host')]",
+					"port": "@linkedService().provider_SFTP_port",
+					"skipHostKeyValidation": true,
+					"authenticationType": "Basic",
+					"userName": "[parameters('ift_tra_linked_sftp_prod_properties_typeProperties_userName')]",
+					"password": {
+						"type": "AzureKeyVaultSecret",
+						"store": {
+							"referenceName": "ift_tra_linked_key_vault_prod",
+							"type": "LinkedServiceReference"
+						},
+						"secretName": {
+							"value": "@linkedService().provider_SFTP_pass",
+							"type": "Expression"
+						}
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift_tra_linked_key_vault_prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/triggerFileCreditCC')]",
+			"type": "Microsoft.DataFactory/factories/triggers",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"runtimeState": "Stopped",
+				"pipelines": [
+					{
+						"pipelineReference": {
+							"referenceName": "pipelineProcessCacheCreditCC",
+							"type": "PipelineReference"
+						},
+						"parameters": {
+							"triggeringFile": "[parameters('triggerFileCreditCC_properties_pipelineProcessCacheCreditCC_parameters_triggeringFile')]"
+						}
+					}
+				],
+				"type": "BlobEventsTrigger",
+				"typeProperties": {
+					"blobPathBeginsWith": "/ift-tra-container-validating/blobs/TU-HCR-",
+					"ignoreEmptyBlobs": true,
+					"scope": "[parameters('triggerFileCreditCC_properties_typeProperties_scope')]",
+					"events": [
+						"Microsoft.Storage.BlobCreated"
+					]
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/pipelines/pipelineProcessCacheCreditCC')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/triggerFileCreditRC')]",
+			"type": "Microsoft.DataFactory/factories/triggers",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"runtimeState": "Stopped",
+				"pipelines": [
+					{
+						"pipelineReference": {
+							"referenceName": "pipelineProcessCacheCreditRC",
+							"type": "PipelineReference"
+						},
+						"parameters": {
+							"triggeringFile": "[parameters('triggerFileCreditRC_properties_pipelineProcessCacheCreditRC_parameters_triggeringFile')]"
+						}
+					}
+				],
+				"type": "BlobEventsTrigger",
+				"typeProperties": {
+					"blobPathBeginsWith": "/ift-tra-container-validating/blobs/TU-HCR-",
+					"ignoreEmptyBlobs": true,
+					"scope": "[parameters('triggerFileCreditRC_properties_typeProperties_scope')]",
+					"events": [
+						"Microsoft.Storage.BlobCreated"
+					]
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/pipelines/pipelineProcessCacheCreditRC')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/triggerFileScore')]",
+			"type": "Microsoft.DataFactory/factories/triggers",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"runtimeState": "Stopped",
+				"pipelines": [
+					{
+						"pipelineReference": {
+							"referenceName": "pipelineProcessCacheScoreCVL",
+							"type": "PipelineReference"
+						},
+						"parameters": {
+							"triggeringFile": "[parameters('triggerFileScore_properties_pipelineProcessCacheScoreCVL_parameters_triggeringFile')]"
+						}
+					}
+				],
+				"type": "BlobEventsTrigger",
+				"typeProperties": {
+					"blobPathBeginsWith": "/ift-tra-container-validating/blobs/TU-SCI-",
+					"ignoreEmptyBlobs": true,
+					"scope": "[parameters('triggerFileScore_properties_typeProperties_scope')]",
+					"events": [
+						"Microsoft.Storage.BlobCreated"
+					]
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/pipelines/pipelineProcessCacheScoreCVL')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ift-tra-integrationruntime-prod')]",
+			"type": "Microsoft.DataFactory/factories/integrationRuntimes",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "Managed",
+				"typeProperties": {
+					"computeProperties": {
+						"location": "East US",
+						"dataFlowProperties": {
+							"computeType": "General",
+							"coreCount": 8,
+							"timeToLive": 0,
+							"cleanup": true
+						}
+					}
+				},
+				"managedVirtualNetwork": {
+					"type": "ManagedVirtualNetworkReference",
+					"referenceName": "default"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/managedVirtualNetworks/default')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/dataflowExternalCredit')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "datasetInputExternalCredit",
+								"type": "DatasetReference"
+							},
+							"name": "getFileExternalCredit"
+						},
+						{
+							"dataset": {
+								"referenceName": "datasetCreditCosmosDB",
+								"type": "DatasetReference"
+							},
+							"name": "getInfoCreditPerson"
+						}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "datasetOutputExternalCredit",
+								"type": "DatasetReference"
+							},
+							"name": "sinkExternalCredit"
+						}
+					],
+					"transformations": [
+						{
+							"name": "joinInternalInfo"
+						},
+						{
+							"name": "filterValidInfo"
+						},
+						{
+							"name": "columnTypeDocument"
+						},
+						{
+							"name": "getExternalInfo"
+						},
+						{
+							"name": "removeDuplicate"
+						}
+					],
+					"scriptLines": [
+						"parameters{",
+						"     RANGE_DEFAULT as integer (-30),",
+						"     blob_provider_name as string",
+						"}",
+						"source(output(",
+						"          CEDULA as string,",
+						"          TipoId as string,",
+						"          FechaMinHist as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     ignoreNoFilesFound: false) ~> getFileExternalCredit",
+						"source(output(",
+						"          expDt as string,",
+						"          person as (govIssueIdent as (expDt as string, cityName as string, stateProv as string, deptName as integer), contribution as (fullName as string, ciiuCode as integer, contribution as string), partysAcctRelRec as (overdraftCurAmt as ({} as string), bankAcctStatus as (statusDesc as string), cardAcc as (svcIdent as string, acctType as string), prepayPenalty as (curCodeValue as string), maxCurAmt as ({} as string), term as ({} as string), refData as (refDesc as string), nickname as string, fullName as string, socialOrgType as string, partyAcctRelId as integer, cityName as string, acctType as string, openDt as string, closedDt as string, creditAcctModal as string, creditAcctLine as string, acctPeriodType as string, acctAmtType as string, rank as string, score as string, extinctionMode as string, endDt as string, upDt as string, paymentDt as string)[], generalIndebtedness as (triIIIScore as string, triIIScore as string, probabilityPenaltyScore as integer, probabilityNonCompletionScore as integer, penaltyAmt as integer, maxCurAmtgeneralIndebtedness as integer, maxCurCount as integer, penaltyCosignerAmt as integer, maxCosignerCurAmt as integer, maxCosignerCurCount as integer, curAmtgeneralIndebtedness as integer, nonCompletionScore as integer), typeDocument as string, numberDocument as string, fullName as string, rangeAge as string, score as integer)",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     format: 'document') ~> getInfoCreditPerson",
+						"getFileExternalCredit, getInfoCreditPerson join(CEDULA == person.numberDocument,",
+						"     joinType:'left',",
+						"     matchType:'exact',",
+						"     ignoreSpaces: false,",
+						"     broadcast: 'auto')~> joinInternalInfo",
+						"joinInternalInfo filter(!((isNull(FechaMinHist) && toDate(expDt, 'yyyy-MM-dd') >= addDays(currentDate(), $RANGE_DEFAULT)) || (!isNull(FechaMinHist) && toDate(expDt, 'yyyy-MM-dd'') >= toDate(FechaMinHist, 'dd/MM/yyyy'))) || (isNull(expDt))) ~> filterValidInfo",
+						"filterValidInfo derive(TipoId = case({TipoId} == 'CC', 1, case({TipoId} == 'NT', 2, case({TipoId} == 'CE', 3, case({TipoId} == 'TI', 4, case({TipoId} == 'PS', 5, case({TipoId} == 'RC', 9,case({TipoId} == 'CD', 10, 0)))))))) ~> columnTypeDocument",
+						"columnTypeDocument select(mapColumn(",
+						"          TipoId,",
+						"          Id = CEDULA",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> getExternalInfo",
+						"getExternalInfo aggregate(groupBy(TipoId,",
+						"          Id),",
+						"     rowCount = count(TipoId)) ~> removeDuplicate",
+						"removeDuplicate sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     partitionFileNames:[($blob_provider_name)],",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     mapColumn(",
+						"          TipoId,",
+						"          Id",
+						"     ),",
+						"     partitionBy('hash', 1)) ~> sinkExternalCredit"
+					]
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/datasetInputExternalCredit')]",
+				"[concat(variables('factoryId'), '/datasets/datasetCreditCosmosDB')]",
+				"[concat(variables('factoryId'), '/datasets/datasetOutputExternalCredit')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/dataflowExternalScoreCVL')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "datasetInputExternalScore",
+								"type": "DatasetReference"
+							},
+							"name": "getExternalScore"
+						},
+						{
+							"dataset": {
+								"referenceName": "datasetScoreCosmosDBCVL",
+								"type": "DatasetReference"
+							},
+							"name": "getScoreCosmosDB"
+						}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "datasetOuputExternalScore",
+								"type": "DatasetReference"
+							},
+							"name": "sinkScoreExternalFile"
+						}
+					],
+					"transformations": [
+						{
+							"name": "columnTypeDocument"
+						},
+						{
+							"name": "joinInternalInfo"
+						},
+						{
+							"name": "filterValidInfo"
+						},
+						{
+							"name": "columnExpDt"
+						},
+						{
+							"name": "selectTipoIdId"
+						}
+					],
+					"scriptLines": [
+						"parameters{",
+						"     RANGE_DEFAULT as integer (-30),",
+						"     blob_provider_name as string",
+						"}",
+						"source(output(",
+						"          CEDULA as string,",
+						"          TipoId as string,",
+						"          FechaMinScore as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     ignoreNoFilesFound: false) ~> getExternalScore",
+						"source(output(",
+						"          expDt as string,",
+						"          person as (numberDocument as string, fullName as string, rangeAge as string, partysAcctRelRec as (businessType as string, businessActivity as string, fullName as string, policyId as string, transactionId as string, requestDate as string, requestTime as string, requestStatus as string, periods as (periodDt as string, variables as (variableId as string, variableName as string, variableValue as string)[])[]), govIssueIdent as (identSerialNum as string, stateProvCode as string, cityCode as string, cityDesc as string, expDt as string, idStatus as string, govIssueIdentType as string))",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     format: 'document',",
+						"     partitionBy('roundRobin', 4000)) ~> getScoreCosmosDB",
+						"filterValidInfo derive(tipo_identificacion = case(TipoId == 'CC', '1', case(TipoId == 'NT', '2', case(TipoId == 'CE', '3', case(TipoId == 'TI', '4', case(TipoId == 'PS', '5', case(TipoId == 'RC', '9',case(TipoId == 'CD', '10', '0'))))))),",
+						"          numero_identificacion = CEDULA) ~> columnTypeDocument",
+						"getExternalScore, getScoreCosmosDB join(toString(CEDULA) == person.numberDocument",
+						"     && TipoId == person.govIssueIdent.govIssueIdentType,",
+						"     joinType:'left',",
+						"     matchType:'exact',",
+						"     ignoreSpaces: false,",
+						"     broadcast: 'auto')~> joinInternalInfo",
+						"columnExpDt filter(!((isNull(FechaMinScore) && toDate(expDt, 'dd/MM/yyyy') >= addDays(currentDate(), $RANGE_DEFAULT)) || (!isNull(FechaMinScore) && toDate(expDt, 'dd/MM/yyyy') >= toDate(FechaMinScore, 'dd/MM/yyyy'))) || (isNull(expDt))) ~> filterValidInfo",
+						"joinInternalInfo derive(expDt = toString(toDate(expDt, 'yyyy-MM-dd'), 'dd/MM/yyyy')) ~> columnExpDt",
+						"columnTypeDocument select(mapColumn(",
+						"          tipo_identificacion,",
+						"          numero_identificacion",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> selectTipoIdId",
+						"selectTipoIdId sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     partitionFileNames:[($blob_provider_name)],",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     partitionBy('hash', 1)) ~> sinkScoreExternalFile"
+					]
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/datasetInputExternalScore')]",
+				"[concat(variables('factoryId'), '/datasets/datasetScoreCosmosDBCVL')]",
+				"[concat(variables('factoryId'), '/datasets/datasetOuputExternalScore')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/dataflowInternalCredit')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "datasetInputInternalCredit",
+								"type": "DatasetReference"
+							},
+							"name": "getFileInternalCredit"
+						},
+						{
+							"dataset": {
+								"referenceName": "datasetCreditCosmosDB",
+								"type": "DatasetReference"
+							},
+							"name": "getDataCreditPerson"
+						}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "datasetOutputInternalEncrypt",
+								"type": "DatasetReference"
+							},
+							"name": "sinkInternalInfo"
+						}
+					],
+					"transformations": [
+						{
+							"name": "joinInternalInfo"
+						},
+						{
+							"name": "formatDateExpDt"
+						},
+						{
+							"name": "getTypeAndDocument"
+						},
+						{
+							"name": "derivedInternalInfo"
+						},
+						{
+							"name": "removeDuplicate"
+						},
+						{
+							"name": "filterInternal"
+						},
+						{
+							"name": "filterDateInfo"
+						},
+						{
+							"name": "selectPerson"
+						}
+					],
+					"scriptLines": [
+						"parameters{",
+						"     RANGE_DEFAULT as integer (-30),",
+						"     expDt as string (toString(currentUTC(),'yyyy-MM-dd HH:mm:ss.SSSSSSS')),",
+						"     blob_client_format_suffix as string,",
+						"     blob_client_format_ext as string,",
+						"     blob_client_format_date as string,",
+						"     fileNameEncrypt as string",
+						"}",
+						"source(output(",
+						"          CEDULA as string,",
+						"          TipoId as string,",
+						"          FechaMinHist as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     ignoreNoFilesFound: false) ~> getFileInternalCredit",
+						"source(output(",
+						"          expDt as string,",
+						"          person as (fullName as string, govIssueIdent as (cityName as string, deptCode as integer, expDt as string, status as string), numberDocument as integer, partysAcctRelRec as (acctAmtType as string, acctPeriodType as string, bankAcctStatus as (statusDesc as string), businessCode as string, businessName as string, cardAccId as (acctType as string, curAmt as integer, maxCurAmt as integer, minCurAmt as integer, svcIdent as string), closedDt as string, creditAcctLine as string, creditAcctModal as string, daysCall as string, depAcctId as (acctType as string), endDt as string, extinctionMode as string, fullName as string, generalIndebtedness as (curAmtgeneralIndebtedness as integer, maxCosignerCurAmt as integer, maxCosignerCurCount as integer, maxCurAmtgeneralIndebtedness as integer, maxCurCount as integer, nonCompletionScore as integer, penaltyAmt as integer, penaltyCosignerAmt as integer, probabilityPenaltyScore as integer, score as integer, triIIIScore as string, triIIScore as string), loanAcctId as (AcctType as string, acctId as string, bankInfo as (city as string, name as string)), maxCurAmt as (amt as integer), openDt as string, overdraftCurAmt as (amt as integer), paymentDt as string, percentageCoverage as integer, prepayPenalty as (amtPrepayPenalty as integer, curCodeValue as string), rank as string, rating as string, refData as (refDesc as string), repayCheckCount as string, term as (count as integer, paymenys as integer, penalty as integer), upDt as string)[], rangeAge as string, typeDocument as string)",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     format: 'document',",
+						"     partitionBy('dynamicRange', 4000,",
+						"          person.numberDocument",
+						"     )) ~> getDataCreditPerson",
+						"removeDuplicate, formatDateExpDt join({No IDENTIFICACION} == toString(person.numberDocument),",
+						"     joinType:'inner',",
+						"     matchType:'exact',",
+						"     ignoreSpaces: false,",
+						"     broadcast: 'off')~> joinInternalInfo",
+						"getDataCreditPerson derive(expDt = toString(toDate(expDt, 'yyyy-MM-dd'), 'dd/MM/yyyy')) ~> formatDateExpDt",
+						"getFileInternalCredit select(mapColumn(",
+						"          {No IDENTIFICACION} = CEDULA,",
+						"          {TIPO IDENTIFICACION} = TipoId,",
+						"          FechaMinHist",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> getTypeAndDocument",
+						"filterDateInfo derive(Consulta = \"INTERNA\",",
+						"          Fuente = \"Transunion\",",
+						"          Metodo = \"Vigente\") ~> derivedInternalInfo",
+						"getTypeAndDocument aggregate(groupBy({TIPO IDENTIFICACION},",
+						"          {No IDENTIFICACION},",
+						"          FechaMinHist),",
+						"     columna = count({TIPO IDENTIFICACION})) ~> removeDuplicate",
+						"joinInternalInfo filter(!isNull({No IDENTIFICACION})) ~> filterInternal",
+						"filterInternal filter((isNull(FechaMinHist) && toDate(expDt, 'dd/MM/yyyy') >= addDays(currentDate(), $RANGE_DEFAULT)) || (!isNull(FechaMinHist) && toDate(expDt, 'dd/MM/yyyy') >= toDate(FechaMinHist, 'dd/MM/yyyy'))) ~> filterDateInfo",
+						"derivedInternalInfo select(mapColumn(",
+						"          Consulta,",
+						"          Fuente,",
+						"          FechaConsulta = expDt,",
+						"          {No. IDENTIFICACION} = {No IDENTIFICACION},",
+						"          {TIPO IDENTIFICACION},",
+						"          NOMBRE = person.fullName,",
+						"          {FECHA EXPEDICION} = person.govIssueIdent.expDt,",
+						"          {CIUDAD EXPEDICION DTO} = person.govIssueIdent.cityName,",
+						"          {DEPTO EXPEDICION DTO} = person.govIssueIdent.deptCode,",
+						"          {ESTADO DTO} = person.govIssueIdent.status,",
+						"          {RANGO EDAD} = person.rangeAge,",
+						"          {CODIGO CIIU} = person.partysAcctRelRec[1].businessCode,",
+						"          {ACTIVIDAD ECONOMICA} = person.partysAcctRelRec[1].businessName,",
+						"          {NOMBRE PRODUCTO} = person.partysAcctRelRec[1].fullName,",
+						"          {NOMBRE ENTIDAD} = person.partysAcctRelRec[1].loanAcctId.bankInfo.name,",
+						"          {TIPO CONTRATO} = person.partysAcctRelRec[1].loanAcctId.AcctType,",
+						"          {NUMERO OBLIGACION} = person.partysAcctRelRec[1].loanAcctId.acctId,",
+						"          CIUDAD = person.partysAcctRelRec[1].loanAcctId.bankInfo.city,",
+						"          {TIPO CUENTA} = person.partysAcctRelRec[1].depAcctId.acctType,",
+						"          {FECHA APERTURA} = person.partysAcctRelRec[1].openDt,",
+						"          {FECHA TERMINACION} = person.partysAcctRelRec[1].closedDt,",
+						"          {CUPO SOBREGIRO} = person.partysAcctRelRec[1].overdraftCurAmt.amt,",
+						"          {DIAS AUTORIZADOS} = person.partysAcctRelRec[1].daysCall,",
+						"          {No. CHEQUES DEVUELTOS} = person.partysAcctRelRec[1].repayCheckCount,",
+						"          ESTADO = person.partysAcctRelRec[1].bankAcctStatus.statusDesc,",
+						"          {MARCA TARJETA} = person.partysAcctRelRec[1].cardAccId.svcIdent,",
+						"          {CLASE TARJETA} = person.partysAcctRelRec[1].cardAccId.acctType,",
+						"          {VALOR CUOTA} = person.partysAcctRelRec[1].cardAccId.minCurAmt,",
+						"          CUPO = person.partysAcctRelRec[1].cardAccId.maxCurAmt,",
+						"          SALDO = person.partysAcctRelRec[1].cardAccId.curAmt,",
+						"          {MODALIDAD CREDITO} = person.partysAcctRelRec[1].creditAcctModal,",
+						"          {LINEA CREDITO} = person.partysAcctRelRec[1].creditAcctLine,",
+						"          {VALOR INICIAL} = person.partysAcctRelRec[1].maxCurAmt.amt,",
+						"          {VALOR MORA} = person.partysAcctRelRec[1].prepayPenalty.amtPrepayPenalty,",
+						"          {ALTURA MORA} = person.partysAcctRelRec[1].prepayPenalty.curCodeValue,",
+						"          PERIODICIDAD = person.partysAcctRelRec[1].acctPeriodType,",
+						"          {TIPO GARANTIA} = person.partysAcctRelRec[1].acctAmtType,",
+						"          CUBRIMIENTO = person.partysAcctRelRec[1].percentageCoverage,",
+						"          CALIDAD = person.partysAcctRelRec[1].rank,",
+						"          CALIFICACION = person.partysAcctRelRec[1].rating,",
+						"          {MODO EXTINCION} = person.partysAcctRelRec[1].extinctionMode,",
+						"          {CUOTAS PACTADAS-PLAZO} = person.partysAcctRelRec[1].term.count,",
+						"          {CUOTAS PAGADAS} = person.partysAcctRelRec[1].term.paymenys,",
+						"          {CUOTAS EN MORA} = person.partysAcctRelRec[1].term.penalty,",
+						"          {VECTOR DE COMPORTAMIENTO} = person.partysAcctRelRec[1].refData.refDesc,",
+						"          {FECHA PERMANENCIA} = person.partysAcctRelRec[1].endDt,",
+						"          {FECHA CORTE} = person.partysAcctRelRec[1].upDt,",
+						"          {FECHA PAGO} = person.partysAcctRelRec[1].paymentDt,",
+						"          {CALIF ENDEUDA GLOBAL TRI III} = person.partysAcctRelRec[1].generalIndebtedness.triIIIScore,",
+						"          {CALIF ENDEUDA GLOBAL TRI II} = person.partysAcctRelRec[1].generalIndebtedness.triIIScore,",
+						"          {TOTAL VR. MORA PRINCIPAL} = person.partysAcctRelRec[1].generalIndebtedness.penaltyAmt,",
+						"          {TOTAL SALDO PRINCIPAL} = person.partysAcctRelRec[1].generalIndebtedness.maxCurAmtgeneralIndebtedness,",
+						"          {TOTAL CUOTAS PRINCIPAL} = person.partysAcctRelRec[1].generalIndebtedness.maxCurCount,",
+						"          {TOTAL VR MORA CODEUDOR} = person.partysAcctRelRec[1].generalIndebtedness.penaltyCosignerAmt,",
+						"          {TOTAL SALDO CODEUDOR} = person.partysAcctRelRec[1].generalIndebtedness.maxCosignerCurAmt,",
+						"          {TOTAL CUOTAS CODEUDOR} = person.partysAcctRelRec[1].generalIndebtedness.maxCosignerCurCount,",
+						"          {TOTAL SALDO OBLIGACIONES} = person.partysAcctRelRec[1].generalIndebtedness.curAmtgeneralIndebtedness,",
+						"          {PUNTAJE SCORE} = person.partysAcctRelRec[1].generalIndebtedness.score,",
+						"          {PROBABILIDAD DE MORA SCORE} = person.partysAcctRelRec[1].generalIndebtedness.probabilityPenaltyScore,",
+						"          {PROBABILIDAD DE INCUMPLIMIENTO SCORE} = person.partysAcctRelRec[1].generalIndebtedness.nonCompletionScore",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> selectPerson",
+						"selectPerson sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     partitionFileNames:[($fileNameEncrypt)],",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     partitionBy('hash', 1)) ~> sinkInternalInfo"
+					]
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/datasetInputInternalCredit')]",
+				"[concat(variables('factoryId'), '/datasets/datasetCreditCosmosDB')]",
+				"[concat(variables('factoryId'), '/datasets/datasetOutputInternalEncrypt')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/dataflowInternalScoreCVL')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "datasetInputInternalScore",
+								"type": "DatasetReference"
+							},
+							"name": "getFileInternalScore"
+						},
+						{
+							"dataset": {
+								"referenceName": "datasetScoreCosmosDBCVL",
+								"type": "DatasetReference"
+							},
+							"name": "getInfoScorePerson"
+						}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "datasetOutputInternalEncrypt",
+								"type": "DatasetReference"
+							},
+							"name": "sinkInternalInfo"
+						}
+					],
+					"transformations": [
+						{
+							"name": "join1"
+						},
+						{
+							"name": "selectDataFile"
+						},
+						{
+							"name": "selectDataCosmosdb"
+						},
+						{
+							"name": "formatDate"
+						},
+						{
+							"name": "filterDate"
+						},
+						{
+							"name": "removeDuplicate"
+						},
+						{
+							"name": "filterInternal"
+						},
+						{
+							"name": "columnDataInternal"
+						},
+						{
+							"name": "flattenVariables"
+						},
+						{
+							"name": "derivedColumnVariables"
+						},
+						{
+							"name": "aggregateSingleRowVariablesValues"
+						}
+					],
+					"scriptLines": [
+						"parameters{",
+						"     RANGE_DEFAULT as integer (-30),",
+						"     blob_client_format_suffix as string,",
+						"     blob_client_format_ext as string,",
+						"     blob_client_format_date as string,",
+						"     fileNameEncrypt as string",
+						"}",
+						"source(output(",
+						"          CEDULA as string,",
+						"          TipoId as string,",
+						"          FechaMinScore as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     ignoreNoFilesFound: false,",
+						"     modifiedAfter: (toTimestamp(1658534400000L))) ~> getFileInternalScore",
+						"source(output(",
+						"          expDt as string,",
+						"          person as (numberDocument as string, fullName as string, rangeAge as string, partysAcctRelRec as (businessType as string, businessActivity as string, fullName as string, policyId as string, transactionId as string, requestDate as string, requestTime as string, requestStatus as string, periods as (periodDt as string, variables as (variableId as string, variableName as string, variableValue as string)[])[]), govIssueIdent as (identSerialNum as string, stateProvCode as string, cityCode as string, cityDesc as string, expDt as string, idStatus as string, govIssueIdentType as string))",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     format: 'document',",
+						"     systemColumns: false,",
+						"     partitionBy('roundRobin', 4000)) ~> getInfoScorePerson",
+						"removeDuplicate, selectDataCosmosdb join(CEDULA == numberDocument",
+						"     && TipoId == typeDocument,",
+						"     joinType:'inner',",
+						"     matchType:'exact',",
+						"     ignoreSpaces: false,",
+						"     broadcast: 'auto')~> join1",
+						"getFileInternalScore select(mapColumn(",
+						"          CEDULA,",
+						"          TipoId,",
+						"          FechaMinScore",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> selectDataFile",
+						"formatDate select(mapColumn(",
+						"          expDt,",
+						"          numberDocument = person.govIssueIdent.identSerialNum,",
+						"          typeDocument = person.govIssueIdent.govIssueIdentType,",
+						"          partysAcctRelRec = person.partysAcctRelRec",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> selectDataCosmosdb",
+						"getInfoScorePerson derive(expDt = toString(toDate(expDt, 'yyyy-MM-dd'), 'dd/MM/yyyy')) ~> formatDate",
+						"join1 filter((isNull(FechaMinScore) && toDate(expDt, 'dd/MM/yyyy') >= addDays(currentDate(), $RANGE_DEFAULT)) || (!isNull(FechaMinScore) && toDate(expDt, 'dd/MM/yyyy') >= toDate(FechaMinScore, 'dd/MM/yyyy'))\r",
+						") ~> filterDate",
+						"selectDataFile aggregate(groupBy(TipoId,",
+						"          CEDULA,",
+						"          FechaMinScore),",
+						"     columna = count(TipoId)) ~> removeDuplicate",
+						"filterDate filter(!isNull(CEDULA)) ~> filterInternal",
+						"filterInternal derive(Consulta = \"INTERNA\",",
+						"          Fuente = \"Transunion\",",
+						"          Metodo = \"General\") ~> columnDataInternal",
+						"columnDataInternal foldDown(unroll(partysAcctRelRec.periods.variables),",
+						"     mapColumn(",
+						"          Consulta,",
+						"          Fuente,",
+						"          Metodo,",
+						"          CEDULA,",
+						"          TipoId,",
+						"          FechaScore = expDt,",
+						"          variableName = partysAcctRelRec.periods.variables.variableName,",
+						"          variableValue = partysAcctRelRec.periods.variables.variableValue",
+						"     ),",
+						"     skipDuplicateMapInputs: false,",
+						"     skipDuplicateMapOutputs: false) ~> flattenVariables",
+						"flattenVariables derive(CREDITVISION_LINK_SERVICIOS_FIN = iif(toString(variableName) == 'CREDITVISION_LINK_SERVICIOS_FIN',variableValue,toString(null())),",
+						"          POSITIVE_REASON_CVLINK_FIN = iif(toString(variableName) == 'POSITIVE_REASON_CVLINK_FIN',variableValue,toString(null())),",
+						"          NEGATIVE_REASON_CVLINK_FIN = iif(toString(variableName) == 'NEGATIVE_REASON_CVLINK_FIN',variableValue,toString(null())),",
+						"          CV_LINK_GROUP = iif(toString(variableName) == 'CV_LINK_GROUP',variableValue,toString(null())),",
+						"          AT104S = iif(toString(variableName) == 'AT104S',variableValue,toString(null())),",
+						"          RT20S = iif(toString(variableName) == 'RT20S',variableValue,toString(null())),",
+						"          SA20S = iif(toString(variableName) == 'SA20S',variableValue,toString(null())),",
+						"          SA21S = iif(toString(variableName) == 'SA21S',variableValue,toString(null())),",
+						"          G209S = iif(toString(variableName) == 'G209S',variableValue,toString(null())),",
+						"          AT24S = iif(toString(variableName) == 'AT24S',variableValue,toString(null())),",
+						"          S004S = iif(toString(variableName) == 'S004S',variableValue,toString(null())),",
+						"          TEL25S = iif(toString(variableName) == 'TEL25S',variableValue,toString(null())),",
+						"          REV328 = iif(toString(variableName) == 'REV328',variableValue,toString(null())),",
+						"          AGG9301 = iif(toString(variableName) == 'AGG9301',variableValue,toString(null())),",
+						"          WD01 = iif(toString(variableName) == 'WD01',variableValue,toString(null())),",
+						"          ALL235 = iif(toString(variableName) == 'ALL235',variableValue,toString(null())),",
+						"          ALL252 = iif(toString(variableName) == 'ALL252',variableValue,toString(null())),",
+						"          ALL253 = iif(toString(variableName) == 'ALL253',variableValue,toString(null())),",
+						"          PAYMNT11 = iif(toString(variableName) == 'PAYMNT11',variableValue,toString(null())),",
+						"          AT29S = iif(toString(variableName) == 'AT29S',variableValue,toString(null())),",
+						"          BALMAG01 = iif(toString(variableName) == 'BALMAG01',variableValue,toString(null())),",
+						"          TEL33S = iif(toString(variableName) == 'TEL33S',variableValue,toString(null())),",
+						"          TRV01 = iif(toString(variableName) == 'TRV01',variableValue,toString(null())),",
+						"          AT34B = iif(toString(variableName) == 'AT34B',variableValue,toString(null())),",
+						"          BC34S = iif(toString(variableName) == 'BC34S',variableValue,toString(null())),",
+						"          RE34S = iif(toString(variableName) == 'RE34S',variableValue,toString(null())),",
+						"          REV84 = iif(toString(variableName) == 'REV84',variableValue,toString(null())),",
+						"          RT34S = iif(toString(variableName) == 'RT34S',variableValue,toString(null())),",
+						"          US34S = iif(toString(variableName) == 'US34S',variableValue,toString(null())),",
+						"          BKC112 = iif(toString(variableName) == 'BKC112',variableValue,toString(null())),",
+						"          REV14 = iif(toString(variableName) == 'REV14',variableValue,toString(null())),",
+						"          RR21S = iif(toString(variableName) == 'RR21S',variableValue,toString(null())),",
+						"          BR20S = iif(toString(variableName) == 'BR20S',variableValue,toString(null()))) ~> derivedColumnVariables",
+						"derivedColumnVariables aggregate(groupBy(Consulta,",
+						"          Fuente,",
+						"          Metodo,",
+						"          CEDULA,",
+						"          TipoId,",
+						"          FechaScore),",
+						"     CREDITVISION_LINK_SERVICIOS_FIN = max(CREDITVISION_LINK_SERVICIOS_FIN),",
+						"          POSITIVE_REASON_CVLINK_FIN = max(POSITIVE_REASON_CVLINK_FIN),",
+						"          NEGATIVE_REASON_CVLINK_FIN = max(NEGATIVE_REASON_CVLINK_FIN),",
+						"          CV_LINK_GROUP = max(CV_LINK_GROUP),",
+						"          AT104S = max(AT104S),",
+						"          RT20S = max(RT20S),",
+						"          SA20S = max(SA20S),",
+						"          SA21S = max(SA21S),",
+						"          G209S = max(G209S),",
+						"          AT24S = max(AT24S),",
+						"          S004S = max(S004S),",
+						"          TEL25S = max(TEL25S),",
+						"          REV328 = max(REV328),",
+						"          AGG9301 = max(AGG9301),",
+						"          WD01 = max(WD01),",
+						"          ALL235 = max(ALL235),",
+						"          ALL252 = max(ALL252),",
+						"          ALL253 = max(ALL253),",
+						"          PAYMNT11 = max(PAYMNT11),",
+						"          AT29S = max(AT29S),",
+						"          BALMAG01 = max(BALMAG01),",
+						"          TEL33S = max(TEL33S),",
+						"          TRV01 = max(TRV01),",
+						"          AT34B = max(AT34B),",
+						"          BC34S = max(BC34S),",
+						"          RE34S = max(BC34S),",
+						"          REV84 = max(REV84),",
+						"          RT34S = max(RT34S),",
+						"          US34S = max(US34S),",
+						"          BKC112 = max(BKC112),",
+						"          REV14 = max(REV14),",
+						"          RR21S = max(RR21S),",
+						"          BR20S = max(BR20S)) ~> aggregateSingleRowVariablesValues",
+						"aggregateSingleRowVariablesValues sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     partitionFileNames:[($fileNameEncrypt)],",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     partitionBy('hash', 1)) ~> sinkInternalInfo"
+					]
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/datasetInputInternalScore')]",
+				"[concat(variables('factoryId'), '/datasets/datasetScoreCosmosDBCVL')]",
+				"[concat(variables('factoryId'), '/datasets/datasetOutputInternalEncrypt')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/default')]",
+			"type": "Microsoft.DataFactory/factories/managedVirtualNetworks",
+			"apiVersion": "2018-06-01",
+			"properties": {},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/default/ift-tra-managed_priv_endpoint-mft-prod')]",
+			"type": "Microsoft.DataFactory/factories/managedVirtualNetworks/managedPrivateEndpoints",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"privateLinkResourceId": "[parameters('ift-tra-managed_priv_endpoint-mft-prod_properties_privateLinkResourceId')]",
+				"groupId": "[parameters('ift-tra-managed_priv_endpoint-mft-prod_properties_groupId')]",
+				"fqdns": "[parameters('ift-tra-managed_priv_endpoint-mft-prod_properties_fqdns')]"
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/managedVirtualNetworks/default')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/default/ift-tra-managed_private_endpoint-prod')]",
+			"type": "Microsoft.DataFactory/factories/managedVirtualNetworks/managedPrivateEndpoints",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"privateLinkResourceId": "[parameters('ift-tra-managed_private_endpoint-prod_properties_privateLinkResourceId')]",
+				"groupId": "[parameters('ift-tra-managed_private_endpoint-prod_properties_groupId')]",
+				"fqdns": "[parameters('ift-tra-managed_private_endpoint-prod_properties_fqdns')]"
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/managedVirtualNetworks/default')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/default')]",
+			"type": "Microsoft.DataFactory/factories/globalparameters",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"blob_format_position_finaly": {
+					"type": "int",
+					"value": "[parameters('default_properties_blob_format_position_finaly_value')]"
+				},
+				"blob_format_position_initial": {
+					"type": "int",
+					"value": "[parameters('default_properties_blob_format_position_initial_value')]"
+				},
+				"provider_SFTP_endpoint": {
+					"type": "string",
+					"value": "[parameters('default_properties_provider_SFTP_endpoint_value')]"
+				},
+				"provider_SFTP_folder_input": {
+					"type": "string",
+					"value": "[parameters('default_properties_provider_SFTP_folder_input_value')]"
+				},
+				"provider_SFTP_folder_output": {
+					"type": "string",
+					"value": "[parameters('default_properties_provider_SFTP_folder_output_value')]"
+				},
+				"provider_SFTP_pass": {
+					"type": "string",
+					"value": "[parameters('default_properties_provider_SFTP_pass_value')]"
+				},
+				"provider_SFTP_port": {
+					"type": "int",
+					"value": "[parameters('default_properties_provider_SFTP_port_value')]"
+				},
+				"provider_SFTP_user": {
+					"type": "string",
+					"value": "[parameters('default_properties_provider_SFTP_user_value')]"
+				},
+				"schema_EST_RC_INT": {
+					"type": "object",
+					"value": "[parameters('default_properties_schema_EST_RC_INT_value')]"
+				},
+				"schema_FLT_CC": {
+					"type": "object",
+					"value": "[parameters('default_properties_schema_FLT_CC_value')]"
+				},
+				"schema_HCR_INT": {
+					"type": "object",
+					"value": "[parameters('default_properties_schema_HCR_INT_value')]"
+				},
+				"schema_MNT_RC": {
+					"type": "object",
+					"value": "[parameters('default_properties_schema_MNT_RC_value')]"
+				},
+				"schema_RE_FLT_RC": {
+					"type": "object",
+					"value": "[parameters('default_properties_schema_RE_FLT_RC_value')]"
+				},
+				"schema_SCR_CC_INT": {
+					"type": "object",
+					"value": "[parameters('default_properties_schema_SCR_CC_INT_value')]"
+				},
+				"schema_SCV_CC": {
+					"type": "object",
+					"value": "[parameters('default_properties_schema_SCV_CC_value')]"
+				},
+				"schema_external": {
+					"type": "object",
+					"value": "[parameters('default_properties_schema_external_value')]"
+				},
+				"schema_internal": {
+					"type": "object",
+					"value": "[parameters('default_properties_schema_internal_value')]"
+				},
+				"blob_format_position_initial_hcr": {
+					"type": "int",
+					"value": "[parameters('default_properties_blob_format_position_initial_hcr_value')]"
+				},
+				"blob_format_position_finaly_hcr": {
+					"type": "int",
+					"value": "[parameters('default_properties_blob_format_position_finaly_hcr_value')]"
+				},
+				"provider_SFTP_pass_RC": {
+					"type": "string",
+					"value": "[parameters('default_properties_provider_SFTP_pass_RC_value')]"
+				},
+				"provider_SFTP_user_RC": {
+					"type": "string",
+					"value": "[parameters('default_properties_provider_SFTP_user_RC_value')]"
+				}
+			},
+			"dependsOn": []
+		}
+	]
+}

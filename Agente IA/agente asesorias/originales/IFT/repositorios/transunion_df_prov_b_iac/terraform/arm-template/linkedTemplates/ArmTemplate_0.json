@@ -1,0 +1,1125 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"type": "string",
+			"metadata": "Data Factory name",
+			"defaultValue": "ift-tra-data-factory-provider-prod"
+		},
+		"ift_tra_linked_cosmosdb_prod_connectionString": {
+			"type": "secureString",
+			"metadata": "Secure string for 'connectionString' of 'ift_tra_linked_cosmosdb_prod'"
+		},
+		"ift_tra_linked_func_process_prod_functionKey": {
+			"type": "secureString",
+			"metadata": "Secure string for 'functionKey' of 'ift_tra_linked_func_process_prod'"
+		},
+		"default_properties_blob_format_position_finaly_value": {
+			"type": "int",
+			"defaultValue": 13
+		},
+		"default_properties_blob_format_position_initial_value": {
+			"type": "int",
+			"defaultValue": 0
+		},
+		"default_properties_provider_SFTP_endpoint_value": {
+			"type": "string",
+			"defaultValue": "172.65.235.217"
+		},
+		"default_properties_provider_SFTP_folder_input_value": {
+			"type": "string",
+			"defaultValue": "Solicitudes/Batch"
+		},
+		"default_properties_provider_SFTP_folder_output_value": {
+			"type": "string",
+			"defaultValue": "Resultados"
+		},
+		"default_properties_provider_SFTP_pass_value": {
+			"type": "string",
+			"defaultValue": "ift-tra-secret-pass-sftp-prod"
+		},
+		"default_properties_provider_SFTP_port_value": {
+			"type": "int",
+			"defaultValue": 22
+		},
+		"default_properties_provider_SFTP_user_value": {
+			"type": "string",
+			"defaultValue": "ift-tra-secret-user-sftp-prod"
+		},
+		"default_properties_schema_RE_FLT_CC_value": {
+			"type": "object",
+			"defaultValue": {
+				"blob_format_suffix": "RE_TU_FLT_CC_",
+				"separator": "|"
+			}
+		},
+		"default_properties_schema_RE_FLT_RC_value": {
+			"type": "object",
+			"defaultValue": {
+				"blob_format_suffix": "RE_TU_FLT_RC_",
+				"separator": "|"
+			}
+		},
+		"default_properties_schema_RE_MNT_RC_value": {
+			"type": "object",
+			"defaultValue": {
+				"blob_format_suffix": "RE_TU_MNT_RC_",
+				"separator": "|"
+			}
+		},
+		"default_properties_schema_RE_SCV_CC_value": {
+			"type": "object",
+			"defaultValue": {
+				"blob_format_suffix": "RE_TU_SCV_CC_",
+				"separator": "|"
+			}
+		},
+		"default_properties_schema_external_value": {
+			"type": "object",
+			"defaultValue": {
+				"method": "General",
+				"name": "Externa",
+				"suffix": "EXT"
+			}
+		},
+		"default_properties_schema_internal_value": {
+			"type": "object",
+			"defaultValue": {
+				"method": "Vigente",
+				"name": "Interna",
+				"suffix": "INT"
+			}
+		},
+		"default_properties_blob_format_position_cvl_final_value": {
+			"type": "int",
+			"defaultValue": 19
+		},
+		"ift_tra_linked_func_process_prod_properties_typeProperties_functionAppUrl": {
+			"type": "string",
+			"defaultValue": "https://ift-tra-func-process-prod.azurewebsites.net"
+		},
+		"ift_tra_linked_key_vault_prod_properties_typeProperties_baseUrl": {
+			"type": "string",
+			"defaultValue": "https://ift-kv-prod.vault.azure.net/"
+		},
+		"ift_tra_linked_sftp_prod_properties_typeProperties_host": {
+			"type": "string",
+			"defaultValue": "@{linkedService().provider_SFTP_endpoint}"
+		},
+		"ift_tra_linked_sftp_prod_properties_typeProperties_userName": {
+			"type": "object",
+			"defaultValue": {
+				"type": "AzureKeyVaultSecret",
+				"store": {
+					"referenceName": "ift_tra_linked_key_vault_prod",
+					"type": "LinkedServiceReference"
+				},
+				"secretName": {
+					"value": "@linkedService().provider_SFTP_user",
+					"type": "Expression"
+				}
+			}
+		},
+		"ift-tra-managed_priv_endpoint-mft-prod_properties_privateLinkResourceId": {
+			"type": "string",
+			"defaultValue": "/subscriptions/1206542e-b2d5-401f-b9f3-91f4707efa69/resourceGroups/mft-rg-prod/providers/Microsoft.Storage/storageAccounts/mftstfilesprod"
+		},
+		"ift-tra-managed_priv_endpoint-mft-prod_properties_groupId": {
+			"type": "string",
+			"defaultValue": "blob"
+		},
+		"ift-tra-managed_priv_endpoint-mft-prod_properties_fqdns": {
+			"type": "array",
+			"defaultValue": [
+				"mftstfilesprod.blob.core.windows.net"
+			]
+		},
+		"ift-tra-managed_private_endpoint-prov-prod_properties_privateLinkResourceId": {
+			"type": "string",
+			"defaultValue": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-tra-rg-prod/providers/Microsoft.Storage/storageAccounts/ifttrastfilesprod"
+		},
+		"ift-tra-managed_private_endpoint-prov-prod_properties_groupId": {
+			"type": "string",
+			"defaultValue": "blob"
+		},
+		"ift-tra-managed_private_endpoint-prov-prod_properties_fqdns": {
+			"type": "array",
+			"defaultValue": [
+				"ifttrastfilesprod.blob.core.windows.net"
+			]
+		},
+		"ift-tra-link-service-st-mft-prod_properties_typeProperties_serviceEndpoint": {
+			"type": "string",
+			"defaultValue": "https://mftstfilesprod.blob.core.windows.net/"
+		},
+		"ift-tra-linked-stfiles-prov-prod_properties_typeProperties_serviceEndpoint": {
+			"type": "string",
+			"defaultValue": "https://ifttrastfilesprod.blob.core.windows.net/"
+		}
+	},
+	"variables": {
+		"factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
+	},
+	"resources": [
+		{
+			"name": "[concat(parameters('factoryName'), '/default')]",
+			"type": "Microsoft.DataFactory/factories/globalparameters",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"blob_format_position_finaly": {
+					"type": "int",
+					"value": "[parameters('default_properties_blob_format_position_finaly_value')]"
+				},
+				"blob_format_position_initial": {
+					"type": "int",
+					"value": "[parameters('default_properties_blob_format_position_initial_value')]"
+				},
+				"provider_SFTP_endpoint": {
+					"type": "string",
+					"value": "[parameters('default_properties_provider_SFTP_endpoint_value')]"
+				},
+				"provider_SFTP_folder_input": {
+					"type": "string",
+					"value": "[parameters('default_properties_provider_SFTP_folder_input_value')]"
+				},
+				"provider_SFTP_folder_output": {
+					"type": "string",
+					"value": "[parameters('default_properties_provider_SFTP_folder_output_value')]"
+				},
+				"provider_SFTP_pass": {
+					"type": "string",
+					"value": "[parameters('default_properties_provider_SFTP_pass_value')]"
+				},
+				"provider_SFTP_port": {
+					"type": "int",
+					"value": "[parameters('default_properties_provider_SFTP_port_value')]"
+				},
+				"provider_SFTP_user": {
+					"type": "string",
+					"value": "[parameters('default_properties_provider_SFTP_user_value')]"
+				},
+				"schema_RE_FLT_CC": {
+					"type": "object",
+					"value": "[parameters('default_properties_schema_RE_FLT_CC_value')]"
+				},
+				"schema_RE_FLT_RC": {
+					"type": "object",
+					"value": "[parameters('default_properties_schema_RE_FLT_RC_value')]"
+				},
+				"schema_RE_MNT_RC": {
+					"type": "object",
+					"value": "[parameters('default_properties_schema_RE_MNT_RC_value')]"
+				},
+				"schema_RE_SCV_CC": {
+					"type": "object",
+					"value": "[parameters('default_properties_schema_RE_SCV_CC_value')]"
+				},
+				"schema_external": {
+					"type": "object",
+					"value": "[parameters('default_properties_schema_external_value')]"
+				},
+				"schema_internal": {
+					"type": "object",
+					"value": "[parameters('default_properties_schema_internal_value')]"
+				},
+				"blob_format_position_cvl_final": {
+					"type": "int",
+					"value": "[parameters('default_properties_blob_format_position_cvl_final_value')]"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ift_tra_linked_cosmosdb_prod')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "CosmosDb",
+				"typeProperties": {
+					"connectionString": "[parameters('ift_tra_linked_cosmosdb_prod_connectionString')]"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ift_tra_linked_func_process_prod')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureFunction",
+				"typeProperties": {
+					"functionAppUrl": "[parameters('ift_tra_linked_func_process_prod_properties_typeProperties_functionAppUrl')]",
+					"authentication": "MSI",
+					"resourceId": "f0e05481-cd4d-4f49-9e18-7f5e946a40da",
+					"functionKey": {
+						"type": "SecureString",
+						"value": "[parameters('ift_tra_linked_func_process_prod_functionKey')]"
+					}
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ift_tra_linked_key_vault_prod')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureKeyVault",
+				"typeProperties": {
+					"baseUrl": "[parameters('ift_tra_linked_key_vault_prod_properties_typeProperties_baseUrl')]"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/default')]",
+			"type": "Microsoft.DataFactory/factories/managedVirtualNetworks",
+			"apiVersion": "2018-06-01",
+			"properties": {},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetInputCreditCosmos')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift_tra_linked_cosmosdb_prod",
+					"type": "LinkedServiceReference"
+				},
+				"annotations": [],
+				"type": "CosmosDbSqlApiCollection",
+				"schema": {
+					"properties": {
+						"expDt": {
+							"type": "string"
+						},
+						"person": {
+							"properties": {
+								"fullName": {
+									"type": "string"
+								},
+								"govIssueIdent": {
+									"properties": {
+										"cityName": {
+											"type": "string"
+										},
+										"deptCode": {
+											"type": "integer"
+										},
+										"expDt": {
+											"type": "string"
+										},
+										"status": {
+											"type": "string"
+										}
+									},
+									"type": "object"
+								},
+								"numberDocument": {
+									"type": "integer"
+								},
+								"partysAcctRelRec": {
+									"items": {
+										"properties": {
+											"acctAmtType": {
+												"type": "string"
+											},
+											"acctPeriodType": {
+												"type": "string"
+											},
+											"bankAcctStatus": {
+												"properties": {
+													"statusDesc": {
+														"type": "string"
+													}
+												},
+												"type": "object"
+											},
+											"businessCode": {
+												"type": "string"
+											},
+											"businessName": {
+												"type": "string"
+											},
+											"cardAccId": {
+												"properties": {
+													"acctType": {
+														"type": "string"
+													},
+													"curAmt": {
+														"type": "integer"
+													},
+													"maxCurAmt": {
+														"type": "integer"
+													},
+													"minCurAmt": {
+														"type": "integer"
+													},
+													"svcIdent": {
+														"type": "string"
+													}
+												},
+												"type": "object"
+											},
+											"closedDt": {
+												"type": "string"
+											},
+											"creditAcctLine": {
+												"type": "string"
+											},
+											"creditAcctModal": {
+												"type": "string"
+											},
+											"daysCall": {
+												"type": "integer"
+											},
+											"depAcctId": {
+												"properties": {
+													"acctType": {
+														"type": "string"
+													}
+												},
+												"type": "object"
+											},
+											"endDt": {
+												"type": "string"
+											},
+											"extinctionMode": {
+												"type": "string"
+											},
+											"fullName": {
+												"type": "string"
+											},
+											"generalIndebtedness": {
+												"properties": {
+													"curAmtgeneralIndebtedness": {
+														"type": "integer"
+													},
+													"maxCosignerCurAmt": {
+														"type": "integer"
+													},
+													"maxCosignerCurCount": {
+														"type": "integer"
+													},
+													"maxCurAmtgeneralIndebtedness": {
+														"type": "integer"
+													},
+													"maxCurCount": {
+														"type": "integer"
+													},
+													"nonCompletionScore": {
+														"type": "integer"
+													},
+													"penaltyAmt": {
+														"type": "integer"
+													},
+													"penaltyCosignerAmt": {
+														"type": "integer"
+													},
+													"probabilityPenaltyScore": {
+														"type": "integer"
+													},
+													"score": {
+														"type": "integer"
+													},
+													"triIIIScore": {
+														"type": "string"
+													},
+													"triIIScore": {
+														"type": "string"
+													}
+												},
+												"type": "object"
+											},
+											"loanAcctId": {
+												"properties": {
+													"AcctType": {
+														"type": "string"
+													},
+													"acctId": {
+														"type": "string"
+													},
+													"bankInfo": {
+														"properties": {
+															"city": {
+																"type": "string"
+															},
+															"name": {
+																"type": "string"
+															}
+														},
+														"type": "object"
+													}
+												},
+												"type": "object"
+											},
+											"maxCurAmt": {
+												"properties": {
+													"amt": {
+														"type": "integer"
+													}
+												},
+												"type": "object"
+											},
+											"openDt": {
+												"type": "string"
+											},
+											"overdraftCurAmt": {
+												"properties": {
+													"amt": {
+														"type": "integer"
+													}
+												},
+												"type": "object"
+											},
+											"paymentDt": {
+												"type": "string"
+											},
+											"percentageCoverage": {
+												"type": "integer"
+											},
+											"prepayPenalty": {
+												"properties": {
+													"amtPrepayPenalty": {
+														"type": "integer"
+													},
+													"curCodeValue": {
+														"type": "string"
+													}
+												},
+												"type": "object"
+											},
+											"rank": {
+												"type": "string"
+											},
+											"rating": {
+												"type": "string"
+											},
+											"refData": {
+												"properties": {
+													"refDesc": {
+														"type": "string"
+													}
+												},
+												"type": "object"
+											},
+											"repaycheckCount": {
+												"type": "integer"
+											},
+											"term": {
+												"properties": {
+													"count": {
+														"type": "integer"
+													},
+													"paymenys": {
+														"type": "integer"
+													},
+													"penalty": {
+														"type": "integer"
+													}
+												},
+												"type": "object"
+											},
+											"upDt": {
+												"type": "string"
+											}
+										},
+										"type": "object"
+									},
+									"type": "array"
+								},
+								"rangeAge": {
+									"type": "string"
+								},
+								"typeDocument": {
+									"type": "string"
+								}
+							},
+							"type": "object"
+						}
+					},
+					"type": "object"
+				},
+				"typeProperties": {
+					"collectionName": "ift-tra-credit-container-prod"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift_tra_linked_cosmosdb_prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetInputScoreCosmosCVL')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift_tra_linked_cosmosdb_prod",
+					"type": "LinkedServiceReference"
+				},
+				"annotations": [],
+				"type": "CosmosDbSqlApiCollection",
+				"schema": {
+					"type": "object",
+					"properties": {
+						"expDt": {
+							"type": "string"
+						},
+						"person": {
+							"type": "object",
+							"properties": {
+								"numberDocument": {
+									"type": "string"
+								},
+								"fullName": {
+									"type": "string"
+								},
+								"rangeAge": {
+									"type": "string"
+								},
+								"partysAcctRelRec": {
+									"type": "object",
+									"properties": {
+										"businessType": {
+											"type": "string"
+										},
+										"businessActivity": {
+											"type": "string"
+										},
+										"fullName": {
+											"type": "string"
+										},
+										"policyId": {
+											"type": "string"
+										},
+										"transactionId": {
+											"type": "string"
+										},
+										"requestDate": {
+											"type": "string"
+										},
+										"requestTime": {
+											"type": "string"
+										},
+										"requestStatus": {
+											"type": "string"
+										},
+										"periods": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"periodDt": {
+														"type": "string"
+													},
+													"variables": {
+														"type": "array",
+														"items": {
+															"type": "object",
+															"properties": {
+																"variableId": {
+																	"type": "string"
+																},
+																"variableName": {
+																	"type": "string"
+																},
+																"variableValue": {
+																	"type": "string"
+																}
+															}
+														}
+													}
+												}
+											}
+										}
+									}
+								},
+								"govIssueIdent": {
+									"type": "object",
+									"properties": {
+										"identSerialNum": {
+											"type": "string"
+										},
+										"stateProvCode": {
+											"type": "string"
+										},
+										"cityCode": {
+											"type": "string"
+										},
+										"cityDesc": {
+											"type": "string"
+										},
+										"expDt": {
+											"type": "string"
+										},
+										"idStatus": {
+											"type": "string"
+										},
+										"govIssueIdentType": {
+											"type": "string"
+										}
+									}
+								}
+							}
+						}
+					}
+				},
+				"typeProperties": {
+					"collectionName": "ift-tra-credit-vision-container-prod"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift_tra_linked_cosmosdb_prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetOutputCreditCosmos')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift_tra_linked_cosmosdb_prod",
+					"type": "LinkedServiceReference"
+				},
+				"annotations": [],
+				"type": "CosmosDbSqlApiCollection",
+				"schema": {},
+				"typeProperties": {
+					"collectionName": "ift-tra-credit-container-prod"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift_tra_linked_cosmosdb_prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetOutputScoreCosmosCVL')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift_tra_linked_cosmosdb_prod",
+					"type": "LinkedServiceReference"
+				},
+				"annotations": [],
+				"type": "CosmosDbSqlApiCollection",
+				"schema": {},
+				"typeProperties": {
+					"collectionName": "ift-tra-credit-vision-container-prod"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift_tra_linked_cosmosdb_prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ift_tra_linked_sftp_prod')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "Sftp",
+				"annotations": [],
+				"parameters": {
+					"provider_SFTP_endpoint": {
+						"type": "String"
+					},
+					"provider_SFTP_pass": {
+						"type": "String"
+					},
+					"provider_SFTP_port": {
+						"type": "Int"
+					},
+					"provider_SFTP_user": {
+						"type": "String"
+					}
+				},
+				"typeProperties": {
+					"authenticationType": "Basic",
+					"host": "[parameters('ift_tra_linked_sftp_prod_properties_typeProperties_host')]",
+					"password": {
+						"secretName": {
+							"type": "Expression",
+							"value": "@linkedService().provider_SFTP_pass"
+						},
+						"store": {
+							"referenceName": "ift_tra_linked_key_vault_prod",
+							"type": "LinkedServiceReference"
+						},
+						"type": "AzureKeyVaultSecret"
+					},
+					"port": "@linkedService().provider_SFTP_port",
+					"skipHostKeyValidation": true,
+					"userName": "[parameters('ift_tra_linked_sftp_prod_properties_typeProperties_userName')]"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift_tra_linked_key_vault_prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ift-tra-integrationruntime-prov-prod')]",
+			"type": "Microsoft.DataFactory/factories/integrationRuntimes",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "Managed",
+				"typeProperties": {
+					"computeProperties": {
+						"location": "East US",
+						"dataFlowProperties": {
+							"computeType": "General",
+							"coreCount": 8,
+							"timeToLive": 0,
+							"cleanup": true
+						}
+					}
+				},
+				"managedVirtualNetwork": {
+					"type": "ManagedVirtualNetworkReference",
+					"referenceName": "default"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/managedVirtualNetworks/default')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/default/ift-tra-managed_priv_endpoint-mft-prod')]",
+			"type": "Microsoft.DataFactory/factories/managedVirtualNetworks/managedPrivateEndpoints",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"privateLinkResourceId": "[parameters('ift-tra-managed_priv_endpoint-mft-prod_properties_privateLinkResourceId')]",
+				"groupId": "[parameters('ift-tra-managed_priv_endpoint-mft-prod_properties_groupId')]",
+				"fqdns": "[parameters('ift-tra-managed_priv_endpoint-mft-prod_properties_fqdns')]"
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/managedVirtualNetworks/default')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/default/ift-tra-managed_private_endpoint-prov-prod')]",
+			"type": "Microsoft.DataFactory/factories/managedVirtualNetworks/managedPrivateEndpoints",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"privateLinkResourceId": "[parameters('ift-tra-managed_private_endpoint-prov-prod_properties_privateLinkResourceId')]",
+				"groupId": "[parameters('ift-tra-managed_private_endpoint-prov-prod_properties_groupId')]",
+				"fqdns": "[parameters('ift-tra-managed_private_endpoint-prov-prod_properties_fqdns')]"
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/managedVirtualNetworks/default')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetInputSFTPGetReceive')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift_tra_linked_sftp_prod",
+					"type": "LinkedServiceReference",
+					"parameters": {
+						"provider_SFTP_endpoint": {
+							"value": "@dataset().provider_SFTP_endpoint",
+							"type": "Expression"
+						},
+						"provider_SFTP_pass": {
+							"value": "@dataset().provider_SFTP_pass",
+							"type": "Expression"
+						},
+						"provider_SFTP_port": {
+							"value": "@dataset().provider_SFTP_port",
+							"type": "Expression"
+						},
+						"provider_SFTP_user": {
+							"value": "@dataset().provider_SFTP_user",
+							"type": "Expression"
+						}
+					}
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					},
+					"provider_SFTP_endpoint": {
+						"type": "string"
+					},
+					"provider_SFTP_folder_output": {
+						"type": "string"
+					},
+					"provider_SFTP_pass": {
+						"type": "string"
+					},
+					"provider_SFTP_port": {
+						"type": "int"
+					},
+					"provider_SFTP_user": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "SftpLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"folderPath": {
+							"value": "@dataset().provider_SFTP_folder_output",
+							"type": "Expression"
+						}
+					},
+					"columnDelimiter": ",",
+					"escapeChar": "\\",
+					"quoteChar": "\""
+				},
+				"schema": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift_tra_linked_sftp_prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetInputSFTPReceive')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift_tra_linked_sftp_prod",
+					"type": "LinkedServiceReference",
+					"parameters": {
+						"provider_SFTP_endpoint": {
+							"value": "@dataset().provider_SFTP_endpoint",
+							"type": "Expression"
+						},
+						"provider_SFTP_pass": {
+							"value": "@dataset().provider_SFTP_pass",
+							"type": "Expression"
+						},
+						"provider_SFTP_port": {
+							"value": "@dataset().provider_SFTP_port",
+							"type": "Expression"
+						},
+						"provider_SFTP_user": {
+							"value": "@dataset().provider_SFTP_user",
+							"type": "Expression"
+						}
+					}
+				},
+				"parameters": {
+					"provider_SFTP_endpoint": {
+						"type": "string"
+					},
+					"provider_SFTP_folder_output": {
+						"type": "string"
+					},
+					"provider_SFTP_pass": {
+						"type": "string"
+					},
+					"provider_SFTP_port": {
+						"type": "int"
+					},
+					"provider_SFTP_user": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "SftpLocation",
+						"folderPath": {
+							"value": "@dataset().provider_SFTP_folder_output",
+							"type": "Expression"
+						}
+					},
+					"columnDelimiter": ",",
+					"escapeChar": "\\",
+					"quoteChar": "\""
+				},
+				"schema": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift_tra_linked_sftp_prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetOutputSFTPReceive')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift_tra_linked_sftp_prod",
+					"type": "LinkedServiceReference",
+					"parameters": {
+						"provider_SFTP_endpoint": {
+							"value": "@dataset().provider_SFTP_endpoint",
+							"type": "Expression"
+						},
+						"provider_SFTP_pass": {
+							"value": "@dataset().provider_SFTP_pass",
+							"type": "Expression"
+						},
+						"provider_SFTP_port": {
+							"value": "@dataset().provider_SFTP_port",
+							"type": "Expression"
+						},
+						"provider_SFTP_user": {
+							"value": "@dataset().provider_SFTP_user",
+							"type": "Expression"
+						}
+					}
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					},
+					"provider_SFTP_endpoint": {
+						"type": "string"
+					},
+					"provider_SFTP_folder_output": {
+						"type": "string"
+					},
+					"provider_SFTP_pass": {
+						"type": "string"
+					},
+					"provider_SFTP_port": {
+						"type": "int"
+					},
+					"provider_SFTP_user": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "SftpLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"folderPath": {
+							"value": "@dataset().provider_SFTP_folder_output",
+							"type": "Expression"
+						}
+					},
+					"columnDelimiter": ",",
+					"escapeChar": "\\",
+					"quoteChar": "\""
+				},
+				"schema": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift_tra_linked_sftp_prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ift-tra-link-service-st-mft-prod')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureBlobStorage",
+				"typeProperties": {
+					"serviceEndpoint": "[parameters('ift-tra-link-service-st-mft-prod_properties_typeProperties_serviceEndpoint')]",
+					"accountKind": "StorageV2"
+				},
+				"connectVia": {
+					"referenceName": "ift-tra-integrationruntime-prov-prod",
+					"type": "IntegrationRuntimeReference"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/integrationRuntimes/ift-tra-integrationruntime-prov-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ift-tra-linked-stfiles-prov-prod')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureBlobStorage",
+				"typeProperties": {
+					"serviceEndpoint": "[parameters('ift-tra-linked-stfiles-prov-prod_properties_typeProperties_serviceEndpoint')]",
+					"accountKind": "StorageV2"
+				},
+				"connectVia": {
+					"referenceName": "ift-tra-integrationruntime-prov-prod",
+					"type": "IntegrationRuntimeReference"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/integrationRuntimes/ift-tra-integrationruntime-prov-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetEncryptInput')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-tra-linked-stfiles-prov-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "Binary",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-tra-container-transit"
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-tra-linked-stfiles-prov-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetEncryptOutputIFT')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-tra-linked-stfiles-prov-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "Binary",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-tra-container-encrypt"
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-tra-linked-stfiles-prov-prod')]"
+			]
+		}
+	]
+}

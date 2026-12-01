@@ -1,0 +1,3 @@
+#!/bin/bash
+echo export MAR_INTERNO_CONT_NAME=ift-mar-container-provider-send >> /etc/environment
+echo export MAR_INTERNO_DATA=PROCESS-FILE-INTERNAL >> /etc/environment

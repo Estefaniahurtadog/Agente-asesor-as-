@@ -1,0 +1,70 @@
+{
+	"blob_format_position_finaly": {
+		"type": "int",
+		"value": 9
+	},
+	"blob_format_position_initial": {
+		"type": "int",
+		"value": 0
+	},
+	"provider_SFTP_endpoint": {
+		"type": "string",
+		"value": "serviciosdeinformacion-batch.aportesenlinea.com"
+	},
+	"provider_SFTP_port": {
+		"type": "int",
+		"value": 22
+	},
+	"schema_MNT_RC": {
+		"type": "object",
+		"value": {
+			"blob_format_suffix": "AL-MNT-RC",
+			"provider_SFTP_pass": "ift-apo-secret-pass-rc-sftp-prod",
+			"provider_SFTP_user": "ift-apo-secret-user-rc-sftp-prod",
+			"provider_sftp_folder_output": "/aportes-pila-pro-massive-query/home/Campanias_1/monitoreo/resultado/",
+			"separator": ";"
+		}
+	},
+	"schema_SGS_CC": {
+		"type": "object",
+		"value": {
+			"blob_format_suffix": "AL-SGS-CC",
+			"provider_SFTP_pass": "ift-apo-secret-pass-cc-sftp-prod",
+			"provider_SFTP_user": "ift-apo-secret-user-cc-sftp-prod",
+			"provider_sftp_folder_input": "/aportes-pila-pro-massive-query/home/Campanias_2/masivas/entrada/",
+			"provider_sftp_folder_output": "/aportes-pila-pro-massive-query/home/Campanias_2/masivas/resultado/",
+			"separator": ";"
+		}
+	},
+	"schema_SGS_RC": {
+		"type": "object",
+		"value": {
+			"blob_format_suffix": "AL-SGS-RC",
+			"provider_SFTP_pass": "ift-apo-secret-pass-rc-sftp-prod",
+			"provider_SFTP_user": "ift-apo-secret-user-rc-sftp-prod",
+			"provider_sftp_folder_input": "/aportes-pila-pro-massive-query/home/Campanias_1/masivas/entrada/",
+			"provider_sftp_folder_output": "/aportes-pila-pro-massive-query/home/Campanias_1/masivas/resultado/",
+			"separator": ";"
+		}
+	},
+	"schema_external": {
+		"type": "object",
+		"value": {
+			"method": "General",
+			"name": "Externa",
+			"suffix": "EXT"
+		}
+	},
+	"schema_internal": {
+		"type": "object",
+		"value": {
+			"method": "Vigente",
+			"name": "Interna",
+			"suffix": "INT"
+		}
+	},
+	"wail_decrypt_time": {
+		"type": "int",
+		"value": 15
+	}
+}

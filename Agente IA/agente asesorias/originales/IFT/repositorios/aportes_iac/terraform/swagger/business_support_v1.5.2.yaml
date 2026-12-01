@@ -1,0 +1,1219 @@
+swagger: '2.0'
+info:
+  version: 1.5.4
+  title: API-social-security-data
+  description: API REST - Encargado de consulta información seguridad socual Buru Aportes en Linea aplicación IFT
+basePath: /customer/social-security/apo/v1
+schemes:
+  - https
+paths:
+  /retrieve:
+    get:
+      tags:
+        - social-security-data
+      description: Consulta de la información de seguridad social en Aportes en Línea
+      summary: "social-security-data"
+      operationId: retrieve
+      security:
+        - OAuth2: [Files.read]
+      parameters:
+        - name: X-RqUID
+          in: header
+          required: true
+          type: string
+          maxLength: 36
+          minLength: 1
+          description: Identificador unico
+        - name: X-AppId
+          in: header
+          required: true
+          type: string
+          maxLength: 36
+          minLength: 1
+          description: Codigo de Aplicación registrada
+        - name: X-Channel
+          in: header
+          required: true
+          type: string
+          maxLength: 20
+          minLength: 0
+          description: Canal origen
+        - name: X-CompanyId
+          in: header
+          required: true
+          type: string
+          maxLength: 10
+          minLength: 0
+          description: Empresa origen de la invocacion
+        - name: X-GovIssueIdentType
+          in: header
+          required: true
+          type: string
+          enum:
+            - CC
+            - CE
+            - NT
+            - TI
+            - RC
+            - PS
+            - CD
+            - SC
+            - PE
+          description: 'Tipo de documento origen *CC - Cédula de Ciudadanía *CE: Cédulas de extranjería *NT: Nit *TI: Tarjeta de identidad *RC: Registro Civil *PS: Pasaporte *CD: Carnet Diplomático *SC: Salvo conducto *PE: Permiso Especial de permanencia'
+        - name: X-IdentSerialNum
+          in: header
+          required: true
+          type: string
+          minLength: 0
+          maxLength: 20
+          description: Numero de identificacion origen
+        - name: X-IPAddr
+          in: header
+          required: false
+          type: string
+          minLength: 0
+          maxLength: 15
+          description: IP origen
+        - name: X-NextDt
+          in: header
+          required: false
+          type: string
+          format: date
+          description: Fecha de compensacion o vigencia
+        - name: X-ProductId
+          in: header
+          required: false
+          type: string
+          format: date
+          description: Producto origen
+        - name: X-CustLoginId
+          in: header
+          required: false
+          description: Usuario en sesión
+          type: string
+        - name: X-Name
+          in: header
+          required: false
+          description: Nombre genérico asignado a una entidad
+          type: string
+        - name: Content-Type
+          in: header
+          required: true
+          description: Tipo de contenido de la solicitud
+          type: string
+        - name: RequestType
+          in: query
+          description: Indicador consulta a cache (INT) o a proveedor (EXT)
+          required: false
+          type: string
+      responses:
+        '200':
+          description: Operacion Exitosa
+          schema:
+            $ref: '#/definitions/ResGetSocialSecurityData'
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+            X-QueryType:
+              type: string
+              description: Tipo de consulta = interna/externa.
+            X-QueryDate:
+              type: string
+              description: Fecha de consulta procesada.
+        '204':
+          description: Error realizando la consulta
+          schema:
+            $ref: '#/definitions/ResError'
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+        '400':
+          description: Request Incorrecto
+          schema:
+            $ref: '#/definitions/ResError'          
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+        '401':
+          description: Cliente no autorizado
+          schema:
+            $ref: '#/definitions/ResError'
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+        '405':
+          description: Metodo no permitido
+          schema:
+            $ref: '#/definitions/ResError'
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+        '500':
+          description: Error interno
+          schema:
+            $ref: '#/definitions/ResError'
+          headers:
+            X-RqUID:
+              type: string
+              description: Identificador unico de la invocacion.
+            X-ApprovalId:
+              type: string
+              description: Numero de autorizacion de la transaccion.
+definitions:
+  ResGetSocialSecurityData:
+    type: object
+    additionalProperties: false
+    properties:
+      PersonInfo:
+        $ref: '#/definitions/PersonInfo'
+      DependentData:
+        type: array
+        items:
+          $ref: '#/definitions/DependentInfo'
+      IndependentData:
+        type: array
+        items:
+          $ref: '#/definitions/IndependentInfo'
+      PensionerData:
+        type: array
+        items:
+          $ref: '#/definitions/PensionerInfo'          
+      GeneralSummaryInfo:
+        $ref: '#/definitions/GeneralSummaryInfo'
+  IncomeDetail:
+   type: object     
+   properties:
+     ContributorInfo:
+       $ref: '#/definitions/ContributorInfo'
+     TemplateType:
+       $ref: '#/definitions/TemplateType' 
+     EPSCode:
+        description: Código de EPS donde se encuentra afiliado el cotizante
+        type: string
+        maxLength: 100
+        minLength: 0
+     EPSValue:
+        description: Nombre de la EPS a la cual se encuentra afiliado
+        type: string
+        maxLength: 100
+        minLength: 0
+     AFPCode:
+        description: Código de AFP donde se encuentra afiliado el cotizante
+        type: string
+        maxLength: 100
+        minLength: 0
+     AFPValue:
+        description: Nombre de la AFP a la cual se encuentra afiliado
+        type: string
+        maxLength: 100
+        minLength: 0
+     SalaryType:
+        description: Tipo de salario
+        type: string
+     IntegralSalary:
+        description: 'Define si el salario es integral o no'
+        type: boolean 
+     NewEntryFlag:
+        description: Este campo indica si la persona natural registra novedad de ingreso en el último periodo de pago registrado en seguridad social.
+        type: boolean
+     RetirementEntryFlag:
+        description: Este campo indica si la persona natural registra novedad de retiro en el último periodo de pago registrado en seguridad social.
+        type: boolean
+     TemporarySalaryVariationFlag:
+        description: Este campo indica si la persona natural registra novedad de variación temporal de salario en el último periodo de pago registrado en seguridad social.
+        type: boolean
+     PermanentSalaryVariationFlag:
+        description: Este campo indica si la persona natural registra novedad de variación permanente de salario en el último periodo de pago registrado en seguridad social.
+        type: boolean     
+     UnpaidLeaveFlag:
+        description: Este campo indica si la persona natural registra novedad de licencia no remunerada en el último periodo de pago registrado en seguridad social.
+        type: boolean  
+     PensionSuspensionFlag:
+        description: Este campo indica si la persona natural registra novedad de suspension de pension en el último periodo de pago registrado en seguridad social.
+        type: boolean
+     VacationFlag:
+        description: Este campo indica si la persona natural registra novedad de vacaciones en el último periodo de pago registrado en seguridad social.
+        type: boolean
+     ExpDate:
+        description: Periodo cotizado Pension AAAA-MM
+        type: string
+        maxLength: 7
+        minLength: 0
+     HealthExpDate:
+        description: Periodo cotizado Salud AAAA-MM
+        type: string
+        maxLength: 7
+        minLength: 0
+     CurAmt:
+        $ref: '#/definitions/CurAmt'
+     RealCurAmt:
+        $ref: '#/definitions/CurAmt'
+  DependentInfo:
+    type: object
+    additionalProperties: false
+    properties:
+      ContributionInfo:
+        $ref: '#/definitions/ContributionInfo'
+      IncomeData:
+        type: array
+        items:
+          $ref: '#/definitions/IncomeDetail'
+  IndependentInfo:
+    type: object
+    additionalProperties: false
+    properties:
+      ContributionInfo:
+        $ref: '#/definitions/ContributionInfo'
+      IncomeData:
+        type: array
+        items:
+          $ref: '#/definitions/IncomeDetail'
+  PensionerInfo:
+    type: object
+    additionalProperties: false
+    properties:
+      ContributionInfo:
+        $ref: '#/definitions/ContributionInfo'
+      IncomeData:
+        type: array
+        items:
+          $ref: '#/definitions/IncomeDetail'
+  GeneralSummaryInfo:
+    type: object
+    description: resumen general de ingresos
+    properties:
+      AverageCurAmt:
+        $ref: '#/definitions/CurAmt'
+      MediamCurAmt:
+        $ref: '#/definitions/CurAmt'
+      StandardDeviation:
+        description: Corresponde a la desviación estandar de la distribución del ingreso, para los periodos seleccionados
+        type: number
+      Min:
+        description: Corresponde el valor más bajo de ingresos que tiene la persona, en el periodo de tiempo evaluado.
+        type: number
+      Max:
+        description: Corresponde el valor más alto de ingresos que tiene la persona, en el periodo de tiempo evaluado..
+        type: number
+      Slope:
+        description: Pendiente de los ingresos del periodo, calculada a partir del primer y ultimo periodo. Representa la velocidad de variación en la ventana de tiempo..
+        type: number   
+      Tendency:
+        description: Con base en la pendiente representa si la tendecia del ingreso es creciente, estable, o decreciente..
+        type: string 
+      MonthCount:
+        description: Cantidad de meses consecutivos con pago que ha presentado el cotizante en el periodo evaluado, sólo se considera para los casos que presentan pago en el mes de consulta.
+        type: integer 
+      ContributorsCount:
+        description: Corresponde a la cantidad de fuentes de ingreso, que presentan pagos en el sistema de seguridad social..
+        type: integer 
+      OverallPercentile:
+        description: Percentil en el cual se encuentra el salario frente a la población general registrada en el sistema de seguridad social.
+        type: integer
+      AverageVariable:
+        description: Promedio en la ventana de consulta, de la participación en el ingreso de la persona que es variable.
+        type: integer
+  ContributorInfo:
+    type: object
+    description: Informacion de tipo de cotizante
+    properties:
+      Code:       
+        description: Codigo de cotizante en la planilla de seguridad social
+        type: integer
+      Desc:       
+        description: Descripción del codigo de cotizante en la planilla de seguridad social
+        type: string
+  TemplateType:
+    type: object
+    description: Informacion de tipo de planilla de seguridad social
+    properties:
+      Code:       
+        description: Codigo de tipo de planilla de seguridad social
+        type: integer
+      Desc:       
+        description: Descripción de tipo de planilla de seguridad social
+        type: string
+  ClassType:
+    type: object
+    description: Clasificación empresa dependiendo de la cantidad de empleados y beneficios de seguridad social
+    properties:
+      Code:
+        description: Codigo clase aportante
+        type: string
+      Desc:
+        description: Descripcion codigos clase aportante
+        type: string
+  ContrType:
+    type: object
+    description: Tipo de aportante
+    properties:
+      Code:
+        description: Codigo tipo  aportante
+        type: string
+      Desc:
+        description: Descripcion codigos tipo aportante
+        type: string
+  ContributionInfo:
+    type: object
+    description: Informacion de los aportes realizados a seguridad social
+    properties:
+      PersonName:
+        $ref: '#/definitions/PersonName'
+      GovIssueIdent:
+        $ref: '#/definitions/GovIssueIdent'
+      ContributionData:
+        $ref: '#/definitions/ContributionData'
+      SocialProteccion:
+        description: Protección Social Piso
+        type: string
+      IntegralSalary:
+        description: Indica si es salario integral
+        type: boolean
+      NewEntryFlag:
+        description: Este campo indica si la persona natural registra novedad de ingreso en el último periodo de pago registrado en seguridad social.
+        type: boolean
+      RetirementEntryFlag:
+        description: Este campo indica si la persona natural registra novedad de retiro en el último periodo de pago registrado en seguridad social.
+        type: boolean
+      TemporarySalaryVariationFlag:
+        description: Este campo indica si la persona natural registra novedad de variación temporal de salario en el último periodo de pago registrado en seguridad social.
+        type: boolean
+      PermanentSalaryVariationFlag:
+        description: Este campo indica si la persona natural registra novedad de variación permanente de salario en el último periodo de pago registrado en seguridad social.
+        type: boolean     
+      UnpaidLeaveFlag:
+        description: Este campo indica si la persona natural registra novedad de licencia no remunerada en el último periodo de pago registrado en seguridad social.
+        type: boolean  
+      RiskLevel:
+        description: Protección Social Piso
+        type: string
+      DaySinceExpiration:
+        description: Protección Social Piso
+        type: string
+      ContributionPeriods:
+        type: array
+        items:
+          $ref: '#/definitions/ContributionPeriods'
+      AverageCurAmt:
+        $ref: '#/definitions/CurAmt'
+      MediamCurAmt:
+        $ref: '#/definitions/CurAmt'
+      Employment:
+        $ref: '#/definitions/Employment'  
+      OrgId:
+        $ref: '#/definitions/OrgId'
+      OrgInfo:
+        $ref: '#/definitions/OrgInfo'
+      BusinessActivity:
+        $ref: '#/definitions/BusinessActivity'
+      ClassType:
+        $ref: '#/definitions/ClassType'
+      ContrType:
+        $ref: '#/definitions/ContrType'
+  ContributionPeriods:
+    type: object
+    properties:
+      ExpYear:
+        description: Año del periodo en que se efectuó el ingreso
+        type: string
+        maxLength: 4
+        minLength: 0
+      HealthMonth:
+        description: Mes del periodo en que se efectuó el pago de salud
+        type: string
+        maxLength: 2
+        minLength: 0
+      HealthYear:
+        description: Año del periodo en que se efectuó el pago de salud
+        type: string
+        maxLength: 4
+        minLength: 0
+      ExpMonth:
+        description: Mes del periodo en que se efectuó el ingreso
+        type: string
+        maxLength: 2
+        minLength: 0
+      CurAmt:
+        $ref: '#/definitions/CurAmt'
+      RealCurAmt:
+        $ref: '#/definitions/CurAmt'
+      PaymentInd:
+        description: Indicacion de si se realizo el pago
+        type: boolean
+      IntegralSalary:
+        description: 'Define si el salario es integral o no'
+        type: boolean 
+      SalaryType:
+        description: Tipo de salario
+        type: string
+  FinancialData:
+    type: object
+    additionalProperties: false
+    properties:
+      PersonInfo:
+        $ref: '#/definitions/PersonInfo'
+      OrgInfo:
+        $ref: '#/definitions/OrgInfo'
+      OrgId:
+        $ref: '#/definitions/OrgId'
+      Code:
+        description: Código de Clase del Aportante
+        type: string
+        maxLength: 30
+        minLength: 0
+      Value:
+        description: Descripción de Clase del Aportante
+        type: string
+        maxLength: 500
+        minLength: 0
+      BusinessActivity:
+        $ref: '#/definitions/BusinessActivity'
+      Issuer:
+        description: Código Tipo de Empleado
+        type: string
+        maxLength: 30
+        minLength: 0
+      Desc:
+        description: Descripción Tipo de Empleado
+        type: string
+        maxLength: 500
+        minLength: 0
+      EstablishDt:
+        description: Periodo de Cotización
+        type: string
+        format: date-time
+      CurAmt:
+        $ref: '#/definitions/CurAmt'
+      Amt:
+        description: Monto Salario Integral
+        type: number
+        format: double
+      AdditionalData:
+        type: array
+        items:
+          $ref: '#/definitions/AdditionalData'
+    required:
+      - PersonInfo
+      - OrgInfo
+      - OrgId
+      - Code
+      - Value
+      - BusinessActivity
+      - Issuer
+      - Desc
+      - EstablishDt
+      - CurAmt
+      - Amt
+      - AdditionalData
+  ResError:
+    type: object
+    properties:
+      MsgRsHdr:
+        $ref: '#/definitions/MsgRsHdr'
+  SocialSecurityInfo:
+    type: object
+    description: Informacion de las afiliaciones de seguridad social
+    properties:
+      EPSName:
+        description: nombre de la eps a la cual se encuentra afiliado
+        type: string
+        maxLength: 100
+        minLength: 0
+      AFPName:
+        description: Nombre de la AFP a la cual se encuentra afiliado
+        type: string
+        maxLength: 100
+        minLength: 0
+  PersonInfo:
+    type: object
+    properties:
+      NameAddrType:
+        description: Define el tipo de nombre y dirección que se proporciona en el agregado <CustNameAddr>
+        type: string
+        maxLength: 20
+        minLength: 0
+      FullName:
+        description: Nombre completo de una persona
+        type: string
+        maxLength: 200
+        minLength: 0
+      PersonName:
+        $ref: '#/definitions/PersonName'
+      ContactInfo:
+        $ref: '#/definitions/ContactInfo'
+      TINInfo:
+        $ref: '#/definitions/TINInfo'
+      BirthDt:
+        description: Fecha de cumpleaños
+        type: string
+      DriversLicense:
+        $ref: '#/definitions/DriversLicense'
+      MotherMaidenName:
+        description: Nombre de la madre
+        type: string
+        maxLength: 100
+        minLength: 0
+      SpouseName:
+        description: Nombre del cónyuge
+        type: string
+        maxLength: 100
+        minLength: 0
+      Gender:
+        description: Genero de la persona
+        type: string
+        enum:
+          - M
+          - F
+          - O
+      RangeAge:
+        description: Rango de Edad
+        type: string
+        maxLength: 100
+        minLength: 0
+      MaritalStatus:
+        description: Estado civil
+        type: string
+        enum:
+          - C
+          - S
+          - D
+          - U
+          - V
+      Dependents:
+        description: Numero de dependientes
+        type: integer
+        maximum: 99
+        minimum: 0
+      OEDCode:
+        description: Código rango de colaborador
+        type: string
+        enum:
+          - Officer
+          - Director
+          - Employee
+      SocialSecurityInfo:
+        $ref: '#/definitions/SocialSecurityInfo'
+      Passport:
+        $ref: '#/definitions/Passport'
+      GovIssueIdent:
+        $ref: '#/definitions/GovIssueIdent'
+      OtherIdentDoc:
+        $ref: '#/definitions/OtherIdentDoc'
+      Employment:
+        $ref: '#/definitions/Employment'  
+    required:
+      - PersonName
+      - GovIssueIdent
+  PersonName:
+    type: object
+    properties:
+      LastName:
+        description: Primer Apellido del Cliente
+        type: string
+        maxLength: 100
+        minLength: 0
+      FirstName:
+        description: Primer Nombre del Cliente
+        type: string
+        maxLength: 100
+        minLength: 0
+      MiddleName:
+        description: Segundo Nombre del Cliente
+        type: string
+        maxLength: 100
+        minLength: 0
+      SecondLastName:
+        description: Segundo Apellido del Cliente
+        type: string
+        maxLength: 100
+        minLength: 0
+      TitlePrefix:
+        description: Prefijo de título del cliente o persona
+        type: string
+        maxLength: 6
+        minLength: 0
+      NameSuffix:
+        description: Elemento genérico para un sufijo para el nombre de un individuo
+        type: string
+        maxLength: 6
+        minLength: 0
+      Nickname:
+        description: Usado para asignar un nickname a un objeto
+        type: string
+        maxLength: 100
+        minLength: 0
+      LegalName:
+        description: Nombre legal
+        type: string
+        maxLength: 100
+        minLength: 0
+      FullName:
+        description: Nombre completo de una persona
+        type: string
+        maxLength: 200
+        minLength: 0
+    required:
+      - LastName
+      - FirstName
+      - MiddleName
+      - SecondLastName
+  ContactInfo:
+    type: object
+    properties:
+      ContactPref:
+        description: Método de contacto de preferencia
+        type: string
+        maxLength: 15
+        minLength: 0
+      PrefTimeStart:
+        description: Fecha de inicio que prefiere ser contactado
+        type: string
+        format: date-time
+      PrefTimeEnd:
+        description: Fecha final que prefiere ser contactado
+        type: string
+        format: date-time
+      PhoneNum:
+        $ref: '#/definitions/PhoneNum'
+      ContactName:
+        description: Nombre de persona a contactar
+        type: string
+        maxLength: 100
+        minLength: 0
+      EmailAddr:
+        description: Dirección de email
+        type: string
+        maxLength: 100
+        minLength: 0
+      URL:
+        description: URL de un website
+        type: string
+        maxLength: 100
+        minLength: 0
+      ActivationPhone:
+        $ref: '#/definitions/ActivationPhone'
+      PostAddr:
+        $ref: '#/definitions/PostAddr'
+      ContactStatus:
+        description: Identificador de estado de un contacto
+        type: string
+        maxLength: 10
+        minLength: 0
+  PhoneNum:
+    type: object
+    properties:
+      PhoneType:
+        description: Tipo de numero telefónico
+        type: string
+        maxLength: 15
+        minLength: 0
+      Phone:
+        description: Numero telefónico
+        type: integer
+        maximum: 9999999999999
+        minimum: 0
+  ActivationPhone:
+    type: object
+    properties:
+      PhoneNumber:
+        description: Numero telefónico
+        type: string
+        maxLength: 20
+        minLength: 0
+  PostAddr:
+    type: object
+    properties:
+      Addr1:
+        description: Dirección física
+        type: string
+        maxLength: 200
+        minLength: 0
+      Addr2:
+        description: Dirección física
+        type: string
+        maxLength: 200
+        minLength: 0
+      Addr3:
+        description: Dirección física
+        type: string
+        maxLength: 200
+        minLength: 0
+      Addr4:
+        description: Dirección física
+        type: string
+        maxLength: 200
+        minLength: 0
+      City:
+        description: Nombre de ciudad
+        type: string
+        maxLength: 200
+        minLength: 0
+      StateProv:
+        description: Código de estado o providencia
+        type: string
+        maxLength: 20
+        minLength: 0
+      PostalCode:
+        description: Código postal
+        type: integer
+        maximum: 999999
+        minimum: 0
+      Country:
+        description: Código del país usando iso 3166
+        type: string
+        maxLength: 3
+        minLength: 3
+      AddrType:
+        description: Tipo de dirección
+        type: string
+        maxLength: 20
+        minLength: 0
+      StartDt:
+        description: 'Indica fecha de inicio, radicación, etc.'
+        type: string
+        format: date-time
+      EndDt:
+        description: 'Indica fecha de finalización, terminación, etc.'
+        type: string
+        format: date-time
+  TINInfo:
+    type: object
+    properties:
+      TINType:
+        description: Tipo de numero de identificación fiscal
+        type: string
+        maxLength: 15
+        minLength: 0
+      TaxId:
+        description: Identificador de impuesto del cliente
+        type: string
+        maxLength: 30
+        minLength: 0
+      CertCode:
+        description: Código de certificación para la identificación fiscal
+        type: string
+        maxLength: 30
+        minLength: 0
+  DriversLicense:
+    type: object
+    properties:
+      LicenseNum:
+        description: Numero de licencia de conducción
+        type: string
+        maxLength: 20
+        minLength: 0
+      StateProv:
+        description: Código de estado o providencia
+        type: string
+        maxLength: 20
+        minLength: 0
+      Country:
+        description: Código del país usando iso 3166
+        type: string
+        maxLength: 3
+        minLength: 3
+  Passport:
+    type: object
+    properties:
+      PassportNumber:
+        description: Numero de pasaporte
+        type: string
+        maxLength: 25
+        minLength: 0
+      PassportCountry:
+        description: Código del país que emitió el pasaporte usando iso 3166
+        type: string
+        maxLength: 3
+        minLength: 0
+      IssueLoc:
+        description: 'Para los pasaportes, este puede o no ser el país del pasaporte ya que los pasaportes pueden emitirse en lugares extranjeros, como las embajadas Opcional'
+        type: string
+        maxLength: 40
+        minLength: 0
+      IssDt:
+        description: Fecha de emisión
+        type: string
+        format: date-time
+      ExpDt:
+        description: Fecha de expiración
+        type: string
+        format: date-time
+  GovIssueIdent:
+    type: object
+    properties:
+      GovIssueIdentType:
+        description: Tipo de Identificación del cliente
+        type: string
+        enum:
+          - CC
+          - CE
+          - LC
+          - NI
+          - OT
+          - PA
+          - RC
+          - TI
+      IdentSerialNum:
+        description: Numero e de Identificación del cliente
+        type: string
+        maxLength: 20
+        minLength: 0
+      GovOrg:
+        description: Nivel de gobierno que emitió la identificación Opcional
+        type: string
+        maxLength: 25
+        minLength: 0
+      GovOrgName:
+        description: Nombre de la organización del gobierno que emitió la identificación
+        type: string
+        maxLength: 50
+        minLength: 0
+      GovRank:
+        description: 'Rango de gobierno, usado si GovIssueIdentType  es militar'
+        type: string
+        maxLength: 50
+        minLength: 0
+      StateProv:
+        description: Código de estado o providencia
+        type: string
+        maxLength: 20
+        minLength: 0
+      Country:
+        description: Código del país usando iso 3166
+        type: string
+        maxLength: 3
+        minLength: 3
+      Desc:
+        description: Para propósito de descripción en general
+        type: string
+        maxLength: 500
+        minLength: 0
+      IssDt:
+        description: Fecha de emisión
+        type: string
+        format: date-time
+      ExpDt:
+        description: Fecha de expiración
+        type: string
+        format: date-time
+    required:
+      - GovIssueIdentType
+      - IdentSerialNum
+  OtherIdentDoc:
+    type: object
+    properties:
+      Desc:
+        description: Para propósito de descripción en general
+        type: string
+        maxLength: 200
+        minLength: 0
+      IdentSerialNum:
+        description: Numero de identificación
+        type: string
+        maxLength: 20
+        minLength: 0
+      Issuer:
+        description: 'Oficial, Empleado, Código del Director'
+        type: string
+        maxLength: 30
+        minLength: 0
+      IssueLoc:
+        description: 'Para los pasaportes, este puede o no ser el país del pasaporte ya que los pasaportes pueden emitirse en lugares extranjeros, como las embajadas'
+        type: string
+        maxLength: 40
+        minLength: 0
+      IssDt:
+        description: Fecha de emisión
+        type: string
+        format: date-time
+      ExpDt:
+        description: Fecha de expiración
+        format: date-time
+  OrgInfo:
+    type: object
+    properties:
+      IndustId:
+        $ref: '#/definitions/IndustId'
+      Name:
+        description: Nombre genérico asignado a una entidad
+        type: string
+        maxLength: 200
+        minLength: 0
+      LegalName:
+        description: Nombre legal
+        type: string
+        maxLength: 200
+        minLength: 0
+      CompositeContactInfo:
+        $ref: '#/definitions/CompositeContactInfo'
+      TINInfo:
+        $ref: '#/definitions/TINInfo'
+      EstablishDt:
+        description: Fecha establecida
+        type: string
+        format: date-time
+      NumEmployees:
+        description: Numero de empleados
+        type: number
+        format: double
+      ContributionData:
+        $ref: '#/definitions/ContributionData'
+      image:
+        $ref: '#/definitions/Image'
+    required:
+      - name
+  IndustId:
+    type: object
+    properties:
+      Org:
+        description: Organización que ejecuta la operació
+        type: string
+        maxLength: 100
+        minLength: 0
+      IndustNum:
+        description: Código de una industria
+        type: string
+        maxLength: 15
+        minLength: 0
+  CompositeContactInfo:
+    type: object
+    properties:
+      ContactInfoType:
+        description: Tipo de información de contacto. El tipo específico del contacto al que se hace referencia en el agregado
+        type: string
+        maxLength: 50
+        minLength: 0
+      ContactInfo:
+        $ref: '#/definitions/ContactInfo'
+  ContributionData:
+    type: object
+    properties:
+      Code:
+        description: código
+        type: string
+        maxLength: 50
+        minLength: 0
+      Desc:
+        description: Para propósito de descripción en general
+        type: string
+        maxLength: 500
+        minLength: 0
+  Image:
+    type: object
+    properties:
+      URL:
+        description: URL de un website
+        type: string
+        maxLength: 500
+        minLength: 0
+      EmailAddr:
+        description: Dirección de email
+        type: string
+        maxLength: 500
+        minLength: 0
+      PostAddr:
+        $ref: '#/definitions/PostAddr'
+      activationPhone:
+        $ref: '#/definitions/ActivationPhone'
+  OrgId:
+    type: object
+    properties:
+      OrgIdType:
+        description: Tipo de documento de identificación de la Compañía
+        type: string
+        maxLength: 25
+        minLength: 0
+      OrgIdNum:
+        description: Número de identificación de la Compañía
+        type: string
+        maxLength: 25
+        minLength: 0
+      OptOrgIdNum:
+        description: Número de identificación de la organización Opcional
+        type: string
+        maxLength: 25
+        minLength: 0
+    required:
+      - OrgIdType
+      - OrgIdNum
+  BusinessActivity:
+    type: object
+    properties:
+      BusinessType:
+        description: Código de la Actividad Económica
+        type: string
+        maxLength: 100
+        minLength: 0
+      Desc:
+        description: Descripción de la Actividad Económica
+        type: string
+        maxLength: 500
+        minLength: 0
+      CertCode:
+        description: Código de certificación para la identificación fiscal
+        type: string
+        maxLength: 30
+        minLength: 0
+      Income:
+        description: Valor de Ingresos
+        type: string
+        maxLength: 100
+        minLength: 0
+      Expenses:
+        description: Valor De Retiros
+        type: string
+        maxLength: 100
+        minLength: 0
+    required:
+      - BusinessType
+      - Desc
+      - Income
+      - Expenses
+  CurAmt:
+    type: object
+    properties:
+      Amt:
+        description: Monto salario basico
+        type: number
+        format: double
+      CurCode:
+        description: Codigo de moneda en estandar ISO 4217
+        type: string
+        maxLength: 3
+        minLength: 3
+      CurRate:
+        description: Tasa de cambio de la moneda
+        type: number
+        format: float
+      CurConvertRule:
+        description: Indicador de conversion de moneda
+        type: string
+        maxLength: 20
+        minLength: 0
+    required:
+      - Amt
+  AdditionalData:
+    type: object
+    properties:
+      Name:
+        description: Nombre genérico asignado a una entidad
+        type: string
+        maxLength: 200
+        minLength: 0
+      Value:
+        description: Valor Genérico
+        type: string
+        maxLength: 500
+        minLength: 0
+    required:
+      - Name
+      - Value
+  MsgRsHdr:
+    type: object
+    properties:
+      Status:
+        $ref: '#/definitions/Status'
+      EndDt:
+        type: string
+        format: date-time
+        description: Fecha de Fin de Transaccion
+    required:
+      - Status
+  Status:
+    type: object
+    properties:
+      StatusCode:
+        type: integer
+        maximum: 99999
+        minimum: 0
+        description: Código de error homologado para canal
+      ServerStatusCode:
+        type: string
+        maxLength: 10
+        minLength: 0
+        description: Descripcion de error desde el backend
+      Severity:
+        type: string
+        enum:
+          - Info
+          - Warning
+          - Error
+        description: Severidad del error
+      StatusDesc:
+        type: string
+        maxLength: 100
+        minLength: 0
+        description: Descripcion homologada del error
+      AdditionalStatus:
+        $ref: '#/definitions/AdditionalStatus'
+      EndDt:
+        type: string
+        format: date-time
+        description: Fecha de Fin de Transaccion
+    required:
+      - StatusCode
+      - Severity
+  AdditionalStatus:
+    type: object
+    properties:
+      StatusCode:
+        type: integer
+        maximum: 99999
+        minimum: 0
+        description: Codigo de error original
+      ServerStatusCode:
+        type: string
+        maxLength: 10
+        minLength: 0
+        description: Codigo de error del backend
+      Severity:
+        type: string
+        enum:
+          - Info
+          - Warning
+          - Error
+        description: Severidad del error
+      StatusDesc:
+        type: string
+        maxLength: 100
+        minLength: 0
+        description: Descripcion del error del backend
+  Employment:
+    type: object
+    properties:
+      LaborStability:
+        description: Estabilidad laboral (unidades en meses)
+        type: integer
+        format: int32  
+      Seniority:
+        description: Antigüedad laboral en el aportante (unidades en meses)
+        type: integer
+        format: int32    
+securityDefinitions:
+  OAuth2:
+    type: oauth2
+    flow: accessCode
+    authorizationUrl: https://login.microsoftonline.com/5506b488-3e97-4396-986b-8d2e19d98977/oauth2/v2.0/authorize
+    tokenUrl: https://login.microsoftonline.com/5506b488-3e97-4396-986b-8d2e19d98977/oauth2/v2.0/token
+    scopes:
+      Files.read: Grants read access

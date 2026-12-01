@@ -1,0 +1,54 @@
+{
+	"blob_format_position_finaly": {
+		"type": "int",
+		"value": 10
+	},
+	"blob_format_position_initial": {
+		"type": "int",
+		"value": 0
+	},
+	"schema_HCR_CC": {
+		"type": "object",
+		"value": {
+			"blob_format_suffix": "EX_HCR_CC_",
+			"separator": ";"
+		}
+	},
+	"schema_HCR_INT": {
+		"type": "object",
+		"value": {
+			"blob_format_suffix": "EX-HCR-INT-",
+			"separator": "|"
+		}
+	},
+	"schema_SCR_CC_INT": {
+		"type": "object",
+		"value": {
+			"blob_format_suffix": "EX-SCR-INT-",
+			"separator": "|"
+		}
+	},
+	"schema_SCV_CC": {
+		"type": "object",
+		"value": {
+			"blob_format_suffix": "EX_SCR_CC_",
+			"separator": ";"
+		}
+	},
+	"schema_external": {
+		"type": "object",
+		"value": {
+			"method": "General",
+			"name": "Externa",
+			"suffix": "EXT"
+		}
+	},
+	"schema_internal": {
+		"type": "object",
+		"value": {
+			"method": "Vigente",
+			"name": "Interna",
+			"suffix": "INT"
+		}
+	}
+}

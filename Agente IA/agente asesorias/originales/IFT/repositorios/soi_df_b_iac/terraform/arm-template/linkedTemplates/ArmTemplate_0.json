@@ -1,0 +1,1282 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"type": "string",
+			"metadata": "Nombre de instancia de Data Factory",
+			"defaultValue": "ift-soi-data-factory-prod"
+		},
+		"ift_soi_linked_cosmosdb_prod_connectionString": {
+			"type": "secureString",
+			"metadata": "Cadena protegida para \"connectionString\"de \"ift_soi_linked_cosmosdb_prod\""
+		},
+		"ift_soi_linked_func_process_prod_functionKey": {
+			"type": "secureString",
+			"metadata": "Cadena protegida para \"functionKey\"de \"ift_soi_linked_func_process_prod\""
+		},
+		"default_properties_blob_format_position_finaly_value": {
+			"type": "int",
+			"defaultValue": 13
+		},
+		"default_properties_blob_format_position_initial_value": {
+			"type": "int",
+			"defaultValue": 0
+		},
+		"default_properties_schema_MNT_RC_value": {
+			"type": "object",
+			"defaultValue": {
+				"blob_format_suffix": "AL-MNT-RC",
+				"separator": ";",
+				"provider_sftp_folder_output": "/aportes-pila-stg-massive-query-bkt/home/bocc_riesgos/alertas/resultado/suscripcion/",
+				"provider_SFTP_user": "bocc_riesgos",
+				"provider_SFTP_pass": "ift-apo-secret-pass-rc-sftp-prod"
+			}
+		},
+		"default_properties_schema_SGS_CC_value": {
+			"type": "object",
+			"defaultValue": {
+				"blob_format_suffix": "AL-SGS-CC",
+				"separator": ";",
+				"provider_sftp_folder_input": "/aportes-pila-stg-massive-query-bkt/home/bocc_control_credito/masivas/entrada/",
+				"provider_sftp_folder_output": "/aportes-pila-stg-massive-query-bkt/home/bocc_control_credito/masivas/resultado/",
+				"provider_SFTP_user": "bocc_control_credito",
+				"provider_SFTP_pass": "ift-apo-secret-pass-cc-sftp-prod"
+			}
+		},
+		"default_properties_schema_SGS_RC_value": {
+			"type": "object",
+			"defaultValue": {
+				"blob_format_suffix": "AL-SGS-RC",
+				"separator": ";",
+				"provider_sftp_folder_input": "/aportes-pila-stg-massive-query-bkt/home/bocc_riesgos/masivas/entrada/",
+				"provider_sftp_folder_output": "/aportes-pila-stg-massive-query-bkt/home/bocc_riesgos/masivas/resultado/",
+				"provider_SFTP_user": "bocc_riesgos",
+				"provider_SFTP_pass": "ift-apo-secret-pass-rc-sftp-prod"
+			}
+		},
+		"default_properties_schema_external_value": {
+			"type": "object",
+			"defaultValue": {
+				"suffix": "EXT",
+				"name": "Externa",
+				"method": "General"
+			}
+		},
+		"default_properties_schema_internal_value": {
+			"type": "object",
+			"defaultValue": {
+				"suffix": "INT",
+				"name": "Interna",
+				"method": "Vigente"
+			}
+		},
+		"default_properties_wail_decrypt_time_value": {
+			"type": "int",
+			"defaultValue": 15
+		},
+		"ift_soi_linked_func_process_prod_properties_typeProperties_functionAppUrl": {
+			"type": "string",
+			"defaultValue": "https://ift-soi-func-process-prod.azurewebsites.net"
+		},
+		"ift-soi-managed_private_endpoint-prod_properties_privateLinkResourceId": {
+			"type": "string",
+			"defaultValue": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-soi-rg-prod/providers/Microsoft.Storage/storageAccounts/iftsoistfilesprod"
+		},
+		"ift-soi-managed_private_endpoint-prod_properties_groupId": {
+			"type": "string",
+			"defaultValue": "blob"
+		},
+		"ift-soi-managed_private_endpoint-prod_properties_fqdns": {
+			"type": "array",
+			"defaultValue": [
+				"iftsoistfilesprod.blob.core.windows.net"
+			]
+		},
+		"ift-soi-link-service-stfiles-prod_properties_typeProperties_serviceEndpoint": {
+			"type": "string",
+			"defaultValue": "https://iftsoistfilesprod.blob.core.windows.net/"
+		},
+		"triggerProcessExt_properties_pipelineProviderSendAPI_parameters_triggeringFile": {
+			"type": "string",
+			"defaultValue": "@triggerBody().fileName"
+		},
+		"triggerProcessExt_properties_typeProperties_scope": {
+			"type": "string",
+			"defaultValue": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-soi-rg-prod/providers/Microsoft.Storage/storageAccounts/iftsoistfilesprod"
+		},
+		"triggerProcessInt_properties_pipelineProcessCache_parameters_triggeringFile": {
+			"type": "string",
+			"defaultValue": "@triggerBody().fileName"
+		},
+		"triggerProcessInt_properties_typeProperties_scope": {
+			"type": "string",
+			"defaultValue": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-soi-rg-prod/providers/Microsoft.Storage/storageAccounts/iftsoistfilesprod"
+		}
+	},
+	"variables": {
+		"factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
+	},
+	"resources": [
+		{
+			"name": "[concat(parameters('factoryName'), '/default')]",
+			"type": "Microsoft.DataFactory/factories/globalparameters",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"blob_format_position_finaly": {
+					"type": "int",
+					"value": "[parameters('default_properties_blob_format_position_finaly_value')]"
+				},
+				"blob_format_position_initial": {
+					"type": "int",
+					"value": "[parameters('default_properties_blob_format_position_initial_value')]"
+				},
+				"schema_MNT_RC": {
+					"type": "object",
+					"value": "[parameters('default_properties_schema_MNT_RC_value')]"
+				},
+				"schema_SGS_CC": {
+					"type": "object",
+					"value": "[parameters('default_properties_schema_SGS_CC_value')]"
+				},
+				"schema_SGS_RC": {
+					"type": "object",
+					"value": "[parameters('default_properties_schema_SGS_RC_value')]"
+				},
+				"schema_external": {
+					"type": "object",
+					"value": "[parameters('default_properties_schema_external_value')]"
+				},
+				"schema_internal": {
+					"type": "object",
+					"value": "[parameters('default_properties_schema_internal_value')]"
+				},
+				"wail_decrypt_time": {
+					"type": "int",
+					"value": "[parameters('default_properties_wail_decrypt_time_value')]"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ift_soi_linked_cosmosdb_prod')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "CosmosDb",
+				"typeProperties": {
+					"connectionString": "[parameters('ift_soi_linked_cosmosdb_prod_connectionString')]"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ift_soi_linked_func_process_prod')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureFunction",
+				"typeProperties": {
+					"functionAppUrl": "[parameters('ift_soi_linked_func_process_prod_properties_typeProperties_functionAppUrl')]",
+					"functionKey": {
+						"type": "SecureString",
+						"value": "[parameters('ift_soi_linked_func_process_prod_functionKey')]"
+					},
+					"authentication": "MSI",
+					"resourceId": "f0e05481-cd4d-4f49-9e18-7f5e946a40da"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/default')]",
+			"type": "Microsoft.DataFactory/factories/managedVirtualNetworks",
+			"apiVersion": "2018-06-01",
+			"properties": {},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetInputCosmos')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift_soi_linked_cosmosdb_prod",
+					"type": "LinkedServiceReference"
+				},
+				"annotations": [],
+				"type": "CosmosDbSqlApiCollection",
+				"schema": {
+					"type": "object",
+					"properties": {
+						"person": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"typeDocument": {
+										"type": "string"
+									},
+									"numberDocument": {
+										"type": "string"
+									},
+									"firstName": {
+										"type": "string"
+									},
+									"middleName": {
+										"type": "string"
+									},
+									"lastName": {
+										"type": "string"
+									},
+									"secondLastName": {
+										"type": "string"
+									},
+									"contributor": {
+										"type": "object",
+										"properties": {
+											"fullName": {
+												"type": "string"
+											},
+											"typeDocument": {
+												"type": "string"
+											},
+											"numberDocument": {
+												"type": "string"
+											},
+											"businessType": {
+												"type": "string"
+											},
+											"businessActivity": {
+												"type": "string"
+											},
+											"codeClass": {
+												"type": "string"
+											},
+											"class": {
+												"type": "string"
+											},
+											"codeType": {
+												"type": "string"
+											},
+											"type": {
+												"type": "string"
+											},
+											"establishDt": {
+												"type": "string"
+											},
+											"income": {
+												"type": "string"
+											},
+											"expenses": {
+												"type": "string"
+											},
+											"curAmt": {
+												"type": "integer"
+											},
+											"amt": {
+												"type": "string"
+											},
+											"typeContributing": {
+												"type": "string"
+											},
+											"codeTypeTemplate": {
+												"type": "string"
+											},
+											"typeTemplate": {
+												"type": "string"
+											},
+											"basePensionContribution": {
+												"type": "string"
+											},
+											"baseHealthContribution": {
+												"type": "string"
+											},
+											"baseSubsidyContribution": {
+												"type": "string"
+											}
+										}
+									}
+								}
+							}
+						},
+						"expDt": {
+							"type": "string"
+						}
+					}
+				},
+				"typeProperties": {
+					"collectionName": "ift-soi-container-prod"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift_soi_linked_cosmosdb_prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ift-soi-integrationruntime-prod')]",
+			"type": "Microsoft.DataFactory/factories/integrationRuntimes",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "Managed",
+				"typeProperties": {
+					"computeProperties": {
+						"location": "East US",
+						"dataFlowProperties": {
+							"computeType": "General",
+							"coreCount": 8,
+							"timeToLive": 0,
+							"cleanup": true
+						}
+					}
+				},
+				"managedVirtualNetwork": {
+					"type": "ManagedVirtualNetworkReference",
+					"referenceName": "default"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/managedVirtualNetworks/default')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/default/ift-soi-managed_private_endpoint-prod')]",
+			"type": "Microsoft.DataFactory/factories/managedVirtualNetworks/managedPrivateEndpoints",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"privateLinkResourceId": "[parameters('ift-soi-managed_private_endpoint-prod_properties_privateLinkResourceId')]",
+				"groupId": "[parameters('ift-soi-managed_private_endpoint-prod_properties_groupId')]",
+				"fqdns": "[parameters('ift-soi-managed_private_endpoint-prod_properties_fqdns')]"
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/managedVirtualNetworks/default')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ift-soi-link-service-stfiles-prod')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureBlobStorage",
+				"typeProperties": {
+					"serviceEndpoint": "[parameters('ift-soi-link-service-stfiles-prod_properties_typeProperties_serviceEndpoint')]",
+					"accountKind": "StorageV2"
+				},
+				"connectVia": {
+					"referenceName": "ift-soi-integrationruntime-prod",
+					"type": "IntegrationRuntimeReference"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/integrationRuntimes/ift-soi-integrationruntime-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetInputClientReceive')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-soi-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-soi-container-validating"
+					},
+					"columnDelimiter": "|",
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"quoteChar": ""
+				},
+				"schema": [
+					{
+						"name": "CEDULA",
+						"type": "String"
+					},
+					{
+						"name": "TipoId",
+						"type": "String"
+					},
+					{
+						"name": "FechaMinSegSocial",
+						"type": "String"
+					}
+				]
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-soi-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetOutputEncrypt')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-soi-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"container": "ift-soi-container-encrypt"
+					},
+					"columnDelimiter": "|",
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"quoteChar": ""
+				},
+				"schema": [
+					{
+						"name": "Razón social Aportante",
+						"type": "String"
+					},
+					{
+						"name": "Tipo de documento Aportante",
+						"type": "String"
+					},
+					{
+						"name": "Número de documento Aportante",
+						"type": "String"
+					},
+					{
+						"name": "Código actividad económica Aportante",
+						"type": "String"
+					},
+					{
+						"name": "Descripción actividad económica Aportante",
+						"type": "String"
+					},
+					{
+						"name": "Código clase Aportante",
+						"type": "String"
+					},
+					{
+						"name": "Descripción clase Aportante",
+						"type": "String"
+					},
+					{
+						"name": "Código tipo Aportante",
+						"type": "String"
+					},
+					{
+						"name": "Descripción tipo Aportante",
+						"type": "String"
+					},
+					{
+						"name": "Tipo de documento Cotizante",
+						"type": "String"
+					},
+					{
+						"name": "Número de documento Cotizante",
+						"type": "String"
+					},
+					{
+						"name": "Primer nombre Cotizante",
+						"type": "String"
+					},
+					{
+						"name": "Segundo nombre Cotizante",
+						"type": "String"
+					},
+					{
+						"name": "Primer apellido Cotizante",
+						"type": "String"
+					},
+					{
+						"name": "Segundo apellido Cotizante",
+						"type": "String"
+					},
+					{
+						"name": "Periodo de cotización Cotizante",
+						"type": "String"
+					},
+					{
+						"name": "Código tipo Cotizante",
+						"type": "String"
+					},
+					{
+						"name": "Descripción tipo Cotizante",
+						"type": "String"
+					},
+					{
+						"name": "Código tipo planilla Cotizante",
+						"type": "String"
+					},
+					{
+						"name": "Descripción tipo planilla Cotizante",
+						"type": "String"
+					},
+					{
+						"name": "Novedades",
+						"type": "String"
+					},
+					{
+						"name": "Salario básico / Mesada pensional Cotizante",
+						"type": "String"
+					},
+					{
+						"name": "Salario integral cotizante",
+						"type": "String"
+					},
+					{
+						"name": "Ingreso base cotización pensión Cotizante",
+						"type": "String"
+					},
+					{
+						"name": "Ingreso base cotización salud cotizante",
+						"type": "String"
+					},
+					{
+						"name": "Ingreso base cotización caja de compensación Cotizante",
+						"type": "String"
+					}
+				]
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-soi-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetOutputProviderAPI')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-soi-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"container": "ift-soi-container-provider-send"
+					},
+					"columnDelimiter": "|",
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"quoteChar": ""
+				},
+				"schema": [
+					{
+						"name": "CEDULA",
+						"type": "String"
+					},
+					{
+						"name": "TipoId",
+						"type": "String"
+					},
+					{
+						"name": "FechaMinSegSocial",
+						"type": "String"
+					}
+				]
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-soi-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/dataflowExternalSGS')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "datasetInputCosmos",
+								"type": "DatasetReference"
+							},
+							"name": "getInfoCosmos"
+						},
+						{
+							"dataset": {
+								"referenceName": "datasetInputClientReceive",
+								"type": "DatasetReference"
+							},
+							"name": "getFileValidating"
+						}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "datasetOutputProviderAPI",
+								"type": "DatasetReference"
+							},
+							"name": "sinkOutputAPI"
+						}
+					],
+					"transformations": [
+						{
+							"name": "flattenCosmos"
+						},
+						{
+							"name": "joinCosmosFile"
+						},
+						{
+							"name": "derivedColumnExpDt"
+						},
+						{
+							"name": "filterDate"
+						},
+						{
+							"name": "aggregateDeduplicate"
+						}
+					],
+					"scriptLines": [
+						"parameters{",
+						"     RANGE_DEFAULT as integer (-30),",
+						"     blob_client_format_suffix as string",
+						"}",
+						"source(output(",
+						"          person as (typeDocument as string, numberDocument as string, firstName as string, middleName as string, lastName as string, secondLastName as string, contributor as (fullName as string, typeDocument as string, numberDocument as string, businessType as string, businessActivity as string, codeClass as string, class as string, codeType as string, type as string, establishDt as string, income as string, expenses as string, curAmt as integer, amt as string, typeContributing as string, codeTypeTemplate as string, typeTemplate as string, basePensionContribution as string, baseHealthContribution as string, baseSubsidyContribution as string))[],",
+						"          expDt as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     format: 'document') ~> getInfoCosmos",
+						"source(output(",
+						"          CEDULA as string,",
+						"          TipoId as string,",
+						"          FechaMinSegSocial as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     ignoreNoFilesFound: false) ~> getFileValidating",
+						"derivedColumnExpDt foldDown(unroll(person),",
+						"     mapColumn(",
+						"          expDt = expDt_derived,",
+						"          {Tipo de documento Cotizante} = person.typeDocument,",
+						"          {Número de documento Cotizante} = person.numberDocument",
+						"     ),",
+						"     skipDuplicateMapInputs: false,",
+						"     skipDuplicateMapOutputs: false) ~> flattenCosmos",
+						"flattenCosmos, getFileValidating join({Tipo de documento Cotizante} == TipoId",
+						"     && {Número de documento Cotizante} == CEDULA,",
+						"     joinType:'right',",
+						"     matchType:'exact',",
+						"     ignoreSpaces: false,",
+						"     broadcast: 'auto')~> joinCosmosFile",
+						"getInfoCosmos derive(expDt_derived = toString(toDate(expDt, 'yyyy-MM-dd'), 'MM-dd-yyyy')) ~> derivedColumnExpDt",
+						"joinCosmosFile filter(or(not((toDate(expDt, 'MM-dd-yyyy') <= currentDate() && toDate(expDt, 'MM-dd-yyyy') >= toDate(FechaMinSegSocial, 'dd/MM/yyyy')) || (toDate(expDt, 'MM-dd-yyyy') <= currentDate() && toDate(expDt, 'MM-dd-yyyy') >= addDays(currentDate(), $RANGE_DEFAULT))),isNull(expDt))) ~> filterDate",
+						"filterDate aggregate(groupBy(CEDULA,",
+						"          TipoId),",
+						"     FechaMinSegSocial = max(FechaMinSegSocial)) ~> aggregateDeduplicate",
+						"aggregateDeduplicate sink(allowSchemaDrift: false,",
+						"     validateSchema: false,",
+						"     input(",
+						"          CEDULA as string,",
+						"          TipoId as string,",
+						"          FechaMinSegSocial as string",
+						"     ),",
+						"     partitionFileNames:[($blob_client_format_suffix)],",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     partitionBy('hash', 1)) ~> sinkOutputAPI"
+					]
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/datasetInputCosmos')]",
+				"[concat(variables('factoryId'), '/datasets/datasetInputClientReceive')]",
+				"[concat(variables('factoryId'), '/datasets/datasetOutputProviderAPI')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/dataflowInternalSGS')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "datasetInputCosmos",
+								"type": "DatasetReference"
+							},
+							"name": "getInfoCosmos"
+						},
+						{
+							"dataset": {
+								"referenceName": "datasetInputClientReceive",
+								"type": "DatasetReference"
+							},
+							"name": "getFileValidating"
+						}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "datasetOutputEncrypt",
+								"type": "DatasetReference"
+							},
+							"name": "sinkOutputEncrypt"
+						}
+					],
+					"transformations": [
+						{
+							"name": "flattenCosmos"
+						},
+						{
+							"name": "joinCosmosFile"
+						},
+						{
+							"name": "derivedColumnExpDt"
+						},
+						{
+							"name": "filterDate"
+						}
+					],
+					"scriptLines": [
+						"parameters{",
+						"     RANGE_DEFAULT as integer (-30),",
+						"     blob_client_format_suffix as string",
+						"}",
+						"source(output(",
+						"          person as (typeDocument as string, numberDocument as string, firstName as string, middleName as string, lastName as string, secondLastName as string, contributor as (fullName as string, typeDocument as string, numberDocument as string, businessType as string, businessActivity as string, codeClass as string, class as string, codeType as string, type as string, establishDt as string, income as string, expenses as string, curAmt as integer, amt as string, typeContributing as string, codeTypeTemplate as string, typeTemplate as string, basePensionContribution as string, baseHealthContribution as string, baseSubsidyContribution as string))[],",
+						"          expDt as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     format: 'document') ~> getInfoCosmos",
+						"source(output(",
+						"          CEDULA as string,",
+						"          TipoId as string,",
+						"          FechaMinSegSocial as string",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     ignoreNoFilesFound: false) ~> getFileValidating",
+						"derivedColumnExpDt foldDown(unroll(person),",
+						"     mapColumn(",
+						"          expDt = expDt_derived,",
+						"          {Razón social Aportante} = person.contributor.fullName,",
+						"          {Tipo de documento Aportante} = person.contributor.typeDocument,",
+						"          {Número de documento Aportante} = person.contributor.numberDocument,",
+						"          {Código actividad económica Aportante} = person.contributor.businessType,",
+						"          {Descripción actividad económica Aportante} = person.contributor.businessActivity,",
+						"          {Código clase Aportante} = person.contributor.codeClass,",
+						"          {Descripción clase Aportante} = person.contributor.class,",
+						"          {Código tipo Aportante} = person.contributor.codeType,",
+						"          {Descripción tipo Aportante} = person.contributor.type,",
+						"          {Tipo de documento Cotizante} = person.typeDocument,",
+						"          {Número de documento Cotizante} = person.numberDocument,",
+						"          {Primer nombre Cotizante} = person.firstName,",
+						"          {Segundo nombre Cotizante} = person.middleName,",
+						"          {Primer apellido Cotizante} = person.lastName,",
+						"          {Segundo apellido Cotizante} = person.secondLastName,",
+						"          {Periodo de cotización Cotizante} = person.contributor.establishDt,",
+						"          {Código tipo Cotizante} = person.contributor.codeType,",
+						"          {Descripción tipo Cotizante} = person.contributor.typeContributing,",
+						"          {Código tipo planilla Cotizante} = person.contributor.codeTypeTemplate,",
+						"          {Descripción tipo planilla Cotizante} = person.contributor.typeTemplate,",
+						"          Novedades = person.contributor.income,",
+						"          {Salario básico / Mesada pensional Cotizante} = person.contributor.curAmt,",
+						"          {Salario integral cotizante} = person.contributor.amt,",
+						"          {Ingreso base cotización pensión Cotizante} = person.contributor.basePensionContribution,",
+						"          {Ingreso base cotización salud cotizante} = person.contributor.baseHealthContribution,",
+						"          {Ingreso base cotización caja de compensación Cotizante} = person.contributor.baseSubsidyContribution",
+						"     ),",
+						"     skipDuplicateMapInputs: false,",
+						"     skipDuplicateMapOutputs: false) ~> flattenCosmos",
+						"flattenCosmos, getFileValidating join({Tipo de documento Cotizante} == TipoId",
+						"     && {Número de documento Cotizante} == CEDULA,",
+						"     joinType:'inner',",
+						"     matchType:'exact',",
+						"     ignoreSpaces: false,",
+						"     broadcast: 'auto')~> joinCosmosFile",
+						"getInfoCosmos derive(expDt_derived = toString(toDate(expDt, 'yyyy-MM-dd'), 'MM-dd-yyyy')) ~> derivedColumnExpDt",
+						"joinCosmosFile filter((toDate(expDt, 'MM-dd-yyyy') <= currentDate() && toDate(expDt, 'MM-dd-yyyy') >= toDate(FechaMinSegSocial, 'dd/MM/yyyy')) || (toDate(expDt, 'MM-dd-yyyy') <= currentDate() && toDate(expDt, 'MM-dd-yyyy') >= addDays(currentDate(), $RANGE_DEFAULT))) ~> filterDate",
+						"filterDate sink(allowSchemaDrift: false,",
+						"     validateSchema: false,",
+						"     input(",
+						"          {Razón social Aportante} as string,",
+						"          {Tipo de documento Aportante} as string,",
+						"          {Número de documento Aportante} as string,",
+						"          {Código actividad económica Aportante} as string,",
+						"          {Descripción actividad económica Aportante} as string,",
+						"          {Código clase Aportante} as string,",
+						"          {Descripción clase Aportante} as string,",
+						"          {Código tipo Aportante} as string,",
+						"          {Descripción tipo Aportante} as string,",
+						"          {Tipo de documento Cotizante} as string,",
+						"          {Número de documento Cotizante} as string,",
+						"          {Primer nombre Cotizante} as string,",
+						"          {Segundo nombre Cotizante} as string,",
+						"          {Primer apellido Cotizante} as string,",
+						"          {Segundo apellido Cotizante} as string,",
+						"          {Periodo de cotización Cotizante} as string,",
+						"          {Código tipo Cotizante} as string,",
+						"          {Descripción tipo Cotizante} as string,",
+						"          {Código tipo planilla Cotizante} as string,",
+						"          {Descripción tipo planilla Cotizante} as string,",
+						"          Novedades as string,",
+						"          {Salario básico / Mesada pensional Cotizante} as string,",
+						"          {Salario integral cotizante} as string,",
+						"          {Ingreso base cotización pensión Cotizante} as string,",
+						"          {Ingreso base cotización salud cotizante} as string,",
+						"          {Ingreso base cotización caja de compensación Cotizante} as string",
+						"     ),",
+						"     partitionFileNames:[($blob_client_format_suffix)],",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     partitionBy('hash', 1)) ~> sinkOutputEncrypt"
+					]
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/datasetInputCosmos')]",
+				"[concat(variables('factoryId'), '/datasets/datasetInputClientReceive')]",
+				"[concat(variables('factoryId'), '/datasets/datasetOutputEncrypt')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/pipelineProcessCache')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "GetFileName",
+						"type": "SetVariable",
+						"dependsOn": [],
+						"policy": {
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"variableName": "fileName",
+							"value": {
+								"value": "@pipeline().parameters.triggeringFile",
+								"type": "Expression"
+							}
+						}
+					},
+					{
+						"name": "dataflowInternalSGS",
+						"type": "ExecuteDataFlow",
+						"dependsOn": [
+							{
+								"activity": "functionGetFlow",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"dataflow": {
+								"referenceName": "dataflowInternalSGS",
+								"type": "DataFlowReference",
+								"parameters": {
+									"RANGE_DEFAULT": {
+										"value": "-30",
+										"type": "Expression"
+									},
+									"blob_client_format_suffix": {
+										"value": "'@{concat(activity('functionGetFlow').output.data.flowEntity.blob_client_format_suffix,utcnow('yyyyMMddHHmmss'),'.',activity('functionGetFlow').output.data.flowEntity.blob_client_format_ext)}'",
+										"type": "Expression"
+									}
+								},
+								"datasetParameters": {
+									"getInfoCosmos": {},
+									"getFileValidating": {
+										"fileName": {
+											"value": "@variables('fileName')",
+											"type": "Expression"
+										}
+									},
+									"sinkOutputEncrypt": {}
+								}
+							},
+							"staging": {},
+							"integrationRuntime": {
+								"referenceName": "ift-soi-integrationruntime-prod",
+								"type": "IntegrationRuntimeReference"
+							},
+							"traceLevel": "Fine"
+						}
+					},
+					{
+						"name": "functionGetFlow",
+						"description": "Obtiene la tabla de flows segun prefijo del archivo para construir nombre del archivo de salida",
+						"type": "AzureFunctionActivity",
+						"dependsOn": [
+							{
+								"activity": "GetFileName",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"functionName": {
+								"value": "@concat('flow/',substring(variables('fileName'),pipeline().globalParameters.blob_format_position_initial,pipeline().globalParameters.blob_format_position_finaly))",
+								"type": "Expression"
+							},
+							"headers": {},
+							"method": "GET"
+						},
+						"linkedServiceName": {
+							"referenceName": "ift_soi_linked_func_process_prod",
+							"type": "LinkedServiceReference"
+						}
+					},
+					{
+						"name": "DeleteFileValidating",
+						"type": "Delete",
+						"dependsOn": [
+							{
+								"activity": "dataflowInternalSGS",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"dataset": {
+								"referenceName": "datasetInputClientReceive",
+								"type": "DatasetReference",
+								"parameters": {
+									"fileName": {
+										"value": "@variables('fileName')",
+										"type": "Expression"
+									}
+								}
+							},
+							"enableLogging": false,
+							"storeSettings": {
+								"type": "AzureBlobStorageReadSettings",
+								"recursive": true,
+								"enablePartitionDiscovery": false
+							}
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"parameters": {
+					"triggeringFile": {
+						"type": "string",
+						"defaultValue": "@trigger().outputs.body.fileName"
+					}
+				},
+				"variables": {
+					"fileName": {
+						"type": "String"
+					},
+					"fileNameProvider": {
+						"type": "String"
+					}
+				},
+				"annotations": [],
+				"lastPublishTime": "2024-02-23T16:55:00Z"
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/dataflows/dataflowInternalSGS')]",
+				"[concat(variables('factoryId'), '/integrationRuntimes/ift-soi-integrationruntime-prod')]",
+				"[concat(variables('factoryId'), '/linkedServices/ift_soi_linked_func_process_prod')]",
+				"[concat(variables('factoryId'), '/datasets/datasetInputClientReceive')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/pipelineProviderSendAPI')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "GetFileName",
+						"type": "SetVariable",
+						"dependsOn": [],
+						"policy": {
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"variableName": "fileName",
+							"value": {
+								"value": "@pipeline().parameters.triggeringFile",
+								"type": "Expression"
+							}
+						}
+					},
+					{
+						"name": "dataflowExternalSGS",
+						"type": "ExecuteDataFlow",
+						"dependsOn": [
+							{
+								"activity": "GetFileNameProvider",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"dataflow": {
+								"referenceName": "dataflowExternalSGS",
+								"type": "DataFlowReference",
+								"parameters": {
+									"RANGE_DEFAULT": "-30",
+									"blob_client_format_suffix": {
+										"value": "'@{variables('fileNameProvider')}'",
+										"type": "Expression"
+									}
+								},
+								"datasetParameters": {
+									"getInfoCosmos": {},
+									"getFileValidating": {
+										"fileName": {
+											"value": "@variables('fileName')",
+											"type": "Expression"
+										}
+									},
+									"sinkOutputAPI": {}
+								}
+							},
+							"staging": {},
+							"integrationRuntime": {
+								"referenceName": "ift-soi-integrationruntime-prod",
+								"type": "IntegrationRuntimeReference"
+							},
+							"traceLevel": "Fine"
+						}
+					},
+					{
+						"name": "functionGetFlow",
+						"type": "AzureFunctionActivity",
+						"dependsOn": [
+							{
+								"activity": "GetFileName",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"functionName": {
+								"value": "@concat('flow/',substring(variables('fileName'),pipeline().globalParameters.blob_format_position_initial,pipeline().globalParameters.blob_format_position_finaly))",
+								"type": "Expression"
+							},
+							"headers": {},
+							"method": "GET"
+						},
+						"linkedServiceName": {
+							"referenceName": "ift_soi_linked_func_process_prod",
+							"type": "LinkedServiceReference"
+						}
+					},
+					{
+						"name": "GetFileNameProvider",
+						"type": "SetVariable",
+						"dependsOn": [
+							{
+								"activity": "functionGetFlow",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"variableName": "fileNameProvider",
+							"value": {
+								"value": "@concat(activity('functionGetFlow').output.data.flowEntity.blob_client_format_suffix,utcnow('yyyyMMddHHmmss'),'.',activity('functionGetFlow').output.data.flowEntity.blob_client_format_ext)",
+								"type": "Expression"
+							}
+						}
+					},
+					{
+						"name": "fuctionPostFileProcess",
+						"type": "AzureFunctionActivity",
+						"dependsOn": [
+							{
+								"activity": "dataflowExternalSGS",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"functionName": "function-process-post",
+							"body": {
+								"value": "{\"fileName\":\"@{variables('fileName')}\", \"fileNameReceive\":\"@{variables('fileNameProvider')}\"}",
+								"type": "Expression"
+							},
+							"headers": {},
+							"method": "POST"
+						},
+						"linkedServiceName": {
+							"referenceName": "ift_soi_linked_func_process_prod",
+							"type": "LinkedServiceReference"
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"parameters": {
+					"triggeringFile": {
+						"type": "string",
+						"defaultValue": "@trigger().outputs.body.fileName"
+					}
+				},
+				"variables": {
+					"fileName": {
+						"type": "String"
+					},
+					"fileNameProvider": {
+						"type": "String"
+					}
+				},
+				"annotations": [],
+				"lastPublishTime": "2024-02-23T16:54:59Z"
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/dataflows/dataflowExternalSGS')]",
+				"[concat(variables('factoryId'), '/integrationRuntimes/ift-soi-integrationruntime-prod')]",
+				"[concat(variables('factoryId'), '/linkedServices/ift_soi_linked_func_process_prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/triggerProcessExt')]",
+			"type": "Microsoft.DataFactory/factories/triggers",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"runtimeState": "Started",
+				"pipelines": [
+					{
+						"pipelineReference": {
+							"referenceName": "pipelineProviderSendAPI",
+							"type": "PipelineReference"
+						},
+						"parameters": {
+							"triggeringFile": "[parameters('triggerProcessExt_properties_pipelineProviderSendAPI_parameters_triggeringFile')]"
+						}
+					}
+				],
+				"type": "BlobEventsTrigger",
+				"typeProperties": {
+					"blobPathBeginsWith": "/ift-soi-container-validating/blobs/SO-SGS-EXT-CC",
+					"ignoreEmptyBlobs": true,
+					"scope": "[parameters('triggerProcessExt_properties_typeProperties_scope')]",
+					"events": [
+						"Microsoft.Storage.BlobCreated"
+					]
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/pipelines/pipelineProviderSendAPI')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/triggerProcessInt')]",
+			"type": "Microsoft.DataFactory/factories/triggers",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"runtimeState": "Started",
+				"pipelines": [
+					{
+						"pipelineReference": {
+							"referenceName": "pipelineProcessCache",
+							"type": "PipelineReference"
+						},
+						"parameters": {
+							"triggeringFile": "[parameters('triggerProcessInt_properties_pipelineProcessCache_parameters_triggeringFile')]"
+						}
+					}
+				],
+				"type": "BlobEventsTrigger",
+				"typeProperties": {
+					"blobPathBeginsWith": "/ift-soi-container-validating/blobs/SO-SGS-INT-CC",
+					"ignoreEmptyBlobs": true,
+					"scope": "[parameters('triggerProcessInt_properties_typeProperties_scope')]",
+					"events": [
+						"Microsoft.Storage.BlobCreated"
+					]
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/pipelines/pipelineProcessCache')]"
+			]
+		}
+	]
+}

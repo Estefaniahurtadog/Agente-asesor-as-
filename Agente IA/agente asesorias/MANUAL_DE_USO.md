@@ -22,10 +22,40 @@ agente asesorias/
 ├── originales/
 │   └── <aplicacion>/             <- documentos FUENTE sin modificar (.docx, .doc, .xlsx, .pdf, .wsdl, .xsd...)
 └── conocimiento/
-    └── <aplicacion>/
-        ├── docs/                 <- versión en Markdown/CSV lista para consulta rápida
-        └── <subcarpetas propias de la app>   <- p.ej. catálogos de servicios, WSDL/XSD, etc.
+    ├── <aplicacion>/              <- conocimiento de NEGOCIO/aplicación (p.ej. banktrade)
+    │   ├── docs/                  <- versión en Markdown/CSV lista para consulta rápida
+    │   └── <subcarpetas propias de la app>   <- p.ej. catálogos de servicios, WSDL/XSD, etc.
+    ├── tecnologias/                <- conocimiento TRANSVERSAL por tecnología (ver sección 2.1)
+    │   └── <tecnologia>/docs/
+    └── mapa_tecnologico/           <- índices que cruzan aplicación <-> tecnología (ver sección 2.1)
+        └── docs/
 ```
+
+### 2.1 Conocimiento transversal por tecnología
+
+Además del conocimiento "por aplicación" (lo que hace cada sistema, sus tablas, sus
+servicios), el repositorio separa el conocimiento **técnico/transversal**: qué es cada
+tecnología (.NET, Java, SOAP/webservices, Node.js/TypeScript, Azure Functions, AWS, WebSphere
+Message Broker, IBM MQ, etc.), cómo se usa en general y qué aplicaciones del banco la usan.
+
+- `conocimiento/tecnologias/<tecnologia>/docs/` — un documento por tecnología con: qué es,
+  dónde se usa en el banco (aplicaciones reales), dominios/entidades conocidas, artefactos
+  técnicos estándar y buenas prácticas. Ver el índice en
+  [`conocimiento/tecnologias/README_Tecnologias.md`](./conocimiento/tecnologias/README_Tecnologias.md).
+- `conocimiento/mapa_tecnologico/docs/` — el **mapa maestro** aplicación↔tecnología (qué
+  tecnologías usa cada aplicación, dominios funcionales, artefactos técnicos e inventario de
+  repositorios/documentos fuente), convertido desde el Excel de diseño de solución
+  (`originales/Diseño de Solución/`).
+
+El asistente usa esta separación para **identificar si una consulta se resuelve con
+conocimiento de aplicación, de tecnología, o combinando ambos** (ver la regla de
+clasificación en `app_local/rag.py`, sección `SYSTEM_PROMPT`). Cada fragmento indexado queda
+etiquetado con una `categoria` (`aplicacion` | `tecnologia` | `transversal`) que la app local
+muestra en el panel "📎 Fuentes consultadas".
+
+> Todo el contenido de `tecnologias/` y `mapa_tecnologico/` es una **primera versión (v1)**:
+> se debe ir corrigiendo/ampliando con la información que compartan los analistas y
+> desarrolladores dueños de cada aplicación.
 
 Ejemplo real con BankTrade:
 
@@ -125,6 +155,29 @@ cada una.
 5. (Opcional) Agrega a este repositorio una "ficha técnica" por aplicación indicando su
    tecnología, infraestructura (on-premise/cloud), modelo de soporte (interno/tercerizado) y
    tipos de integración — es solo para referencia humana, no afecta cómo responde el asistente.
+6. Si la aplicación usa una tecnología que **ya tiene documento** en
+   `conocimiento/tecnologias/`, agrégala a la tabla "Dónde se usa en Banco de Occidente" de
+   ese documento y actualiza `conocimiento/mapa_tecnologico/docs/Mapa_Aplicaciones_Tecnologias.md`.
+   Si usa una tecnología nueva, sigue la sección 6.1.
+7. Para IFT, los repositorios descargados de SharePoint también se pueden indexar directamente:
+   colócalos en `originales/IFT/` (una subcarpeta por repositorio) y reconstruye el índice en
+   `app_local/`. Se incluyen archivos de código/texto compatibles; no se lee SharePoint
+   directamente. Los archivos `.tfvars` y `.tfstate` se excluyen del índice. Revisa antes
+   que no haya secretos, credenciales ni datos sensibles.
+
+### 6.1 Cómo agregar el conocimiento de una tecnología nueva
+
+1. Crea `conocimiento/tecnologias/<tecnologia>/docs/`.
+2. Redacta un documento `Conocimiento_Tecnico_<Tecnologia>.md` con esta estructura: Qué es →
+   Dónde se usa en el banco (aplicaciones reales, no genéricas) → Dominios/entidades conocidas
+   → Artefactos técnicos estándar → Buenas prácticas → Estado y pendientes.
+3. Marca el documento como v1/borrador si la información no fue validada con un
+   analista/desarrollador, para que el asistente lo advierta al responder.
+4. Actualiza el índice [`conocimiento/tecnologias/README_Tecnologias.md`](./conocimiento/tecnologias/README_Tecnologias.md)
+   y, si aplica, [`Mapa_Aplicaciones_Tecnologias.md`](./conocimiento/mapa_tecnologico/docs/Mapa_Aplicaciones_Tecnologias.md).
+5. Reconstruye el índice vectorial (`app_local/`, botón "🔄 Reconstruir índice") para que la
+   nueva tecnología quede disponible en las consultas, correctamente etiquetada como
+   `categoria: tecnologia`.
 
 ## 7. Confidencialidad
 

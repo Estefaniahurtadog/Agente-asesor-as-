@@ -1,0 +1,213 @@
+#!/usr/bin/env groovy
+
+/* Only keep the 10 most recent builds. */
+def projectProperties = [
+    buildDiscarder(logRotator(numToKeepStr: '10')),
+]
+
+if (!env.CHANGE_ID) {
+    if (!env.JOB_NAME.toLowerCase().matches('.*/prod_.*')) {
+        projectProperties.add(disableConcurrentBuilds())
+    }
+}
+properties(projectProperties)
+
+/*Libería manejo de variables*/
+import groovy.transform.Field
+ 
+@Field def URL_GITHUB      = 'git@github.com:bocc-principal/'
+@Field def ORGANIZATION    = 'bocc-principal'
+@Field def CX_URL          = 'https://us.ast.checkmarx.net'
+@Field def CX_TENANT_NAME  = 'banco-occidente-col'
+@Field def CX_TAGS         = 'IaC'
+@Field def CX_GROUPS       = 'BdO_IaC'
+@Field def CX_OPTIONS_THRESHOLD = '--threshold "sast-critical=1; sast-high=1; sast-medium=1; sca-critical=1; sca-high=1; '+
+'sca-medium=1; iac-security-critical=1;  iac-security-high=1; iac-security-medium=1; '+
+'api-security-critical=1; api-security-high=1; api-security-medium=1; containers-critical=1; containers-high=1; containers-medium=1" '
+@Field def BRANCH          = ''
+@Field def REPOSITORY      = ''
+
+pipeline {
+    agent  {
+        label 'jenkins-aks-agente'
+    }
+    environment {
+        CI = 'true'
+        HOME = '.'
+        tfHome = tool name: 'TerraformLatest'
+        PATH = "${tfHome}:${PATH}"        
+    }
+
+    stages {
+        stage ('Scan Code') {
+            when {
+                beforeInput true
+                anyOf {                    
+                    environment name: 'ACTION', value:'plan'
+                    environment name: 'ACTION', value:'apply'                    
+                }
+            }
+            steps{
+                script{
+                    if (env.ACTION == 'plan' && env.CHECKMARX == 'SI') {
+                        checkMarxScanner()
+                    }
+                    else if (env.ACTION == 'apply' && !env.JOB_NAME.toLowerCase().matches('.*/dev_.*')) {
+                        checkMarxScanner()
+                    }
+                    else if (env.ACTION == 'apply' && env.CHECKMARX == 'SI') {
+                        checkMarxScanner()
+                    }
+                }
+            }
+        }
+        stage('Init') {
+            steps {
+                withCredentials([azureServicePrincipal(
+                                    credentialsId: CREDENTIAL_SERVICE_PRINCIPAL,
+                                    subscriptionIdVariable: 'ARM_SUBSCRIPTION_ID',
+                                    clientIdVariable: 'ARM_CLIENT_ID',
+                                    clientSecretVariable: 'ARM_CLIENT_SECRET',
+                                    tenantIdVariable: 'ARM_TENANT_ID'),
+                                aws(credentialsId: CREDENTIAL_BLOB_TERRAFORM,
+                                    accessKeyVariable: 'AWS_ACCESS_KEY_ID',
+                                    secretKeyVariable: 'AWS_SECRET_ACCESS_KEY')]) {
+                    ansiColor('xterm') {
+                        sshagent([CREDENTIAL_GITHUB_MODULES]) {
+                                sh "terraform -chdir=${TF_VAR_environment} init"
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Validate') {
+            steps {
+                ansiColor('xterm') {
+                        sh "terraform -chdir=${TF_VAR_environment} validate"
+                }
+            }
+        }
+
+        stage('Plan') {
+            steps {
+                withCredentials([azureServicePrincipal(
+                                    credentialsId: CREDENTIAL_SERVICE_PRINCIPAL,
+                                    subscriptionIdVariable: 'ARM_SUBSCRIPTION_ID',
+                                    clientIdVariable: 'ARM_CLIENT_ID',
+                                    clientSecretVariable: 'ARM_CLIENT_SECRET',
+                                    tenantIdVariable: 'ARM_TENANT_ID'),
+                                aws(credentialsId: CREDENTIAL_BLOB_TERRAFORM,
+                                    accessKeyVariable: 'AWS_ACCESS_KEY_ID',
+                                    secretKeyVariable: 'AWS_SECRET_ACCESS_KEY')]) {
+                    ansiColor('xterm') {
+                            script {
+                                if (env.ACTION == 'plan' || env.ACTION == 'apply') {
+                                   sh "terraform -chdir=${TF_VAR_environment} plan"                                   
+                                } else if (env.ACTION.startsWith('destroy --target')) {
+                                  def target = env.ACTION.replace('destroy --target ', '')
+                                  sh "terraform -chdir=${TF_VAR_environment} plan -destroy -target=${target}"
+                                } else {
+                                  error "Invalid ACTION value: ${env.ACTION}"
+                                }
+                            }
+                    }
+                }
+            }
+        }
+
+        stage('Approvement') {            
+            when {
+                beforeInput true
+                anyOf {
+                    environment name: 'ACTION', value:'destroy'
+                    expression {
+                        return env.ACTION ==~ /destroy --target .*/
+                    }
+                }
+            }
+            input {
+                message "Do you want destroy the infrastructure in ${TF_VAR_environment}?"
+                ok 'Yes'
+                id 'approvedestroy'
+                submitter "${APPROVER_JENKINS}"
+            }
+            steps {
+                echo 'Autorizando...'
+            }
+        }
+
+        stage('Action') {
+            when {
+                beforeInput true
+                anyOf {
+                    environment name: 'ACTION', value:'apply'
+                    environment name: 'ACTION', value:'destroy'
+                    expression {
+                        return env.ACTION ==~ /destroy --target .*/
+                    }
+                }
+            }
+
+            steps {
+                withCredentials([azureServicePrincipal(
+                                credentialsId: CREDENTIAL_SERVICE_PRINCIPAL,
+                                subscriptionIdVariable: 'ARM_SUBSCRIPTION_ID',
+                                clientIdVariable: 'ARM_CLIENT_ID',
+                                clientSecretVariable: 'ARM_CLIENT_SECRET',
+                                tenantIdVariable: 'ARM_TENANT_ID'),
+                                 aws(credentialsId: CREDENTIAL_BLOB_TERRAFORM,
+                                    accessKeyVariable: 'AWS_ACCESS_KEY_ID',
+                                    secretKeyVariable: 'AWS_SECRET_ACCESS_KEY')]) {
+                    ansiColor('xterm') {
+                            sh "terraform -chdir=${TF_VAR_environment} ${ACTION} -auto-approve"
+                               
+                    }
+                }
+            }
+        }
+
+        stage('Show') {
+            steps {
+                ansiColor('xterm') {
+                    withCredentials([aws(credentialsId: CREDENTIAL_BLOB_TERRAFORM,
+                                    accessKeyVariable: 'AWS_ACCESS_KEY_ID',
+                                    secretKeyVariable: 'AWS_SECRET_ACCESS_KEY')]) {
+                        sh "terraform -chdir=${TF_VAR_environment} show"
+                    }                   
+                }
+            }
+        }
+    }
+}
+
+def checkMarxScanner() {
+    BRANCH = env.JOB_NAME.toLowerCase().matches('.*/dev_.*') ? 'develop': env.JOB_NAME.toLowerCase().matches('.*/prod_.*') ? 'main' : 'quality'
+    REPOSITORY = scm.getUserRemoteConfigs()[0].getUrl().tokenize('/').last().split("\\.")[0]
+    repoTags = CX_TAGS
+    checkmarxASTScanner additionalOptions: '--scan-types "iac-security" '+'--project-tags '+repoTags+
+    ' --sast-incremental ' + CX_OPTIONS_THRESHOLD +
+    ' --project-groups "'+CX_GROUPS+'" -s '+WORKSPACE+'/', baseAuthUrl: '', 
+    branchName: BRANCH, checkmarxInstallation: 'checkMarx', 
+    projectName: ORGANIZATION +'/'+REPOSITORY, serverUrl: CX_URL,
+    tenantName: CX_TENANT_NAME, useOwnAdditionalOptions: true
+    if (currentBuild.result != 'SUCCESS'){
+        // some instructions here
+        echo "commit: "+ GIT_COMMIT
+        def author = sh script: "git show -s --pretty=\"%an <%ae>\" ${GIT_COMMIT}",returnStdout: true
+        office365ConnectorSend webhookUrl: env.GLOBAL_WEBHOOK_MS_TEAMS_NOTIFICATION_JENKINS,
+            message: """
+            Build ${env.BUILD_NUMBER} <br>             
+            CheckMarx Scan Has Detected 1 o more Vulnerabilities in Repository: [${REPOSITORY}](https://github.com/${ORGANIZATION}/${REPOSITORY}) with Branch ${BRANCH} <br>
+            Summary Report CheckMarx [here](${env.BUILD_URL}scanResults) <br>
+            Remarks Started by user ${env.BUILD_USER} <br>
+            Commiters ${author} 
+            """,
+            adaptiveCards: true,
+            status: 'Failure',
+            color: "'ff0000'"                            
+        error "No ha cumplido con los estandares de calidad por favor revise"+
+        " en la plataforma de CheckMarx los resultados de su escaneo." +
+        " Puede consultar el resumen en la url: ${env.BUILD_URL}scanResults"
+    }
+}

@@ -1,0 +1,1282 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"type": "string",
+			"metadata": "Nombre de instancia de Data Factory",
+			"defaultValue": "ift-exp-data-factory-prod"
+		},
+		"ift_exp_linked_cosmosdb_prod_connectionString": {
+			"type": "secureString",
+			"metadata": "Cadena protegida para \"connectionString\"de \"ift_exp_linked_cosmosdb_prod\""
+		},
+		"ift_exp_linked_func_process_prod_functionKey": {
+			"type": "secureString",
+			"metadata": "Cadena protegida para \"functionKey\"de \"ift_exp_linked_func_process_prod\""
+		},
+		"default_properties_blob_format_position_finaly_value": {
+			"type": "int",
+			"defaultValue": 10
+		},
+		"default_properties_blob_format_position_initial_value": {
+			"type": "int",
+			"defaultValue": 0
+		},
+		"default_properties_schema_HCR_CC_value": {
+			"type": "object",
+			"defaultValue": {
+				"blob_format_suffix": "EX_HCR_CC_",
+				"separator": ";"
+			}
+		},
+		"default_properties_schema_HCR_INT_value": {
+			"type": "object",
+			"defaultValue": {
+				"blob_format_suffix": "EX-HCR-INT-",
+				"separator": "|"
+			}
+		},
+		"default_properties_schema_SCR_CC_INT_value": {
+			"type": "object",
+			"defaultValue": {
+				"blob_format_suffix": "EX-SCR-INT-",
+				"separator": "|"
+			}
+		},
+		"default_properties_schema_SCV_CC_value": {
+			"type": "object",
+			"defaultValue": {
+				"blob_format_suffix": "EX_SCR_CC_",
+				"separator": ";"
+			}
+		},
+		"default_properties_schema_external_value": {
+			"type": "object",
+			"defaultValue": {
+				"method": "General",
+				"name": "Externa",
+				"suffix": "EXT"
+			}
+		},
+		"default_properties_schema_internal_value": {
+			"type": "object",
+			"defaultValue": {
+				"method": "Vigente",
+				"name": "Interna",
+				"suffix": "INT"
+			}
+		},
+		"ift_exp_linked_func_process_prod_properties_typeProperties_functionAppUrl": {
+			"type": "string",
+			"defaultValue": "https://ift-exp-func-process-prod.azurewebsites.net"
+		},
+		"ift-exp-managed_private_endpoint-prod_properties_privateLinkResourceId": {
+			"type": "string",
+			"defaultValue": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-exp-rg-prod/providers/Microsoft.Storage/storageAccounts/iftexpstfilesprod"
+		},
+		"ift-exp-managed_private_endpoint-prod_properties_groupId": {
+			"type": "string",
+			"defaultValue": "blob"
+		},
+		"ift-exp-managed_private_endpoint-prod_properties_fqdns": {
+			"type": "array",
+			"defaultValue": [
+				"iftexpstfilesprod.blob.core.windows.net"
+			]
+		},
+		"ift-exp-link-service-stfiles-prod_properties_typeProperties_serviceEndpoint": {
+			"type": "string",
+			"defaultValue": "https://iftexpstfilesdev.blob.core.windows.net/"
+		}
+	},
+	"variables": {
+		"factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
+	},
+	"resources": [
+		{
+			"name": "[concat(parameters('factoryName'), '/default')]",
+			"type": "Microsoft.DataFactory/factories/globalparameters",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"blob_format_position_finaly": {
+					"type": "int",
+					"value": "[parameters('default_properties_blob_format_position_finaly_value')]"
+				},
+				"blob_format_position_initial": {
+					"type": "int",
+					"value": "[parameters('default_properties_blob_format_position_initial_value')]"
+				},
+				"schema_HCR_CC": {
+					"type": "object",
+					"value": "[parameters('default_properties_schema_HCR_CC_value')]"
+				},
+				"schema_HCR_INT": {
+					"type": "object",
+					"value": "[parameters('default_properties_schema_HCR_INT_value')]"
+				},
+				"schema_SCR_CC_INT": {
+					"type": "object",
+					"value": "[parameters('default_properties_schema_SCR_CC_INT_value')]"
+				},
+				"schema_SCV_CC": {
+					"type": "object",
+					"value": "[parameters('default_properties_schema_SCV_CC_value')]"
+				},
+				"schema_external": {
+					"type": "object",
+					"value": "[parameters('default_properties_schema_external_value')]"
+				},
+				"schema_internal": {
+					"type": "object",
+					"value": "[parameters('default_properties_schema_internal_value')]"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ift_exp_linked_cosmosdb_prod')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "CosmosDb",
+				"typeProperties": {
+					"connectionString": "[parameters('ift_exp_linked_cosmosdb_prod_connectionString')]"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ift_exp_linked_func_process_prod')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureFunction",
+				"typeProperties": {
+					"functionAppUrl": "[parameters('ift_exp_linked_func_process_prod_properties_typeProperties_functionAppUrl')]",
+					"functionKey": {
+						"type": "SecureString",
+						"value": "[parameters('ift_exp_linked_func_process_prod_functionKey')]"
+					},
+					"authentication": "MSI",
+					"resourceId": "f0e05481-cd4d-4f49-9e18-7f5e946a40da"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/default')]",
+			"type": "Microsoft.DataFactory/factories/managedVirtualNetworks",
+			"apiVersion": "2018-06-01",
+			"properties": {},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/pipeline1')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "setProcess_SCR",
+						"type": "AzureFunctionActivity",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"functionName": {
+								"value": "function-process-post",
+								"type": "Expression"
+							},
+							"method": "POST",
+							"headers": {},
+							"body": {
+								"value": "{\"fileName\": \"EX-SCR-EXT-CC-2020.txt\",\n\"fileNameReceive\": \"EX-SCR-EXT-CC-2020.txt\"}\n",
+								"type": "Expression"
+							}
+						},
+						"linkedServiceName": {
+							"referenceName": "ift_exp_linked_func_process_prod",
+							"type": "LinkedServiceReference"
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"annotations": [],
+				"lastPublishTime": "2023-12-13T21:52:36Z"
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift_exp_linked_func_process_prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetCreditCosmosDB')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift_exp_linked_cosmosdb_prod",
+					"type": "LinkedServiceReference"
+				},
+				"annotations": [],
+				"type": "CosmosDbSqlApiCollection",
+				"schema": {
+					"properties": {
+						"expDt": {
+							"type": "string"
+						},
+						"person": {
+							"properties": {
+								"fullName": {
+									"type": "string"
+								},
+								"govIssueIdent": {
+									"properties": {
+										"cityName": {
+											"type": "string"
+										},
+										"deptCode": {
+											"type": "integer"
+										},
+										"expDt": {
+											"type": "string"
+										},
+										"status": {
+											"type": "string"
+										}
+									},
+									"type": "object"
+								},
+								"numberDocument": {
+									"type": "integer"
+								},
+								"partysAcctRelRec": {
+									"items": {
+										"properties": {
+											"acctAmtType": {
+												"type": "string"
+											},
+											"acctPeriodType": {
+												"type": "string"
+											},
+											"bankAcctStatus": {
+												"properties": {
+													"statusDesc": {
+														"type": "string"
+													}
+												},
+												"type": "object"
+											},
+											"businessCode": {
+												"type": "string"
+											},
+											"businessName": {
+												"type": "string"
+											},
+											"cardAccId": {
+												"properties": {
+													"acctType": {
+														"type": "string"
+													},
+													"curAmt": {
+														"type": "integer"
+													},
+													"maxCurAmt": {
+														"type": "integer"
+													},
+													"minCurAmt": {
+														"type": "integer"
+													},
+													"svcIdent": {
+														"type": "string"
+													}
+												},
+												"type": "object"
+											},
+											"closedDt": {
+												"type": "string"
+											},
+											"creditAcctLine": {
+												"type": "string"
+											},
+											"creditAcctModal": {
+												"type": "string"
+											},
+											"daysCall": {
+												"type": "string"
+											},
+											"depAcctId": {
+												"properties": {
+													"acctType": {
+														"type": "string"
+													}
+												},
+												"type": "object"
+											},
+											"endDt": {
+												"type": "string"
+											},
+											"extinctionMode": {
+												"type": "string"
+											},
+											"fullName": {
+												"type": "string"
+											},
+											"generalIndebtedness": {
+												"properties": {
+													"curAmtgeneralIndebtedness": {
+														"type": "integer"
+													},
+													"maxCosignerCurAmt": {
+														"type": "integer"
+													},
+													"maxCosignerCurCount": {
+														"type": "integer"
+													},
+													"maxCurAmtgeneralIndebtedness": {
+														"type": "integer"
+													},
+													"maxCurCount": {
+														"type": "integer"
+													},
+													"nonCompletionScore": {
+														"type": "integer"
+													},
+													"penaltyAmt": {
+														"type": "integer"
+													},
+													"penaltyCosignerAmt": {
+														"type": "integer"
+													},
+													"probabilityPenaltyScore": {
+														"type": "integer"
+													},
+													"score": {
+														"type": "integer"
+													},
+													"triIIIScore": {
+														"type": "string"
+													},
+													"triIIScore": {
+														"type": "string"
+													}
+												},
+												"type": "object"
+											},
+											"loanAcctId": {
+												"properties": {
+													"AcctType": {
+														"type": "string"
+													},
+													"acctId": {
+														"type": "string"
+													},
+													"bankInfo": {
+														"properties": {
+															"city": {
+																"type": "string"
+															},
+															"name": {
+																"type": "string"
+															}
+														},
+														"type": "object"
+													}
+												},
+												"type": "object"
+											},
+											"maxCurAmt": {
+												"properties": {
+													"amt": {
+														"type": "integer"
+													}
+												},
+												"type": "object"
+											},
+											"openDt": {
+												"type": "string"
+											},
+											"overdraftCurAmt": {
+												"properties": {
+													"amt": {
+														"type": "integer"
+													}
+												},
+												"type": "object"
+											},
+											"paymentDt": {
+												"type": "string"
+											},
+											"percentageCoverage": {
+												"type": "integer"
+											},
+											"prepayPenalty": {
+												"properties": {
+													"amtPrepayPenalty": {
+														"type": "integer"
+													},
+													"curCodeValue": {
+														"type": "string"
+													}
+												},
+												"type": "object"
+											},
+											"rank": {
+												"type": "string"
+											},
+											"rating": {
+												"type": "string"
+											},
+											"refData": {
+												"properties": {
+													"refDesc": {
+														"type": "string"
+													}
+												},
+												"type": "object"
+											},
+											"repayCheckCount": {
+												"type": "string"
+											},
+											"term": {
+												"properties": {
+													"count": {
+														"type": "integer"
+													},
+													"paymenys": {
+														"type": "integer"
+													},
+													"penalty": {
+														"type": "integer"
+													}
+												},
+												"type": "object"
+											},
+											"upDt": {
+												"type": "string"
+											}
+										},
+										"type": "object"
+									},
+									"type": "array"
+								},
+								"rangeAge": {
+									"type": "string"
+								},
+								"typeDocument": {
+									"type": "string"
+								}
+							},
+							"type": "object"
+						}
+					},
+					"type": "object"
+				},
+				"typeProperties": {
+					"collectionName": "ift-exp-credit-container-prod"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift_exp_linked_cosmosdb_prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetScoreCosmosDB')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift_exp_linked_cosmosdb_prod",
+					"type": "LinkedServiceReference"
+				},
+				"annotations": [],
+				"type": "CosmosDbSqlApiCollection",
+				"schema": {
+					"type": "object",
+					"properties": {
+						"person": {
+							"type": "object",
+							"properties": {
+								"score": {
+									"type": "object",
+									"properties": {
+										"undeploymentScore": {
+											"type": "string"
+										}
+									}
+								},
+								"typeDocument": {
+									"type": "string"
+								},
+								"numberDocument": {
+									"type": "string"
+								}
+							}
+						},
+						"expDt": {
+							"type": "string"
+						}
+					}
+				},
+				"typeProperties": {
+					"collectionName": "ift-exp-score-container-prod"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift_exp_linked_cosmosdb_prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ift-exp-integrationruntime-prod')]",
+			"type": "Microsoft.DataFactory/factories/integrationRuntimes",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"type": "Managed",
+				"typeProperties": {
+					"computeProperties": {
+						"location": "East US",
+						"dataFlowProperties": {
+							"computeType": "General",
+							"coreCount": 8,
+							"timeToLive": 0,
+							"cleanup": true
+						}
+					}
+				},
+				"managedVirtualNetwork": {
+					"type": "ManagedVirtualNetworkReference",
+					"referenceName": "default"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/managedVirtualNetworks/default')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/default/ift-exp-managed_private_endpoint-prod')]",
+			"type": "Microsoft.DataFactory/factories/managedVirtualNetworks/managedPrivateEndpoints",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"privateLinkResourceId": "[parameters('ift-exp-managed_private_endpoint-prod_properties_privateLinkResourceId')]",
+				"groupId": "[parameters('ift-exp-managed_private_endpoint-prod_properties_groupId')]",
+				"fqdns": "[parameters('ift-exp-managed_private_endpoint-prod_properties_fqdns')]"
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/managedVirtualNetworks/default')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ift-exp-link-service-stfiles-prod')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureBlobStorage",
+				"typeProperties": {
+					"serviceEndpoint": "[parameters('ift-exp-link-service-stfiles-prod_properties_typeProperties_serviceEndpoint')]",
+					"accountKind": "StorageV2"
+				},
+				"connectVia": {
+					"referenceName": "ift-exp-integrationruntime-prod",
+					"type": "IntegrationRuntimeReference"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/integrationRuntimes/ift-exp-integrationruntime-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetInputClientReceive')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-exp-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"container": "ift-exp-container-validating"
+					},
+					"columnDelimiter": ",",
+					"escapeChar": "\\",
+					"firstRowAsHeader": false,
+					"quoteChar": "\""
+				},
+				"schema": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-exp-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetInputExternalCredit')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-exp-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					},
+					"separator": {
+						"type": "string",
+						"defaultValue": "|"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-exp-container-validating"
+					},
+					"columnDelimiter": {
+						"value": "@dataset().separator",
+						"type": "Expression"
+					},
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"quoteChar": "\""
+				},
+				"schema": [
+					{
+						"name": "CEDULA",
+						"type": "String"
+					},
+					{
+						"name": "TipoId",
+						"type": "String"
+					},
+					{
+						"name": "FechaMinHist",
+						"type": "String"
+					}
+				]
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-exp-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetInputExternalScore')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-exp-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					},
+					"separator": {
+						"type": "string",
+						"defaultValue": "|"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-exp-container-validating"
+					},
+					"columnDelimiter": {
+						"value": "@dataset().separator",
+						"type": "Expression"
+					},
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"quoteChar": "\""
+				},
+				"schema": [
+					{
+						"name": "CEDULA",
+						"type": "String"
+					},
+					{
+						"name": "TipoId",
+						"type": "String"
+					},
+					{
+						"name": "FechaMinScore",
+						"type": "String"
+					}
+				]
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-exp-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetInputInternalCredit')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-exp-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					},
+					"separator": {
+						"type": "string",
+						"defaultValue": "|"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-exp-container-validating"
+					},
+					"columnDelimiter": {
+						"value": "@dataset().separator",
+						"type": "Expression"
+					},
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"quoteChar": "\""
+				},
+				"schema": [
+					{
+						"name": "CEDULA",
+						"type": "String"
+					},
+					{
+						"name": "TipoId",
+						"type": "String"
+					},
+					{
+						"name": "FechaMinHist",
+						"type": "String"
+					}
+				]
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-exp-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetInputInternalScore')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-exp-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					},
+					"separator": {
+						"type": "string",
+						"defaultValue": "|"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-exp-container-validating"
+					},
+					"columnDelimiter": {
+						"value": "@dataset().separator",
+						"type": "Expression"
+					},
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"quoteChar": "\""
+				},
+				"schema": [
+					{
+						"name": "CEDULA",
+						"type": "String"
+					},
+					{
+						"name": "TipoId",
+						"type": "String"
+					},
+					{
+						"name": "FechaMinScore",
+						"type": "String"
+					}
+				]
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-exp-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetInputSFTPGetSend')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-exp-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-exp-container-provider-send"
+					},
+					"columnDelimiter": ",",
+					"escapeChar": "\\",
+					"quoteChar": "\""
+				},
+				"schema": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-exp-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetInputSFTPSend')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-exp-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					},
+					"separator": {
+						"type": "string",
+						"defaultValue": ";"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-exp-container-provider-send"
+					},
+					"columnDelimiter": {
+						"value": "@dataset().separator",
+						"type": "Expression"
+					},
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"quoteChar": "\""
+				},
+				"schema": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-exp-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetOuputExternalScore')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-exp-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					},
+					"separator": {
+						"type": "string",
+						"defaultValue": ";"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-exp-container-provider-send"
+					},
+					"columnDelimiter": {
+						"value": "@dataset().separator",
+						"type": "Expression"
+					},
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"quoteChar": "\""
+				},
+				"schema": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-exp-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetOutputExternalCredit')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-exp-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"fileName": {
+						"type": "string"
+					},
+					"separator": {
+						"type": "string",
+						"defaultValue": ";"
+					}
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"fileName": {
+							"value": "@dataset().fileName",
+							"type": "Expression"
+						},
+						"container": "ift-exp-container-provider-send"
+					},
+					"columnDelimiter": {
+						"value": "@dataset().separator",
+						"type": "Expression"
+					},
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"quoteChar": "\""
+				},
+				"schema": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-exp-link-service-stfiles-prod')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/datasetOutputInternalCredit')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ift-exp-link-service-stfiles-prod",
+					"type": "LinkedServiceReference"
+				},
+				"annotations": [],
+				"type": "DelimitedText",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobStorageLocation",
+						"container": "ift-exp-container-encrypt"
+					},
+					"columnDelimiter": "|",
+					"escapeChar": "\\",
+					"firstRowAsHeader": true,
+					"quoteChar": "\""
+				},
+				"schema": [
+					{
+						"name": "Consulta",
+						"type": "String"
+					},
+					{
+						"name": "Fuente",
+						"type": "String"
+					},
+					{
+						"name": "FechaConsulta",
+						"type": "String"
+					},
+					{
+						"name": "No. IDENTIFICACION",
+						"type": "String"
+					},
+					{
+						"name": "TIPO IDENTIFICACION",
+						"type": "String"
+					},
+					{
+						"name": "NOMBRE",
+						"type": "String"
+					},
+					{
+						"name": "FECHA EXPEDICION",
+						"type": "String"
+					},
+					{
+						"name": "CIUDAD EXPEDICION DTO",
+						"type": "String"
+					},
+					{
+						"name": "DEPTO EXPEDICION DTO",
+						"type": "String"
+					},
+					{
+						"name": "ESTADO DTO",
+						"type": "String"
+					},
+					{
+						"name": "RANGO EDAD",
+						"type": "String"
+					},
+					{
+						"name": "CODIGO CIIU",
+						"type": "String"
+					},
+					{
+						"name": "ACTIVIDAD ECONOMICA",
+						"type": "String"
+					},
+					{
+						"name": "NOMBRE PRODUCTO",
+						"type": "String"
+					},
+					{
+						"name": "NOMBRE ENTIDAD",
+						"type": "String"
+					},
+					{
+						"name": "TIPO CONexpTO",
+						"type": "String"
+					},
+					{
+						"name": "NUMERO OBLIGACION",
+						"type": "String"
+					},
+					{
+						"name": "CIUDAD",
+						"type": "String"
+					},
+					{
+						"name": "TIPO CUENTA",
+						"type": "String"
+					},
+					{
+						"name": "FECHA APERTURA",
+						"type": "String"
+					},
+					{
+						"name": "FECHA TERMINACION",
+						"type": "String"
+					},
+					{
+						"name": "CUPO SOBREGIRO",
+						"type": "String"
+					},
+					{
+						"name": "DIAS AUTORIZADOS",
+						"type": "String"
+					},
+					{
+						"name": "No. CHEQUES DEVUELTOS",
+						"type": "String"
+					},
+					{
+						"name": "ESTADO",
+						"type": "String"
+					},
+					{
+						"name": "MARCA TARJETA",
+						"type": "String"
+					},
+					{
+						"name": "CLASE TARJETA",
+						"type": "String"
+					},
+					{
+						"name": "VALOR CUOTA",
+						"type": "String"
+					},
+					{
+						"name": "CUPO",
+						"type": "String"
+					},
+					{
+						"name": "SALDO",
+						"type": "String"
+					},
+					{
+						"name": "MODALIDAD CREDITO",
+						"type": "String"
+					},
+					{
+						"name": "LINEA CREDITO",
+						"type": "String"
+					},
+					{
+						"name": "VALOR INICIAL",
+						"type": "String"
+					},
+					{
+						"name": "VALOR MORA",
+						"type": "String"
+					},
+					{
+						"name": "ALTURA MORA",
+						"type": "String"
+					},
+					{
+						"name": "PERIODICIDAD",
+						"type": "String"
+					},
+					{
+						"name": "TIPO GARANTIA",
+						"type": "String"
+					},
+					{
+						"name": "CUBRIMIENTO",
+						"type": "String"
+					},
+					{
+						"name": "CALIDAD",
+						"type": "String"
+					},
+					{
+						"name": "CALIFICACION",
+						"type": "String"
+					},
+					{
+						"name": "MODO EXTINCION",
+						"type": "String"
+					},
+					{
+						"name": "CUOTAS PACTADAS-PLAZO",
+						"type": "String"
+					},
+					{
+						"name": "CUOTAS PAGADAS",
+						"type": "String"
+					},
+					{
+						"name": "CUOTAS EN MORA",
+						"type": "String"
+					},
+					{
+						"name": "VECTOR DE COMPORTAMIENTO",
+						"type": "String"
+					},
+					{
+						"name": "FECHA PERMANENCIA",
+						"type": "String"
+					},
+					{
+						"name": "FECHA CORTE",
+						"type": "String"
+					},
+					{
+						"name": "FECHA PAGO",
+						"type": "String"
+					},
+					{
+						"name": "CALIF ENDEUDA GLOBAL TRI III",
+						"type": "String"
+					},
+					{
+						"name": "CALIF ENDEUDA GLOBAL TRI II",
+						"type": "String"
+					},
+					{
+						"name": "TOTAL VR. MORA PRINCIPAL",
+						"type": "String"
+					},
+					{
+						"name": "TOTAL SALDO PRINCIPAL",
+						"type": "String"
+					},
+					{
+						"name": "TOTAL CUOTAS PRINCIPAL",
+						"type": "String"
+					},
+					{
+						"name": "TOTAL VR MORA CODEUDOR",
+						"type": "String"
+					},
+					{
+						"name": "TOTAL SALDO CODEUDOR",
+						"type": "String"
+					},
+					{
+						"name": "TOTAL CUOTAS CODEUDOR",
+						"type": "String"
+					},
+					{
+						"name": "TOTAL SALDO OBLIGACIONES",
+						"type": "String"
+					},
+					{
+						"name": "PUNTAJE SCORE",
+						"type": "String"
+					},
+					{
+						"name": "PROBABILIDAD DE MORA SCORE",
+						"type": "String"
+					},
+					{
+						"name": "PROBABILIDAD DE INCUMPLIMIENTO SCORE",
+						"type": "String"
+					}
+				]
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ift-exp-link-service-stfiles-prod')]"
+			]
+		}
+	]
+}

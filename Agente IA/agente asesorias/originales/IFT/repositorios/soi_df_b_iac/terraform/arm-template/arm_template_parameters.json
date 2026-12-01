@@ -1,0 +1,116 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"value": "ift-soi-data-factory-prod"
+		},
+		"ift-soi-linked-sttables-prod_connectionString": {
+			"value": ""
+		},
+		"ift_soi_linked_cosmosdb_prod_connectionString": {
+			"value": ""
+		},
+		"ift_soi_linked_func_process_prod_functionKey": {
+			"value": ""
+		},
+		"SOI_CLUSTER_properties_typeProperties_existingClusterId": {
+			"value": "0626-152638-axu6dqpi"
+		},
+		"ift-soi-link-service-stfiles-prod_properties_typeProperties_serviceEndpoint": {
+			"value": "https://iftsoistfilesprod.blob.core.windows.net/"
+		},
+		"ift_soi_linked_func_process_prod_properties_typeProperties_functionAppUrl": {
+			"value": "https://ift-soi-func-process-prod.azurewebsites.net"
+		},
+		"triggerProcessExt_properties_pipelineProviderSendAPI_ACH_parameters_triggeringFile": {
+			"value": "@triggerBody().fileName"
+		},
+		"triggerProcessExt_properties_typeProperties_scope": {
+			"value": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-soi-rg-prod/providers/Microsoft.Storage/storageAccounts/iftsoistfilesprod"
+		},
+		"triggerProcessInt_properties_pipelineProcessCache_parameters_triggeringFile": {
+			"value": "@triggerBody().fileName"
+		},
+		"triggerProcessInt_properties_typeProperties_scope": {
+			"value": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-soi-rg-prod/providers/Microsoft.Storage/storageAccounts/iftsoistfilesprod"
+		},
+		"ift-soi-managed_private_endpoint-prod_properties_privateLinkResourceId": {
+			"value": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-soi-rg-prod/providers/Microsoft.Storage/storageAccounts/iftsoistfilesprod"
+		},
+		"ift-soi-managed_private_endpoint-prod_properties_groupId": {
+			"value": "blob"
+		},
+		"ift-soi-managed_private_endpoint-prod_properties_fqdns": {
+			"value": [
+				"iftsoistfilesprod.blob.core.windows.net"
+			]
+		},
+		"ift-soi-managed_private_endpoint-table-prod_properties_privateLinkResourceId": {
+			"value": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-soi-rg-prod/providers/Microsoft.Storage/storageAccounts/iftsoisttablesprod"
+		},
+		"ift-soi-managed_private_endpoint-table-prod_properties_groupId": {
+			"value": "table"
+		},
+		"ift-soi-managed_private_endpoint-table-prod_properties_fqdns": {
+			"value": [
+				"iftsoisttablesprod.table.core.windows.net"
+			]
+		},
+		"default_properties_blob_format_position_finaly_value": {
+			"value": 13
+		},
+		"default_properties_blob_format_position_initial_value": {
+			"value": 0
+		},
+		"default_properties_schema_MNT_RC_value": {
+			"value": {
+				"blob_format_suffix": "AL-MNT-RC",
+				"separator": ";",
+				"provider_sftp_folder_output": "/aportes-pila-stg-massive-query-bkt/home/bocc_riesgos/alertas/resultado/suscripcion/",
+				"provider_SFTP_user": "bocc_riesgos",
+				"provider_SFTP_pass": "ift-apo-secret-pass-rc-sftp-prod"
+			}
+		},
+		"default_properties_schema_SGS_CC_value": {
+			"value": {
+				"blob_format_suffix": "AL-SGS-CC",
+				"separator": ";",
+				"provider_sftp_folder_input": "/aportes-pila-stg-massive-query-bkt/home/bocc_control_credito/masivas/entrada/",
+				"provider_sftp_folder_output": "/aportes-pila-stg-massive-query-bkt/home/bocc_control_credito/masivas/resultado/",
+				"provider_SFTP_user": "bocc_control_credito",
+				"provider_SFTP_pass": "ift-apo-secret-pass-cc-sftp-prod"
+			}
+		},
+		"default_properties_schema_SGS_RC_value": {
+			"value": {
+				"blob_format_suffix": "AL-SGS-RC",
+				"separator": ";",
+				"provider_sftp_folder_input": "/aportes-pila-stg-massive-query-bkt/home/bocc_riesgos/masivas/entrada/",
+				"provider_sftp_folder_output": "/aportes-pila-stg-massive-query-bkt/home/bocc_riesgos/masivas/resultado/",
+				"provider_SFTP_user": "bocc_riesgos",
+				"provider_SFTP_pass": "ift-apo-secret-pass-rc-sftp-prod"
+			}
+		},
+		"default_properties_schema_external_value": {
+			"value": {
+				"suffix": "EXT",
+				"name": "Externa",
+				"method": "General"
+			}
+		},
+		"default_properties_schema_internal_value": {
+			"value": {
+				"suffix": "INT",
+				"name": "Interna",
+				"method": "Vigente"
+			}
+		},
+		"default_properties_wail_decrypt_time_value": {
+			"value": 15
+		},
+		"default_properties_provider_base_url_value": {
+			"value": "https://apiprdcs.achdata.com.co/ach/ss/"
+		}
+	}
+}

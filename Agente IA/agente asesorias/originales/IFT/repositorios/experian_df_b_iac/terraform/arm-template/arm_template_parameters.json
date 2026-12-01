@@ -1,0 +1,88 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"value": "ift-exp-data-factory-prod"
+		},
+		"ift_exp_linked_cosmosdb_prod_connectionString": {
+			"value": ""
+		},
+		"ift_exp_linked_func_process_prod_functionKey": {
+			"value": ""
+		},
+		"ift-exp-link-service-stfiles-prod_properties_typeProperties_serviceEndpoint": {
+			"value": "https://iftexpstfilesprod.blob.core.windows.net/"
+		},
+		"ift_exp_linked_func_process_prod_properties_typeProperties_functionAppUrl": {
+			"value": "https://ift-exp-func-process-prod.azurewebsites.net"
+		},
+		"triggerFileCredit_properties_pipelineProcessCacheCredit_parameters_triggeringFile": {
+			"value": "@trigger().outputs.body.fileName"
+		},
+		"triggerFileCredit_properties_typeProperties_scope": {
+			"value": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-exp-rg-prod/providers/Microsoft.Storage/storageAccounts/iftexpstfilesprod"
+		},
+		"triggerFileScore_properties_pipelineProcessCacheScore_parameters_triggeringFile": {
+			"value": "@trigger().outputs.body.fileName"
+		},
+		"triggerFileScore_properties_typeProperties_scope": {
+			"value": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-exp-rg-prod/providers/Microsoft.Storage/storageAccounts/iftexpstfilesprod"
+		},
+		"ift-exp-managed_private_endpoint-prod_properties_privateLinkResourceId": {
+			"value": "/subscriptions/8b82514d-8f3a-4513-902c-8f0ec47018df/resourceGroups/ift-exp-rg-prod/providers/Microsoft.Storage/storageAccounts/iftexpstfilesprod"
+		},
+		"ift-exp-managed_private_endpoint-prod_properties_groupId": {
+			"value": "blob"
+		},
+		"ift-exp-managed_private_endpoint-prod_properties_fqdns": {
+			"value": [
+				"iftexpstfilesprod.blob.core.windows.net"
+			]
+		},
+		"default_properties_blob_format_position_finaly_value": {
+			"value": 10
+		},
+		"default_properties_blob_format_position_initial_value": {
+			"value": 0
+		},
+		"default_properties_schema_HCR_CC_value": {
+			"value": {
+				"blob_format_suffix": "EX_HCR_CC_",
+				"separator": ";"
+			}
+		},
+		"default_properties_schema_HCR_INT_value": {
+			"value": {
+				"blob_format_suffix": "EX-HCR-INT-",
+				"separator": "|"
+			}
+		},
+		"default_properties_schema_SCR_CC_INT_value": {
+			"value": {
+				"blob_format_suffix": "EX-SCR-INT-",
+				"separator": "|"
+			}
+		},
+		"default_properties_schema_SCV_CC_value": {
+			"value": {
+				"blob_format_suffix": "EX_SCR_CC_",
+				"separator": ";"
+			}
+		},
+		"default_properties_schema_external_value": {
+			"value": {
+				"method": "General",
+				"name": "Externa",
+				"suffix": "EXT"
+			}
+		},
+		"default_properties_schema_internal_value": {
+			"value": {
+				"method": "Vigente",
+				"name": "Interna",
+				"suffix": "INT"
+			}
+		}
+	}
+}
