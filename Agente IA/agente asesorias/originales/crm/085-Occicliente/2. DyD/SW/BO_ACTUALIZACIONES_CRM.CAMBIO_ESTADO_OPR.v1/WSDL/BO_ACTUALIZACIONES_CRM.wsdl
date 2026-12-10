@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<wsdl:definitions name="BO_ACTUALIZACIONES_CRM.1" targetNamespace="http://www.oracle.com/enterprise/crm/BO_ACTUALIZACIONES_CRM.1" xmlns:BO_MODIFICAR_ESTADO_PROD_REQ.Version1="http://xmlns.oracle.com/Enterprise/Tools/schemas/BO_MODIFICAR_ESTADO_PROD_REQ.Version1" xmlns:BO_MODIFICAR_ESTADO_PROD_RES.Version1="http://xmlns.oracle.com/Enterprise/Tools/schemas/BO_MODIFICAR_ESTADO_PROD_RES.Version1" xmlns:plnk="http://schemas.xmlsoap.org/ws/2003/05/partner-link/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="http://www.oracle.com/enterprise/crm/BO_ACTUALIZACIONES_CRM.1" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:wsp="http://schemas.xmlsoap.org/ws/2002/12/policy">
+    <wsp:UsagePolicy wsdl:Required="true"></wsp:UsagePolicy>
+    <plnk:partnerLinkType name="BO_ACTUALIZACIONES_CRM_PartnerLinkType">
+        <plnk:role name="BO_ACTUALIZACIONES_CRM_Provider">
+            <plnk:portType name="tns:BO_ACTUALIZACIONES_CRM_PortType"></plnk:portType>
+        </plnk:role>
+    </plnk:partnerLinkType>
+    <wsdl:types>
+        <xsd:schema elementFormDefault="qualified" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+            <xsd:import namespace="http://xmlns.oracle.com/Enterprise/Tools/schemas/BO_MODIFICAR_ESTADO_PROD_REQ.Version1" schemaLocation="BO_MODIFICAR_ESTADO_PROD_REQ.Version1.xsd"></xsd:import>
+            <xsd:import namespace="http://xmlns.oracle.com/Enterprise/Tools/schemas/BO_MODIFICAR_ESTADO_PROD_RES.Version1" schemaLocation="BO_MODIFICAR_ESTADO_PROD_RES.Version1.xsd"></xsd:import>
+        </xsd:schema>
+    </wsdl:types>
+    <wsdl:message name="BO_MODIFICAR_ESTADO_PROD_REQ.Version1">
+        <wsdl:part element="BO_MODIFICAR_ESTADO_PROD_REQ.Version1:BO_MODIFICAR_ESTADO_PROD_REQ" name="parameter"></wsdl:part>
+    </wsdl:message>
+    <wsdl:message name="BO_MODIFICAR_ESTADO_PROD_RES.Version1">
+        <wsdl:part element="BO_MODIFICAR_ESTADO_PROD_RES.Version1:BO_MODIFICAR_ESTADO_PROD_RES" name="parameter"></wsdl:part>
+    </wsdl:message>
+    <wsdl:portType name="BO_ACTUALIZACIONES_CRM_PortType">
+        <wsdl:operation name="CAMBIO_ESTADO_OPR">
+            <wsdl:documentation>Para modificar estado producto</wsdl:documentation>
+            <wsdl:input message="tns:BO_MODIFICAR_ESTADO_PROD_REQ.Version1" name="BO_MODIFICAR_ESTADO_PROD_REQ.Version1"></wsdl:input>
+            <wsdl:output message="tns:BO_MODIFICAR_ESTADO_PROD_RES.Version1" name="BO_MODIFICAR_ESTADO_PROD_RES.Version1"></wsdl:output>
+        </wsdl:operation>
+    </wsdl:portType>
+    <wsdl:binding name="BO_ACTUALIZACIONES_CRM_Binding" type="tns:BO_ACTUALIZACIONES_CRM_PortType">
+        <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"></soap:binding>
+        <wsdl:operation name="CAMBIO_ESTADO_OPR">
+            <soap:operation soapAction="CAMBIO_ESTADO_OPR.v1" style="document"></soap:operation>
+            <wsp:Policy wsu:Id="UsernameTokenSecurityPolicyPasswordOptional" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd">
+                <wsp:ExactlyOne>
+                    <wsp:All>
+                        <wsse:SecurityToken wsp:Usage="wsp:Required" xmlns:wsse="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd">
+                            <wsse:TokenType>wsse:UserNameToken</wsse:TokenType>
+                            <Claims>
+                                <SubjectName MatchType="wsse:Exact"></SubjectName>
+                                <UsePassword wsp:Usage="wsp:Optional"></UsePassword>
+                            </Claims>
+                        </wsse:SecurityToken>
+                    </wsp:All>
+                </wsp:ExactlyOne>
+            </wsp:Policy>
+            <wsdl:input name="BO_MODIFICAR_ESTADO_PROD_REQ.Version1">
+                <soap:body encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" use="literal"></soap:body>
+            </wsdl:input>
+            <wsdl:output name="BO_MODIFICAR_ESTADO_PROD_RES.Version1">
+                <soap:body encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" use="literal"></soap:body>
+            </wsdl:output>
+        </wsdl:operation>
+    </wsdl:binding>
+    <wsdl:service name="BO_ACTUALIZACIONES_CRM">
+        <wsdl:documentation>Actualizaciones CRM</wsdl:documentation>
+        <wsdl:port binding="tns:BO_ACTUALIZACIONES_CRM_Binding" name="BO_ACTUALIZACIONES_CRM_Port">
+            <soap:address location="http://xstabog15-76.bancodeoccidente.net:8080/PSIGW/PeopleSoftServiceListeningConnector"></soap:address>
+        </wsdl:port>
+    </wsdl:service>
+</wsdl:definitions>

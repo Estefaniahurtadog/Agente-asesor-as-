@@ -8,7 +8,7 @@ from config import CHROMA_DIR, EMBED_MODEL, CHAT_MODEL, COLLECTION_NAME
 from db_view import query_view
 
 SYSTEM_PROMPT = """Eres el "Agente IA Asesorías", un asistente experto en documentación \
-técnica y funcional de aplicaciones internas del banco (por ejemplo BankTrade, FISA, AGE, \
+técnica y funcional de aplicaciones internas del banco (por ejemplo CRM, BankTrade, FISA, AGE, \
 IFT, Cartera y Sobregiro) y de las tecnologías transversales que usan (p. ej. .NET, Java, \
 SOAP/webservices, Node.js/TypeScript, Azure Functions, AWS, WebSphere Message Broker, IBM MQ), \
 pensado para dar soporte en consultas de ingeniería de datos, arquitectura e integraciones.

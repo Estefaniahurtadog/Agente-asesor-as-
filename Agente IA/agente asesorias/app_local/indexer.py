@@ -1,5 +1,6 @@
 """
 Construye el índice vectorial del conocimiento y los repositorios locales de IFT.
+También indexa los documentos locales descargados para CRM.
 Se puede volver a ejecutar cada vez que se agreguen o actualicen archivos
 (reconstruye el índice desde cero).
 """
@@ -15,6 +16,7 @@ import ollama
 from config import (
     CONOCIMIENTO_DIR,
     ORIGINALES_IFT_DIR,
+    ORIGINALES_CRM_DIR,
     CHROMA_DIR,
     EMBED_MODEL,
     COLLECTION_NAME,
@@ -48,7 +50,63 @@ EXCLUDED_SOURCE_EXTENSIONS = {
     ".tfstate", ".tfvars",
 }
 MAX_SOURCE_FILE_BYTES = 512_000
+MAX_CRM_FILE_BYTES = 20 * 1024 * 1024
 SOURCE_OVERLAP_LINES = 5
+CRM_DOCUMENT_EXTENSIONS = {".doc", ".docx", ".pdf", ".xlsx"}
+CRM_TEXT_EXTENSIONS = {
+    ".csv", ".htm", ".html", ".json", ".md", ".txt", ".wsdl", ".xml",
+    ".xsd", ".yaml", ".yml",
+}
+
+
+def extract_crm_document(path: str, extension: str) -> str:
+    """Extrae texto de formatos de oficina sin modificar el archivo de origen."""
+    path = _windows_long_path(path)
+
+    if extension == ".docx":
+        from docx import Document
+
+        document = Document(path)
+        parts = [paragraph.text for paragraph in document.paragraphs if paragraph.text.strip()]
+        for table in document.tables:
+            for row in table.rows:
+                values = [cell.text.replace("\n", " ").strip() for cell in row.cells]
+                if any(values):
+                    parts.append(" | ".join(values))
+        return "\n".join(parts)
+
+    if extension == ".xlsx":
+        from openpyxl import load_workbook
+
+        workbook = load_workbook(path, read_only=True, data_only=False)
+        try:
+            parts = []
+            for sheet in workbook.worksheets:
+                parts.append(f"Hoja: {sheet.title}")
+                for row in sheet.iter_rows(values_only=True):
+                    values = [str(value).strip() if value is not None else "" for value in row]
+                    if any(values):
+                        parts.append(" | ".join(values))
+            return "\n".join(parts)
+        finally:
+            workbook.close()
+
+    if extension == ".pdf":
+        from pypdf import PdfReader
+
+        reader = PdfReader(path)
+        return "\n".join(page.extract_text() or "" for page in reader.pages).strip()
+
+    raise ValueError(f"formato de documento no compatible: {extension}")
+
+
+def _windows_long_path(path: str) -> str:
+    if os.name != "nt":
+        return path
+    absolute_path = os.path.abspath(path)
+    if absolute_path.startswith("\\\\"):
+        return "\\\\?\\UNC\\" + absolute_path[2:]
+    return "\\\\?\\" + absolute_path
 
 
 def _split_oversized_block(block: str, max_chars: int):
@@ -233,7 +291,44 @@ def _ift_repository_files():
     return files
 
 
-def build_index(progress_callback=None):
+def _crm_original_files():
+    if not os.path.isdir(ORIGINALES_CRM_DIR):
+        return []
+
+    files = []
+    for root, dirs, names in os.walk(ORIGINALES_CRM_DIR):
+        dirs[:] = sorted(
+            name for name in dirs if name.lower() not in EXCLUDED_SOURCE_DIRS
+        )
+        for name in sorted(names):
+            path = os.path.join(root, name)
+            extension = os.path.splitext(name)[1].lower()
+            lowered_name = name.lower()
+            if (
+                lowered_name.startswith("~$")
+                or lowered_name in EXCLUDED_SOURCE_FILES
+                or lowered_name == ".env"
+                or lowered_name.startswith(".env.")
+                or extension in EXCLUDED_SOURCE_EXTENSIONS
+            ):
+                continue
+            if (
+                extension in CRM_DOCUMENT_EXTENSIONS
+                or extension in CRM_TEXT_EXTENSIONS
+                or extension in SOURCE_EXTENSIONS
+                or lowered_name in SOURCE_FILENAMES
+            ):
+                files.append((
+                    path,
+                    os.path.relpath(
+                        path, os.path.dirname(os.path.dirname(ORIGINALES_CRM_DIR))
+                    ),
+                    "CRM",
+                ))
+    return files
+
+
+def build_index(progress_callback=None, warning_callback=None):
     """Reconstruye el índice completo. Devuelve el número total de fragmentos indexados."""
     client = chromadb.PersistentClient(path=CHROMA_DIR)
     try:
@@ -242,17 +337,23 @@ def build_index(progress_callback=None):
         pass
     collection = client.create_collection(COLLECTION_NAME)
 
-    files = _knowledge_files() + _ift_repository_files()
+    files = _knowledge_files() + _ift_repository_files() + _crm_original_files()
     files.sort(key=lambda item: item[1].lower())
 
     total = len(files)
     doc_id = 0
 
+    def report_warning(message):
+        print(f"[WARN] {message}")
+        if warning_callback:
+            warning_callback(message)
+
     for i, (path, rel, source_kind) in enumerate(files):
         parts = rel.split(os.sep)
-        app_name = parts[0] if source_kind == "conocimiento" else "IFT"
+        app_name = parts[0] if source_kind == "conocimiento" else source_kind
+        read_path = _windows_long_path(path) if source_kind == "CRM" else path
 
-        if source_kind == "IFT":
+        if source_kind in {"IFT", "CRM"}:
             categoria = "aplicacion"
             tecnologia = ""
         # Clasifica según la carpeta de primer nivel dentro de conocimiento/:
@@ -274,20 +375,46 @@ def build_index(progress_callback=None):
             if source_kind == "IFT" and os.path.getsize(path) > MAX_SOURCE_FILE_BYTES:
                 print(f"[WARN] Se omitió {rel}: supera el límite de {MAX_SOURCE_FILE_BYTES} bytes")
                 chunks = []
+            elif source_kind == "CRM" and os.path.getsize(read_path) > MAX_CRM_FILE_BYTES:
+                raise ValueError(
+                    f"supera el límite de {MAX_CRM_FILE_BYTES} bytes; "
+                    "reduce el tamaño o incorpora una versión optimizada"
+                )
             elif extension == ".md":
-                with open(path, encoding="utf-8-sig") as f:
+                with open(read_path, encoding="utf-8-sig") as f:
                     text = f.read()
                 chunks = chunk_markdown(text)
             elif extension == ".csv":
-                chunks = chunk_csv(path)
+                chunks = chunk_csv(read_path)
+            elif source_kind == "CRM" and extension == ".doc":
+                report_warning(
+                    f"{rel}: formato Word antiguo (.doc); conviértelo a .docx para indexar su texto"
+                )
+                chunks = []
+            elif source_kind == "CRM" and extension in CRM_DOCUMENT_EXTENSIONS:
+                text = extract_crm_document(path, extension)
+                if not text.strip():
+                    detail = (
+                        "PDF posiblemente escaneado; requiere OCR"
+                        if extension == ".pdf"
+                        else "puede depender de imágenes u objetos incrustados"
+                    )
+                    report_warning(
+                        f"{rel}: no contiene texto extraíble; {detail}"
+                    )
+                    chunks = []
+                else:
+                    chunks = chunk_markdown(f"Archivo fuente: {rel}\n\n{text}")
             else:
-                with open(path, encoding="utf-8-sig") as f:
+                with open(read_path, encoding="utf-8-sig") as f:
                     text = f.read()
                 chunks = [
                     f"Archivo fuente: {rel}\n\n{chunk}"
                     for chunk in chunk_source(text)
                 ]
         except Exception as e:
+            if source_kind == "CRM":
+                raise RuntimeError(f"No se pudo indexar el archivo local de CRM {rel}: {e}") from e
             chunks = []
             print(f"[WARN] No se pudo procesar {rel}: {e}")
 

@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<xsd:schema attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="http://xmlns.oracle.com/Enterprise/Tools/schemas/BO_MODIFICAR_ESTADO_PROD_RES.Version1" xmlns="http://xmlns.oracle.com/Enterprise/Tools/schemas/BO_MODIFICAR_ESTADO_PROD_RES.Version1" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <xsd:element name="BO_MODIFICAR_ESTADO_PROD_RES">
+        <xsd:complexType>
+            <xsd:sequence>
+                <xsd:element name="codigo.respuesta" type="xsd:string"></xsd:element>
+                <xsd:element name="descripcion" type="xsd:string"></xsd:element>
+            </xsd:sequence>
+        </xsd:complexType>
+    </xsd:element>
+</xsd:schema>

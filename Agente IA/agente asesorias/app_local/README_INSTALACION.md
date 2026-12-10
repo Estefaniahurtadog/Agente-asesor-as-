@@ -3,7 +3,7 @@
 Esta carpeta contiene una aplicación web **100% local**: corre en tu propio equipo, usa un
 modelo de IA que se ejecuta localmente (no envía nada a internet) y responde preguntas
 basándose en todo el contenido de la carpeta [`conocimiento/`](../conocimiento/) (hoy
-BankTrade; cualquier otra aplicación que agregues ahí después también quedará disponible
+BankTrade y CRM; cualquier otra aplicación que agregues ahí después también quedará disponible
 automáticamente, sin importar su tecnología).
 
 > ⚠️ **Antes de instalar nada**: confirma con el área de TI/Seguridad de tu organización que
@@ -120,6 +120,24 @@ adicional de TI/Seguridad.
    descritas en [`MANUAL_DE_USO.md`](../MANUAL_DE_USO.md)).
 3. Abre la app y haz clic en **"🔄 Reconstruir índice"**. Ya puedes preguntar sobre esa nueva
    aplicación en el mismo chat — no hace falta crear un agente aparte.
+
+## Cómo incorporar documentos de CRM desde SharePoint
+
+1. Descarga desde SharePoint los diseños, desarrollos y documentos de servicios a los que tengas
+   autorización.
+2. Copia los archivos dentro de `originales/crm/`, conservando la estructura de subcarpetas.
+   No se requiere configurar una conexión a SharePoint ni convertir previamente los formatos
+   compatibles.
+3. La aplicación indexa DOCX, PDF, XLSX y archivos de texto habituales (MD, CSV, WSDL, XSD,
+   XML, JSON, YAML y TXT). PDF escaneados requieren OCR; los Word antiguos `.doc` deben
+   convertirse a `.docx`.
+4. En la aplicación local, pulsa **"🔄 Reconstruir índice"**. Solo después de este paso la copia
+   local descargada estará disponible para responder preguntas. Al cambiar los archivos,
+   reconstruye el índice de nuevo.
+
+La aplicación no accede en vivo a SharePoint: responde con la última versión local indexada.
+Verifica que los documentos descargados estén autorizados para su uso y no contengan secretos
+ni datos sensibles que no deban incorporarse al índice.
 
 ## Cómo agregar repositorios de IFT
 

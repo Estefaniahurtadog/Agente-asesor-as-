@@ -160,10 +160,12 @@ cada una.
    ese documento y actualiza `conocimiento/mapa_tecnologico/docs/Mapa_Aplicaciones_Tecnologias.md`.
    Si usa una tecnología nueva, sigue la sección 6.1.
 7. Para IFT, los repositorios descargados de SharePoint también se pueden indexar directamente:
-   colócalos en `originales/IFT/` (una subcarpeta por repositorio) y reconstruye el índice en
-   `app_local/`. Se incluyen archivos de código/texto compatibles; no se lee SharePoint
-   directamente. Los archivos `.tfvars` y `.tfstate` se excluyen del índice. Revisa antes
-   que no haya secretos, credenciales ni datos sensibles.
+   colócalos en `originales/IFT/` (una subcarpeta por repositorio). Para CRM, coloca los
+   diseños, desarrollos y servicios descargados desde SharePoint en `originales/crm/`.
+   Reconstruye el índice en `app_local/` después de copiar o actualizar los archivos. Para CRM
+   se admiten DOCX, PDF, XLSX y formatos comunes de texto; los PDF escaneados requieren OCR.
+   No se lee SharePoint directamente. Los archivos `.tfvars` y `.tfstate` se excluyen del
+   índice. Revisa antes que no haya secretos, credenciales ni datos sensibles.
 
 ### 6.1 Cómo agregar el conocimiento de una tecnología nueva
 

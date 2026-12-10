@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<xs:schema attributeFormDefault="unqualified" elementFormDefault="unqualified" targetNamespace="http://xmlns.oracle.com/Enterprise/Tools/schemas/BO_CONS_TITULAR_X_PROD_BUS_REQ.Version1" xmlns="http://xmlns.oracle.com/Enterprise/Tools/schemas/BO_CONS_TITULAR_X_PROD_BUS_REQ.Version1" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+    <xs:element name="BO_CONS_TITULAR_X_PROD_BUS_REQ">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="product.id" type="xs:string"></xs:element>
+                <xs:element name="numero.producto" type="xs:string"></xs:element>
+                <xs:element name="titular.inicial" type="xs:string"></xs:element>
+                <xs:element name="cantidad.titulares" type="xs:string"></xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>

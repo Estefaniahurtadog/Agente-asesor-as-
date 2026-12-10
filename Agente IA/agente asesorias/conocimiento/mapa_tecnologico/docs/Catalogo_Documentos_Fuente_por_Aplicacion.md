@@ -20,8 +20,11 @@ hacia `conocimiento/<aplicacion>/`, siguiendo el mismo patrón ya usado con Bank
 | FISA (Seriva) | TI-098-FISA | Info general | SharePoint (Tecnología - Desarrollo UN Tesorería y Crédito) | — |
 | Extracto | Extracto Único | Documentación técnica | SharePoint (dvte-geati / TICHA 1) | Identificado |
 | Extracto | Extracto Único (IaC) | Repo | https://github.com/bocc-principal/Infra_ExtractoUnico_IaC | Identificado |
-| CRM (Occicliente) | Documentación técnica de CRM | Documentación técnica | SharePoint (Biblioteca de Aplicaciones / 085-Occicliente) | Por completar |
-| CRM (Occicliente) | Servicios expuestos | Servicios Web | — | Por completar |
+| CRM (Occicliente) | Diseños y desarrollos | Diseños detallados y artefactos de desarrollo | SharePoint (Biblioteca de Aplicaciones / 085-Occicliente / 2. DyD); copia local en `originales/crm/085-Occicliente/` | 17 diseños DOCX convertidos a Markdown en `conocimiento/crm/docs/disenos/`; diseño legado de migración WS-CRM también convertido |
+| CRM (Occicliente) | Servicios expuestos y consumidos | Servicios Web, WSDL, XSD y documentos relacionados | SharePoint (Biblioteca de Aplicaciones / 085-Occicliente / 2. DyD / Servicios Web); copia local en `originales/crm/085-Occicliente/2. DyD/SW/` | WSDL/XSD de texto indexables; 20 `WSDL.docx` contienen objetos/imágenes sin texto extraíble |
+| CRM (Occicliente) | Inventario de infraestructura y respaldos | Servidores por ambiente, bases de datos y políticas de backup | `originales/crm/bitacoras/1.InfoAplicacionesSoporteCBS.xlsx` | Convertido selectivamente a `conocimiento/crm/docs/bitacoras/Infraestructura_Servidores_BD_Backups_CRM.md`; Producción documentada, QA/DEV agrupados y BD QA no identificada |
+| CRM (Occicliente) | Bitácora de procesos 2021 | Procesos programados e integraciones | `originales/crm/bitacoras/Bitacora - Occicliente 2021 5.xlsx` | Convertida a `conocimiento/crm/docs/bitacoras/Bitacora_CRM_2021.md`; validar vigencia |
+| CRM (Occicliente) | Bitácora de procesos 2018 | Procesos e integraciones batch | `originales/crm/bitacoras/Bitacora-Occicliente_V2018 1 4 4.xls` | Convertida a `conocimiento/crm/docs/bitacoras/Bitacora_CRM_2018.md`; histórica, última modificación 2022 |
 | Cartera y Sobregiro (SSPF) | Documentación técnica | Documentación técnica | SharePoint (personal) | Por completar |
 | Cartera y Sobregiro (SSPF) | Repositorio backend | Repo | https://github.com/bocc-principal/SSPF_Lambda_Backend (rama develop) | Por completar |
 | OnBase | Documentación técnica de OnBase | Documentación técnica | SharePoint (Tecnología - Desarrollo UN Tesorería y Crédito / TI-088-ONBASE) | Por completar |
@@ -45,8 +48,10 @@ Para Banktrade, esta hoja solo replica los mismos WSDL/XSD que ya están documen
 duplica aquí. Para el resto de aplicaciones (CRM, Extracto, TEYCO, AGE, Portafolio Aliado) la
 hoja "Integración" del [Mapa_Aplicaciones_Tecnologias.md](./Mapa_Aplicaciones_Tecnologias.md)
 indica que exponen/consumen "Servicios web (WS, APIs)", pero aún no hay WSDL/Swagger
-incorporados a este repositorio — **pendiente de solicitar al analista/desarrollador de cada
-aplicación**.
+incorporados a este repositorio. Para CRM, los WSDL/XSD y documentos de servicios descargados se
+encuentran en `originales/crm/085-Occicliente/2. DyD/SW/` y se
+indexan desde la copia local. Para las demás aplicaciones, queda pendiente solicitar los
+artefactos al analista/desarrollador responsable.
 
 ## Siguiente paso recomendado
 

@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<xs:schema attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="http://xmlns.oracle.com/Enterprise/Tools/schemas/BO_CONS_TITULAR_X_PROD_BUS_RSP.Version1" xmlns="http://xmlns.oracle.com/Enterprise/Tools/schemas/BO_CONS_TITULAR_X_PROD_BUS_RSP.Version1" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+    <xs:element name="BO_CONS_TITULAR_X_PROD_BUS_RSP">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="siguiente.titular" type="xs:string"></xs:element>
+                <xs:element name="codigo.respuesta" type="xs:string"></xs:element>
+                <xs:element name="descripcion" type="xs:string"></xs:element>
+                <xs:element name="detalle.titular">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="tipo.documento" type="xs:string"></xs:element>
+                            <xs:element name="numero.documento" type="xs:string"></xs:element>
+                            <xs:element name="nombre.cliente" type="xs:string"></xs:element>
+                            <xs:element name="exento.declara.efectivo" type="xs:string"></xs:element>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>

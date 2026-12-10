@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<xsd:schema attributeFormDefault="unqualified" elementFormDefault="unqualified" targetNamespace="http://xmlns.oracle.com/Enterprise/Tools/schemas/BO_MODIFICAR_ESTADO_PROD_REQ.Version1" xmlns="http://xmlns.oracle.com/Enterprise/Tools/schemas/BO_MODIFICAR_ESTADO_PROD_REQ.Version1" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <xsd:element name="BO_MODIFICAR_ESTADO_PROD_REQ">
+        <xsd:complexType>
+            <xsd:sequence>
+                <xsd:element name="tipo.producto" type="xsd:string"></xsd:element>
+                <xsd:element name="numero.producto" type="xsd:string"></xsd:element>
+                <xsd:element name="estado" type="xsd:string"></xsd:element>
+                <xsd:element name="fecha.estado" type="xsd:string"></xsd:element>
+                <xsd:element name="bloqueo" type="xsd:string"></xsd:element>
+                <xsd:element name="fecha.bloqueo" type="xsd:string"></xsd:element>
+                <xsd:element name="fecha.ultimo.mantenimiento" type="xsd:string"></xsd:element>
+                <xsd:element name="usuario" type="xsd:string"></xsd:element>
+            </xsd:sequence>
+        </xsd:complexType>
+    </xsd:element>
+</xsd:schema>

@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<wsdl:definitions name="BO_CONSULTAS_CRM.1" targetNamespace="http://www.oracle.com/enterprise/crm/BO_CONSULTAS_CRM.1" xmlns:AN_BO_CONS_PROD_CLIENT_BUS_REQ.Version1="http://xmlns.oracle.com/Enterprise/Tools/schemas/AN_BO_CONS_PROD_CLIENT_BUS_REQ.Version1" xmlns:AN_BO_CONS_PROD_CLIENT_BUS_RES.Version2="http://xmlns.oracle.com/Enterprise/Tools/schemas/AN_BO_CONS_PROD_CLIENT_BUS_RES.Version2" xmlns:plnk="http://schemas.xmlsoap.org/ws/2003/05/partner-link/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="http://www.oracle.com/enterprise/crm/BO_CONSULTAS_CRM.1" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:wsp="http://schemas.xmlsoap.org/ws/2002/12/policy">
+  <wsp:UsagePolicy wsdl:Required="true"/>
+  <plnk:partnerLinkType name="BO_CONSULTAS_CRM_PartnerLinkType">
+    <plnk:role name="BO_CONSULTAS_CRM_Provider">
+      <plnk:portType name="tns:BO_CONSULTAS_CRM_PortType"/>
+    </plnk:role>
+  </plnk:partnerLinkType>
+  <wsdl:types>
+    <xsd:schema elementFormDefault="qualified" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+      <xsd:import namespace="http://xmlns.oracle.com/Enterprise/Tools/schemas/AN_BO_CONS_PROD_CLIENT_BUS_REQ.Version1" schemaLocation="AN_BO_CONS_PROD_CLIENT_BUS_REQ.Version1.xsd"/>
+      <xsd:import namespace="http://xmlns.oracle.com/Enterprise/Tools/schemas/AN_BO_CONS_PROD_CLIENT_BUS_RES.Version2" schemaLocation="AN_BO_CONS_PROD_CLIENT_BUS_RES.Version2.xsd"/>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="AN_BO_CONS_PROD_CLIENT_BUS_REQ.Version1">
+    <wsdl:part element="AN_BO_CONS_PROD_CLIENT_BUS_REQ.Version1:AN_BO_CONS_PROD_CLIENT_BUS_REQ" name="parameter"></wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="AN_BO_CONS_PROD_CLIENT_BUS_RES.Version2">
+    <wsdl:part element="AN_BO_CONS_PROD_CLIENT_BUS_RES.Version2:AN_BO_CONS_PROD_CLIENT_BUS_RES" name="parameter"></wsdl:part>
+  </wsdl:message>
+  <wsdl:portType name="BO_CONSULTAS_CRM_PortType">
+    <wsdl:operation name="AN_BO_CONS_PROD_CLIENT_BUS_OPR">
+      <wsdl:documentation>Consulta prod x Cliente</wsdl:documentation>
+      <wsdl:input message="tns:AN_BO_CONS_PROD_CLIENT_BUS_REQ.Version1" name="AN_BO_CONS_PROD_CLIENT_BUS_REQ.Version1"/>
+      <wsdl:output message="tns:AN_BO_CONS_PROD_CLIENT_BUS_RES.Version2" name="AN_BO_CONS_PROD_CLIENT_BUS_RES.Version2"/>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="BO_CONSULTAS_CRM_Binding" type="tns:BO_CONSULTAS_CRM_PortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="AN_BO_CONS_PROD_CLIENT_BUS_OPR">
+      <soap:operation soapAction="http://peoplesoft.com/AN_BO_CONS_PROD_CLIENT_BUS_OPR.v2/BO_AN//" style="document"/>
+      <wsp:Policy wsu:Id="UsernameTokenSecurityPolicyPasswordOptional" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd">
+        <wsp:ExactlyOne>
+          <wsp:All>
+            <wsse:SecurityToken wsp:Usage="wsp:Required" xmlns:wsse="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd">
+              <wsse:TokenType>wsse:UserNameToken</wsse:TokenType>
+              <Claims>
+                <SubjectName MatchType="wsse:Exact"/>
+                <UsePassword wsp:Usage="wsp:Optional"/>
+              </Claims>
+            </wsse:SecurityToken>
+          </wsp:All>
+        </wsp:ExactlyOne>
+      </wsp:Policy>
+      <wsdl:input name="AN_BO_CONS_PROD_CLIENT_BUS_REQ.Version1">
+        <soap:body encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="AN_BO_CONS_PROD_CLIENT_BUS_RES.Version2">
+        <soap:body encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="BO_CONSULTAS_CRM">
+    <wsdl:documentation>Consultas CRM</wsdl:documentation>
+    <wsdl:port binding="tns:BO_CONSULTAS_CRM_Binding" name="BO_CONSULTAS_CRM_Port">
+      <soap:address location="http://xstabog15-76:8080/PSIGW/PeopleSoftServiceListeningConnector"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

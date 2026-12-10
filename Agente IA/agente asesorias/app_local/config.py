@@ -12,6 +12,9 @@ CONOCIMIENTO_DIR = os.path.join(BASE_DIR, "conocimiento")
 # Repositorios de código descargados para IFT
 ORIGINALES_IFT_DIR = os.path.join(BASE_DIR, "originales", "IFT")
 
+# Documentos CRM descargados localmente desde SharePoint
+ORIGINALES_CRM_DIR = os.path.join(BASE_DIR, "originales", "crm")
+
 # Carpeta donde se guarda el índice vectorial (se crea sola al construir el índice)
 CHROMA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "chroma_db")
 

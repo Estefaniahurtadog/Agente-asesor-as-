@@ -5,7 +5,13 @@ Ejecutar con: streamlit run app.py  (o doble clic en iniciar.bat)
 import os
 import streamlit as st
 
-from config import CONOCIMIENTO_DIR, CHROMA_DIR, CHAT_MODEL, EMBED_MODEL
+from config import (
+    CONOCIMIENTO_DIR,
+    ORIGINALES_CRM_DIR,
+    CHROMA_DIR,
+    CHAT_MODEL,
+    EMBED_MODEL,
+)
 from db_view import (
     DatabaseViewError,
     database_auth_mode,
@@ -29,6 +35,11 @@ with st.sidebar:
     st.header("⚙️ Administración")
     st.write("Carpeta de conocimiento conectada:")
     st.code(CONOCIMIENTO_DIR, language=None)
+    st.write("Documentación de CRM descargada desde SharePoint:")
+    if os.path.isdir(ORIGINALES_CRM_DIR):
+        st.code(ORIGINALES_CRM_DIR, language=None)
+    else:
+        st.info("Aún no existe la carpeta originales/crm. Créala y copia allí los documentos autorizados.")
 
     if st.button("🔄 Reconstruir índice", help="Ejecuta esto después de agregar o actualizar documentos en 'conocimiento/'"):
         progress_bar = st.progress(0)
@@ -38,8 +49,13 @@ with st.sidebar:
             progress_bar.progress(i / total if total else 1.0)
             status.write(f"Indexando ({i}/{total}): `{name}`")
 
+        index_warnings = []
         with st.spinner("Construyendo índice... esto puede tardar varios minutos la primera vez."):
-            total_chunks = build_index(progress_callback=cb)
+            total_chunks = build_index(
+                progress_callback=cb,
+                warning_callback=index_warnings.append,
+            )
+        st.session_state["crm_index_warnings"] = index_warnings
         st.success(f"✅ Índice construido: {total_chunks} fragmentos indexados.")
         st.rerun()
 
@@ -47,6 +63,15 @@ with st.sidebar:
         st.warning("⚠️ Aún no hay índice construido. Haz clic en 'Reconstruir índice' antes de preguntar.")
     else:
         st.success("✅ Índice listo.")
+
+    index_warnings = st.session_state.get("crm_index_warnings", [])
+    if index_warnings:
+        st.warning(
+            f"{len(index_warnings)} archivo(s) de CRM requieren revisión y no aportaron "
+            "texto al índice."
+        )
+        with st.expander("Ver archivos de CRM omitidos"):
+            st.write("\n".join(f"- {warning}" for warning in index_warnings))
 
     st.divider()
     st.subheader("🗄️ Vista de QA")
@@ -97,7 +122,7 @@ for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
 
-prompt = st.chat_input("Pregunta sobre el conocimiento indexado (ej. BankTrade, IFT, servicios, tablas...)")
+prompt = st.chat_input("Pregunta sobre el conocimiento indexado (ej. CRM, BankTrade, servicios, tablas...)")
 
 if prompt:
     if not index_exists:
