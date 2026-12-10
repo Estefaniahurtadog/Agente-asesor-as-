@@ -29,7 +29,7 @@ except ImportError:
     sys.exit('Falta la libreria markitdown. Instalala con:  pip install "markitdown[docx,pdf]"')
 
 # Carpeta raiz del proyecto
-BASE = Path(r"C:\Users\Estef\Desktop\Agente IA\agente asesorias")
+BASE = Path(__file__).resolve().parent
 
 EXTENSIONES = {".docx", ".pdf"}
 MIN_CARACTERES_PDF = 200

@@ -1,0 +1,10 @@
+Convertidos: 0
+Omitidos (ya existian): 4
+Con errores: 0
+Para revisar a mano: 0
+
+OMITIDOS (usa --sobrescribir para reemplazarlos):
+- Guía de integración - OnbaseAPI.docx
+- SAT-LIN032-Lineamientos OnBase-5-32.pdf
+- TI - Plantilla de Interfaces - WebServiceEform.pdf
+- TI-088 OnBase Arquitectura e Infraestructura.pdf
